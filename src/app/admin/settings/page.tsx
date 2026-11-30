@@ -27,7 +27,10 @@ export default async function SettingsPage() {
             <Field k="emergency" label={pick(locale, "ইমার্জেন্সি নম্বর", "Emergency number")} value={s.emergency} />
             <Field k="supportEmail" label={pick(locale, "সাপোর্ট ইমেইল", "Support email")} type="email" value={s.supportEmail} />
             <Field k="facebook" label={pick(locale, "ফেসবুক পেজ লিংক", "Facebook page link")} value={s.facebook} />
+            <Field k="instagram" label={pick(locale, "ইনস্টাগ্রাম লিংক", "Instagram link")} value={s.instagram} />
+            <Field k="tiktok" label={pick(locale, "টিকটক লিংক", "TikTok link")} value={s.tiktok} />
             <Field k="youtube" label={pick(locale, "ইউটিউব চ্যানেল লিংক", "YouTube channel link")} value={s.youtube} />
+            <Field k="googleMaps" label={pick(locale, "গুগল ম্যাপস / বিজনেস লিংক", "Google Maps / Business link")} value={s.googleMaps} />
             <Field k="officeHours" label={pick(locale, "অফিসের সময় (বাংলা)", "Office hours (Bangla)")} value={s.officeHours} />
             <Field k="officeHoursEn" label={pick(locale, "অফিসের সময় (ইংরেজি)", "Office hours (English)")} value={s.officeHoursEn} />
             <Field k="address" label={pick(locale, "ঠিকানা (বাংলা)", "Address (Bangla)")} value={s.address} />
@@ -89,6 +92,26 @@ export default async function SettingsPage() {
               <p className="mt-1 text-xs text-muted-foreground">{pick(locale, "একবারে সর্বোচ্চ ১২টা ছবি, প্রতিটা ৫ MB-এর কম। হোমপেজে সব একই সাইজে স্লাইড হবে।", "Up to 12 images at a time, under 5 MB each. They slide on the homepage at one size.")}</p>
             </div>
           </div>
+        </Section>
+        <Section title={pick(locale, "সোশ্যাল পিক্সেল ও Google Play Store (TWA)", "Social Pixels & Google Play Store (TWA)")}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field k="metaPixelId" label={pick(locale, "Meta (Facebook) Pixel ID", "Meta (Facebook) Pixel ID")} value={s.metaPixelId} placeholder="123456789012345" />
+            <Field k="metaDomainVerify" label={pick(locale, "Meta Domain Verification কোড", "Meta Domain Verification code")} value={s.metaDomainVerify} placeholder="abc123xyz..." />
+            <Field k="gaMeasurementId" label={pick(locale, "Google Analytics (GA4 ID)", "Google Analytics (GA4 ID)")} value={s.gaMeasurementId} placeholder="G-XXXXXXXXXX" />
+            <Field k="tiktokPixelId" label={pick(locale, "TikTok Pixel ID", "TikTok Pixel ID")} value={s.tiktokPixelId} placeholder="CXXXXXXXXXXXX" />
+            <Field k="playPackageName" label={pick(locale, "Android Package Name", "Android Package Name")} value={s.playPackageName} placeholder="bd.handyo.app" />
+            <Field k="playStoreUrl" label={pick(locale, "Google Play অ্যাপ লিংক (লাইভ হলে)", "Google Play Store URL (once live)")} value={s.playStoreUrl} placeholder="https://play.google.com/store/apps/details?id=bd.handyo.app" />
+            <div className="sm:col-span-2">
+              <label className="label" htmlFor="playSha256">{pick(locale, "Play App Signing SHA-256 Fingerprint(s) (কমা বা নতুন লাইনে)", "Play App Signing SHA-256 Fingerprint(s) (comma or newline)")}</label>
+              <textarea id="playSha256" name="playSha256" defaultValue={s.playSha256} className="field min-h-20 font-mono text-xs" placeholder="AA:BB:CC:... (Play Console → App integrity → App signing key)" />
+            </div>
+            <div className="rounded-xl border border-dashed border-line bg-canvas p-3 font-mono text-[11px] text-muted-foreground sm:col-span-2">
+              <p>Privacy Policy: https://handyo.bd/privacy</p>
+              <p>Terms: https://handyo.bd/terms</p>
+              <p>Delete Account: https://handyo.bd/delete-account</p>
+              <p>AssetLinks (TWA): https://handyo.bd/.well-known/assetlinks.json</p>
+            </div>
+          </div>
           <SubmitButton className="btn-primary mt-4 w-full">{pick(locale, "সেটিংস সেভ", "Save settings")}</SubmitButton>
         </Section>
       </ActionForm>
@@ -124,8 +147,8 @@ export default async function SettingsPage() {
   )
 }
 
-function Field({ k, label, type = "text", value }: { k: string; label: string; type?: string; value: string }) {
+function Field({ k, label, type = "text", value, placeholder }: { k: string; label: string; type?: string; value: string; placeholder?: string }) {
   return (
-    <div><label className="label" htmlFor={k}>{label}</label><input id={k} name={k} type={type} defaultValue={value} className="field h-10" /></div>
+    <div><label className="label" htmlFor={k}>{label}</label><input id={k} name={k} type={type} defaultValue={value} placeholder={placeholder} className="field h-10" /></div>
   )
 }

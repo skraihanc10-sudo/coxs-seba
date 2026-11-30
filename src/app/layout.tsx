@@ -5,7 +5,27 @@ import "./globals.css"
 import { brand } from "@/theme/brand"
 import { SITE_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo"
 import { getLocale } from "@/lib/auth"
+import { db } from "@/lib/db"
+import { getSettings } from "@/lib/settings"
 import { Toaster } from "@/components/ui/sonner"
+import { TrackingScripts } from "@/components/tracking-scripts"
+import { SwRegister } from "@/components/sw-register"
+
+async function globalMarketing() {
+  try {
+    const first = await db.shop.findFirst({ where: { active: true }, orderBy: [{ sort: "asc" }, { createdAt: "asc" }], select: { id: true } })
+    if (!first) return { metaPixelId: "", metaDomainVerify: "", gaMeasurementId: "", tiktokPixelId: "" }
+    const s = await getSettings(first.id)
+    return {
+      metaPixelId: s.metaPixelId || "",
+      metaDomainVerify: s.metaDomainVerify || "",
+      gaMeasurementId: s.gaMeasurementId || "",
+      tiktokPixelId: s.tiktokPixelId || "",
+    }
+  } catch {
+    return { metaPixelId: "", metaDomainVerify: "", gaMeasurementId: "", tiktokPixelId: "" }
+  }
+}
 
 const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,10 +51,11 @@ const nikosh = localFont({
 })
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale()
+  const [locale, mk] = await Promise.all([getLocale(), globalMarketing()])
   const bn = locale === "bn"
   const title = bn ? brand.nameBn : brand.name
   const description = bn ? brand.taglineBn : brand.tagline
+  const fbVerify = /^[a-z0-9_-]{8,80}$/i.test(mk.metaDomainVerify.trim()) ? mk.metaDomainVerify.trim() : ""
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: title, template: `%s · ${SITE_NAME}` },
@@ -47,6 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
     formatDetection: { telephone: true, email: false, address: false },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     appleWebApp: { capable: true, title: brand.nameBn, statusBarStyle: "default" },
+    ...(fbVerify ? { other: { "facebook-domain-verification": fbVerify } } : {}),
     openGraph: {
       title,
       description,
@@ -70,7 +92,7 @@ export const viewport: Viewport = {
 export const dynamic = "force-dynamic"
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale()
+  const [locale, mk] = await Promise.all([getLocale(), globalMarketing()])
   return (
     <html
       lang={locale}
@@ -80,6 +102,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-full">
         {children}
         <Toaster position="top-center" richColors />
+        <SwRegister />
+        <TrackingScripts metaPixelId={mk.metaPixelId} gaMeasurementId={mk.gaMeasurementId} tiktokPixelId={mk.tiktokPixelId} />
       </body>
     </html>
   )

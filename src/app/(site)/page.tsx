@@ -70,7 +70,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10 md:space-y-14">
-      <JsonLd data={[organization(), localBusiness(shop, settings, areas), ...(faqs.length ? [faqLd(faqs.map((f) => ({ question: bn ? f.questionBn : f.question, answer: bn ? f.answerBn : f.answer })))] : [])]} />
+      <JsonLd data={[organization([settings.facebook, settings.instagram, settings.tiktok, settings.youtube, settings.googleMaps]), localBusiness(shop, settings, areas), ...(faqs.length ? [faqLd(faqs.map((f) => ({ question: bn ? f.questionBn : f.question, answer: bn ? f.answerBn : f.answer })))] : [])]} />
 
       {/* Hero + search */}
       <section aria-labelledby="hero-title" className="navy-glow flex flex-col rounded-[1.6rem] px-4 py-5 shadow-[0_28px_70px_rgba(7,26,58,0.3)] ring-1 ring-cyan/20 md:rounded-[2rem] md:px-10 md:py-14 lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-x-10">

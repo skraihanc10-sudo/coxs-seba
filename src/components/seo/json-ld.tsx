@@ -32,7 +32,8 @@ type ShopLike = {
 
 type SettingsLike = { helpline?: string; whatsapp?: string; supportEmail?: string; addressEn?: string; officeHoursEn?: string }
 
-export function organization(): Json {
+export function organization(sameAs: string[] = []): Json {
+  const links = sameAs.map((s) => s.trim()).filter((s) => /^https?:\/\//i.test(s))
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -42,6 +43,7 @@ export function organization(): Json {
     image: absoluteUrl("/opengraph-image"),
     description: "Everything you need in Cox's Bazar: home services, car & bike & chander gari rental, resort booking and dried fish & pickle stores, delivered across Bangladesh.",
     areaServed: { "@type": "Country", name: "Bangladesh" },
+    ...(links.length ? { sameAs: links } : {}),
   }
 }
 

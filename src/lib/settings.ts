@@ -7,9 +7,21 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   whatsapp: brand.whatsapp,
   emergency: brand.emergencyPhone,
   supportEmail: brand.supportEmail,
-  /** Social links shown in the footer; leave empty to hide the icon. */
+  /** Social links shown in the footer & Organization JSON-LD; leave empty to hide the icon. */
   facebook: "https://facebook.com/handyobd",
+  instagram: "https://instagram.com/handyobd",
+  tiktok: "https://tiktok.com/@handyobd",
   youtube: "https://youtube.com/@handyobd",
+  googleMaps: "",
+  /** Social ad tracking & domain verification (optional; loaded only when set). */
+  metaPixelId: "",
+  metaDomainVerify: "",
+  gaMeasurementId: "",
+  tiktokPixelId: "",
+  /** Google Play Store / Android TWA configuration. */
+  playPackageName: "bd.handyo.app",
+  playSha256: "",
+  playStoreUrl: "",
   /** Home page: YouTube links of customer video reviews (one per line) and uploaded review screenshots (file names). */
   reviewVideos: "",
   reviewShots: "",

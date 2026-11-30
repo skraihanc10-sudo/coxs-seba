@@ -141,3 +141,69 @@ export async function markNoticesReadAction() {
   const user = await getUser()
   if (user) await db.notice.updateMany({ where: { userId: user.id, read: false }, data: { read: true } })
 }
+
+/**
+ * Permanently erases a CUSTOMER account and personal data (Google Play Data Deletion compliant).
+ * Hard-deletes the user when no historical invoices/bookings exist; otherwise scrubs all personal
+ * identifiers (name, phone, email, password, addresses, notices) while preserving anonymized records.
+ */
+async function eraseOrAnonymizeCustomer(userId: string) {
+  const user = await db.user.findUnique({ where: { id: userId } })
+  if (!user) throw new AppError("অ্যাকাউন্ট পাওয়া যায়নি।", "Account not found.")
+  if (user.role !== "CUSTOMER") {
+    throw new AppError("কর্মী বা অফিস অ্যাকাউন্ট মুছতে অফিসে যোগাযোগ করুন।", "Staff and partner accounts must contact the office for deletion.")
+  }
+
+  const [bookings, reviews, tickets, bChats, cMsgs, tMsgs] = await Promise.all([
+    db.serviceBooking.count({ where: { customerId: user.id } }),
+    db.bookingReview.count({ where: { customerId: user.id } }),
+    db.ticket.count({ where: { userId: user.id } }),
+    db.bookingChatMessage.count({ where: { senderId: user.id } }),
+    db.careMessage.count({ where: { senderId: user.id } }),
+    db.ticketMessage.count({ where: { senderId: user.id } }),
+  ])
+
+  await db.address.deleteMany({ where: { userId: user.id } })
+  await db.notice.deleteMany({ where: { userId: user.id } })
+  if (user.phone) await db.otpCode.deleteMany({ where: { phone: user.phone } })
+
+  if (bookings + reviews + tickets + bChats + cMsgs + tMsgs === 0) {
+    await db.user.delete({ where: { id: user.id } })
+  } else {
+    await db.user.update({
+      where: { id: user.id },
+      data: { name: "Deleted Account", phone: null, email: null, passwordHash: null, active: false },
+    })
+  }
+}
+
+/** Logged-in customer self-service permanent account deletion inside /profile. */
+export async function deleteMyAccountAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const confirm = String(form.get("confirm") ?? "").trim().toUpperCase()
+  let deleted = false
+  const state = await run(async () => {
+    const user = await actor(["CUSTOMER"])
+    if (confirm !== "DELETE") {
+      throw new AppError("নিশ্চিত করতে ঘরে DELETE লিখুন।", "Type DELETE to confirm account deletion.")
+    }
+    await eraseOrAnonymizeCustomer(user.id)
+    deleted = true
+  })
+  if (!state.ok || !deleted) return state
+  await clearSession()
+  redirect("/login?deleted=1")
+}
+
+/** Public web deletion via Mobile + OTP on /delete-account (Google Play mandatory web portal). */
+export async function deleteAccountByOtpAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const input = parse(otpSchema, formObject(form))
+  return run(async () => {
+    limited("otpVerify", await clientIp())
+    const phone = await verifyOtp(input.phone, input.code)
+    const user = await db.user.findUnique({ where: { phone } })
+    if (!user) throw new AppError("এই নম্বরে কোনো অ্যাকাউন্ট পাওয়া যায়নি।", "No account was found for that mobile number.")
+    await eraseOrAnonymizeCustomer(user.id)
+    await clearSession()
+    return "আপনার অ্যাকাউন্ট ও ব্যক্তিগত তথ্য স্থায়ীভাবে মুছে ফেলা হয়েছে।"
+  })
+}

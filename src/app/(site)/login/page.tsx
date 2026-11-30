@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return privateMeta(words(locale).login)
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; tab?: string }> }) {
-  const [{ next = "", tab = "" }, locale, user] = await Promise.all([searchParams, getLocale(), getUser()])
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; tab?: string; deleted?: string }> }) {
+  const [{ next = "", tab = "", deleted = "" }, locale, user] = await Promise.all([searchParams, getLocale(), getUser()])
   if (user) redirect(safeNext(user.role, next || homeFor(user.role)))
   const t = words(locale)
   const staff = tab === "staff"
@@ -37,6 +37,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
       <PageHeader title={t.login} sub={pick(locale, "কাস্টমাররা মোবাইল নম্বর দিয়ে ঢুকুন। কর্মী আর অফিস ইমেইল-পাসওয়ার্ড দিয়ে।", "Customers sign in with a mobile number. Workers and office staff use email and password.")} />
+      {deleted === "1" ? (
+        <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-bold text-emerald-800">
+          {pick(locale, "আপনার অ্যাকাউন্ট ও ব্যক্তিগত তথ্য স্থায়ীভাবে মুছে ফেলা হয়েছে।", "Your account and personal data have been permanently deleted.")}
+        </div>
+      ) : null}
       <nav aria-label={pick(locale, "লগইনের ধরন", "Sign-in type")} className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-paper p-1 ring-1 ring-line text-sm font-bold">
         <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} aria-current={!staff ? "page" : undefined} className={`rounded-full py-2 text-center ${!staff ? "bg-ink text-white" : "text-muted-foreground"}`}>{pick(locale, "মোবাইল নম্বর", "Mobile number")}</Link>
         <Link href={`/login?tab=staff${next ? `&next=${encodeURIComponent(next)}` : ""}`} aria-current={staff ? "page" : undefined} className={`rounded-full py-2 text-center ${staff ? "bg-ink text-white" : "text-muted-foreground"}`}>{pick(locale, "কর্মী / অফিস", "Worker / office")}</Link>
@@ -77,6 +82,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
         </details>
       ) : null}
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        <Link href="/privacy" className="hover:underline">{pick(locale, "গোপনীয়তা নীতি", "Privacy Policy")}</Link> ·{" "}
+        <Link href="/terms" className="hover:underline">{pick(locale, "শর্তাবলী", "Terms")}</Link> ·{" "}
+        <Link href="/delete-account" className="hover:underline">{pick(locale, "অ্যাকাউন্ট মুছুন", "Delete Account")}</Link>
+      </p>
     </div>
   )
 }

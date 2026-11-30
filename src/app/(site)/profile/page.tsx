@@ -8,7 +8,7 @@ import { currentShop } from "@/lib/shops"
 import { unreadNotices } from "@/lib/notify"
 import { named, pick, words } from "@/lib/i18n"
 import { privateMeta } from "@/lib/seo"
-import { deleteAddressAction, logoutAction, saveAddressAction, updateProfileAction } from "@/actions/auth"
+import { deleteAddressAction, deleteMyAccountAction, logoutAction, saveAddressAction, updateProfileAction } from "@/actions/auth"
 import { LocaleSwitch } from "@/components/locale-switch"
 import { ActionForm, SubmitButton } from "@/components/forms"
 import { Avatar, PageHeader, Section } from "@/components/bits"
@@ -87,9 +87,26 @@ export default async function ProfilePage() {
         </ActionForm>
       </Section>
 
+      <Section title={pick(locale, "অ্যাকাউন্ট স্থায়ীভাবে মুছুন", "Delete account permanently")}>
+        <p className="mb-3 text-xs text-muted-foreground">
+          {pick(locale, "আপনার নাম, মোবাইল নম্বর, ইমেইল ও সব সংরক্ষিত ঠিকানা স্থায়ীভাবে মুছে ফেলা হবে (ফেরত আনা যাবে না)। নিশ্চিত করতে নিচে DELETE লিখুন।", "Your name, phone, email, and saved addresses will be permanently erased (irreversible). Type DELETE below to confirm.")}
+        </p>
+        <ActionForm action={deleteMyAccountAction} className="grid gap-3 sm:grid-cols-[1fr_auto]">
+          <input name="confirm" required pattern="DELETE|delete" placeholder="DELETE" aria-label={pick(locale, "DELETE লিখুন", "Type DELETE")} className="field font-mono uppercase" />
+          <SubmitButton className="btn-danger h-11 px-4" pendingText={pick(locale, "মুছে ফেলা হচ্ছে…", "Deleting…")}>
+            <Trash2 className="size-4" aria-hidden /> {pick(locale, "অ্যাকাউন্ট মুছুন", "Delete account")}
+          </SubmitButton>
+        </ActionForm>
+      </Section>
+
       <form action={logoutAction}>
         <button className="btn-ghost w-full"><LogOut className="size-4" aria-hidden /> {t.logout}</button>
       </form>
+      <p className="text-center text-xs text-muted-foreground">
+        <Link href="/privacy" className="hover:underline">{pick(locale, "গোপনীয়তা নীতি", "Privacy Policy")}</Link> ·{" "}
+        <Link href="/terms" className="hover:underline">{pick(locale, "শর্তাবলী", "Terms")}</Link> ·{" "}
+        <Link href="/delete-account" className="hover:underline">{pick(locale, "অ্যাকাউন্ট মুছুন", "Delete Account")}</Link>
+      </p>
     </div>
   )
 }

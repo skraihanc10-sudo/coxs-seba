@@ -364,7 +364,7 @@ export async function saveSettingsAction(_prev: ActionState, form: FormData): Pr
     for (const key of SETTING_KEYS) {
       if (key.startsWith("pay")) entries[key] = form.get(key) ? "1" : "0"
       else if (key === "reviewShots") continue
-      else if (form.has(key)) entries[key] = String(form.get(key)).trim().slice(0, key === "reviewVideos" ? 4000 : 500)
+      else if (form.has(key)) entries[key] = String(form.get(key)).trim().slice(0, key === "reviewVideos" ? 4000 : key === "playSha256" ? 1200 : 500)
     }
     // Review screenshots: keep the ticked ones, add the new uploads.
     if (form.has("shotsForm")) {
