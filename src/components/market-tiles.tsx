@@ -37,7 +37,8 @@ export async function MarketTiles({ locale, shopId, categories }: { locale: Loca
   const bn = locale === "bn"
   const by = (slug: string) => categories.find((c) => c.slug === slug)
   const [ship, rental, stay, shutki, achar] = [by("saint-martin-ship"), by("rent-a-car"), by("resort-booking"), by("shutki"), by("achar")]
-  const [vehicles, properties, stores, shutkiProducts, acharProducts] = await Promise.all([
+  const [shipOffers, vehicles, properties, stores, shutkiProducts, acharProducts] = await Promise.all([
+    ship ? db.serviceOffering.findMany({ where: { categoryId: ship.id, active: true }, select: { price: true, pricing: true } }) : [],
     rental ? marketVehicles().then((xs) => xs.filter((v) => v.status === "APPROVED")) : [],
     stay ? marketProperties().then((xs) => xs.filter((p) => p.status === "APPROVED")) : [],
     shutki || achar ? liveStores(shopId) : [],
@@ -47,7 +48,7 @@ export async function MarketTiles({ locale, shopId, categories }: { locale: Loca
 
   const tiles: Tile[] = []
   if (ship) {
-    const offers = await db.serviceOffering.findMany({ where: { categoryId: ship.id, active: true }, select: { price: true, pricing: true } })
+    const offers = shipOffers
     const perPerson = offers.filter((o) => o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
     tiles.push({
       cat: ship,
@@ -126,7 +127,7 @@ export async function MarketTiles({ locale, shopId, categories }: { locale: Loca
             aria-label={`${bn ? t.cat.nameBn : t.cat.name} · ${t.fact}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {t.cat.image ? <img src={t.cat.image} alt="" loading={big ? "eager" : "lazy"} /> : null}
+            {t.cat.image ? <img src={t.cat.image} alt="" loading={big ? "eager" : "lazy"} decoding="async" /> : null}
             <span className="tile-shade" aria-hidden />
             <span className="absolute top-3 left-3 flex items-center gap-1.5 md:top-4 md:left-4">
               <span className="glass inline-flex h-7 items-center rounded-full px-2.5 text-[11px] font-extrabold">{t.fact}</span>
@@ -143,7 +144,7 @@ export async function MarketTiles({ locale, shopId, categories }: { locale: Loca
                   <span className="hidden shrink-0 items-center sm:flex" aria-hidden>
                     {t.previews.map((src, k) => (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img key={k} src={src} alt="" loading="lazy" className={`${big ? "size-12 md:size-14" : "size-9"} relative -ml-2 rounded-full object-cover ring-2 ring-white/80 first:ml-0`} />
+                      <img key={k} src={src} alt="" loading="lazy" decoding="async" className={`${big ? "size-12 md:size-14" : "size-9"} relative -ml-2 rounded-full object-cover ring-2 ring-white/80 first:ml-0`} />
                     ))}
                     {t.more ? <span className={`${big ? "size-12 text-sm md:size-14" : "size-9 text-[11px]"} glass -ml-2 grid place-items-center rounded-full font-extrabold`}>+{num(t.more, locale)}</span> : null}
                   </span>

@@ -1,5 +1,5 @@
-// HANDYO lightweight PWA Service Worker (Play Store TWA installability + clean offline screen)
-const CACHE = "handyo-pwa-v1"
+// HANDYO lightweight PWA Service Worker (Play Store TWA installability + clean offline screen + fast static caching)
+const CACHE = "handyo-pwa-v2"
 const PRECACHE = ["/offline", "/brand/icon-192.png", "/brand/icon-512.png", "/brand/icon-maskable-512.png", "/brand/logo-white.png"]
 
 self.addEventListener("install", (event) => {
@@ -31,15 +31,20 @@ self.addEventListener("fetch", (event) => {
     return
   }
 
-  if (url.pathname.startsWith("/brand/") || url.pathname.startsWith("/services/")) {
+  if (url.pathname.startsWith("/brand/") || url.pathname.startsWith("/services/") || url.pathname.startsWith("/demo/")) {
     event.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone()
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {})
-        }
-        return res
-      })),
+      caches.match(req).then((hit) => {
+        const net = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone()
+              caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {})
+            }
+            return res
+          })
+          .catch(() => hit)
+        return hit || net
+      }),
     )
   }
 })

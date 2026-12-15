@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ShoppingBag, Store, Truck } from "lucide-react"
+import { Search, ShoppingBag, Store, Truck, X } from "lucide-react"
 import type { Locale } from "@/lib/format"
 import { taka } from "@/lib/format"
 import { useCart } from "@/lib/cart"
@@ -24,10 +24,29 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
   const T = (b: string, e: string) => (bn ? b : e)
   const [groupId, setGroupId] = useState("")
   const [storeId, setStoreId] = useState("")
+  const [query, setQuery] = useState("")
+  const [sortBy, setSortBy] = useState<"default" | "low" | "high">("default")
   const { cart, add, setQty, count } = useCart()
   const byStore = storeId ? products.filter((p) => p.storeId === storeId) : products
   const used = groups.filter((g) => byStore.some((p) => p.groupId === g.id))
-  const list = groupId && used.some((g) => g.id === groupId) ? byStore.filter((p) => p.groupId === groupId) : byStore
+  const byGroup = groupId && used.some((g) => g.id === groupId) ? byStore.filter((p) => p.groupId === groupId) : byStore
+  const qNorm = query.trim().toLowerCase()
+  const filtered = qNorm
+    ? byGroup.filter(
+        (p) =>
+          p.name.toLowerCase().includes(qNorm) ||
+          p.storeName.toLowerCase().includes(qNorm) ||
+          p.slug.toLowerCase().includes(qNorm) ||
+          p.badge.toLowerCase().includes(qNorm),
+      )
+    : byGroup
+  const minPrice = (p: MarketProduct) => (p.variants.length ? Math.min(...p.variants.map((v) => v.price)) : 0)
+  const list =
+    sortBy === "low"
+      ? [...filtered].sort((a, b) => minPrice(a) - minPrice(b))
+      : sortBy === "high"
+        ? [...filtered].sort((a, b) => minPrice(b) - minPrice(a))
+        : filtered
   const priceOf = new Map(products.flatMap((p) => p.variants.map((v) => [v.id, v.price] as const)))
   const subtotal = cart.reduce((n, c) => n + (priceOf.get(c.variantId) ?? 0) * c.qty, 0)
   const current = stores.find((s) => s.id === storeId)
@@ -63,13 +82,39 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
       ) : null}
 
       {used.length > 1 ? (
-        <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("পণ্যের ধরন", "Product group")}>
+        <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("পণ্যের ধরন", "Product group")}>
           <button type="button" role="tab" aria-selected={!groupId} onClick={() => setGroupId("")} className="chip shrink-0" data-on={!groupId}>{T("সব", "All")}</button>
           {used.map((g) => (
             <button key={g.id} type="button" role="tab" aria-selected={groupId === g.id} onClick={() => setGroupId(g.id)} className="chip shrink-0" data-on={groupId === g.id}>{g.name}</button>
           ))}
         </div>
       ) : null}
+
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={T(laundry ? "কাপড় খুঁজুন (যেমন: শার্ট, শাড়ি, কম্বল)..." : "পণ্য খুঁজুন (যেমন: লইট্টা, বালাচাও, আচার, কম্বো)...", laundry ? "Search garments (shirt, saree, blanket)..." : "Search products (shutki, balachao, achar, combo)...")}
+            className="field h-10 pr-9 pl-10 text-sm"
+            aria-label={T("পণ্য খুঁজুন", "Search products")}
+          />
+          {query ? (
+            <button type="button" onClick={() => setQuery("")} aria-label={T("মুছুন", "Clear")} className="absolute top-1/2 right-2.5 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-canvas hover:text-ink">
+              <X className="size-3.5" />
+            </button>
+          ) : null}
+        </div>
+        {!laundry ? (
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "default" | "low" | "high")} className="field h-10 w-full text-sm sm:w-48" aria-label={T("সাজান", "Sort by")}>
+            <option value="default">{T("জনপ্রিয় অনুযায়ী", "Featured")}</option>
+            <option value="low">{T("কম দাম → বেশি দাম", "Price: Low to High")}</option>
+            <option value="high">{T("বেশি দাম → কম দাম", "Price: High to Low")}</option>
+          </select>
+        ) : null}
+      </div>
       {!list.length ? <p className="rounded-2xl bg-canvas px-4 py-3 text-sm text-muted-foreground">{T("এখনো কোনো পণ্য নেই।", "No products yet.")}</p> : null}
       {laundry ? (
         <div className="card divide-y divide-line overflow-hidden">
@@ -160,7 +205,7 @@ function ProductCard({ p, locale, onAdd, onStore, laundry = false }: { p: Market
       <Link href={`/shop/${p.slug}`} className="relative block aspect-square w-full overflow-hidden rounded-xl bg-canvas" aria-label={p.name}>
         {p.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.cover} alt={p.name} className="h-full w-full object-cover transition duration-500 hover:scale-105" loading="lazy" />
+          <img src={p.cover} alt={p.name} className="h-full w-full object-cover transition duration-500 hover:scale-105" loading="lazy" decoding="async" />
         ) : null}
         {p.badge ? <span className="absolute top-2 left-2 rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white">{p.badge}</span> : null}
         {off ? <span className="absolute top-2 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">−{off}%</span> : null}

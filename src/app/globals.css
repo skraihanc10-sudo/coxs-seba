@@ -94,10 +94,12 @@
   html[lang="bn"] body {
     font-family: var(--font-bengali), var(--font-sans), system-ui, sans-serif;
   }
-  /* Nikosh for Bangla headings; it needs a touch more size and leading. */
+  /* Nikosh for Bangla headings: keep native 400 weight (no muddy faux-bold synthesis) with crisp leading. */
   html[lang="bn"] .display {
     font-family: var(--font-sans), var(--font-nikosh), var(--font-bengali), sans-serif;
-    line-height: 1.25;
+    font-weight: 400;
+    font-synthesis-weight: none;
+    line-height: 1.22;
     letter-spacing: 0;
   }
   html[lang="en"] .display {
@@ -124,21 +126,21 @@
     content: "";
     @apply inline-block h-0.5 w-5 rounded-full bg-[linear-gradient(90deg,var(--brand),var(--cyan))];
   }
-  /* Dark navy surfaces (header, hero, promos): a soft cyan glow in the corner. */
+  /* Dark navy surfaces (header, hero, promos): royal ocean gradient with subtle cyan + HANDYO gold wing glow. */
   .navy-glow {
-    @apply relative overflow-hidden bg-[linear-gradient(135deg,var(--navy)_0%,var(--navy-2)_45%,var(--brand)_100%)] text-white;
+    @apply relative overflow-hidden bg-[linear-gradient(135deg,#06152e_0%,#0b2e7a_48%,#1259e8_100%)] text-white;
   }
   .navy-glow::before {
     content: "";
-    @apply pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-cyan/30 blur-3xl;
+    @apply pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-amber-400/20 blur-3xl;
   }
   .navy-glow::after {
     content: "";
-    @apply pointer-events-none absolute -bottom-32 -left-20 size-72 rounded-full bg-brand/40 blur-3xl;
+    @apply pointer-events-none absolute -bottom-32 -left-20 size-72 rounded-full bg-cyan/25 blur-3xl;
   }
   .site-header {
-    @apply sticky top-0 z-30 border-b border-white/10 bg-navy/95 text-white backdrop-blur;
-    box-shadow: 0 10px 30px rgba(7, 26, 58, 0.18), inset 0 -1px 0 rgba(34, 211, 238, 0.25);
+    @apply sticky top-0 z-30 border-b border-white/10 bg-[#06152e]/95 text-white backdrop-blur-md;
+    box-shadow: 0 12px 32px rgba(6, 21, 46, 0.22), inset 0 -1px 0 rgba(34, 211, 238, 0.24);
   }
   .promo {
     @apply relative isolate overflow-hidden rounded-3xl text-white shadow-[0_16px_40px_rgba(7,26,58,0.22)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_rgba(29,78,216,0.28)];
@@ -280,9 +282,47 @@
   .bubble[data-mine="false"] {
     @apply mr-auto rounded-bl-md bg-paper text-ink ring-1 ring-line;
   }
+  /* Smooth scroll-reveal & shimmer skeletons */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .reveal[data-in="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #e8eef8 25%, #f4f7fd 50%, #e8eef8 75%);
+    background-size: 200% 100%;
+    animation: handyo-shimmer 1.3s ease-in-out infinite;
+  }
+  .stat-tile {
+    @apply relative overflow-hidden rounded-2xl bg-paper px-3.5 py-3 ring-1 ring-line shadow-[0_6px_22px_rgba(7,26,58,0.05)] transition duration-300 hover:-translate-y-0.5 hover:ring-brand/35;
+  }
+}
+
+@keyframes handyo-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes handyo-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.slide-progress {
+  transform-origin: left center;
+  animation: handyo-progress 4.2s linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
