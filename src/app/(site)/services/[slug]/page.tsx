@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Clock3 } from "lucide-react"
+import { BadgeCheck, Clock3, ShieldCheck } from "lucide-react"
 import { getLocale } from "@/lib/auth"
 import { categoryBySlug, fromPrice } from "@/lib/catalog"
 import { currentShop } from "@/lib/shops"
@@ -226,9 +226,31 @@ export default async function CategoryPage({ params }: { params: Params }) {
           )}
         </section>
       ) : null}
-      {/* Tickets: a price list, one line per class, grouped by ship. */}
+      {/* Tickets: official exclusive ship showcase + price list grouped by trip type. */}
       {ticket ? (
         <div className="space-y-4">
+          <section className="card overflow-hidden grid items-center md:grid-cols-[1.15fr_1fr]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/services/st-nijhum-dwip.jpg" alt="ST Nijhum Dwip Cruise — Tourist Season 2026–2027" className="h-full max-h-72 w-full object-cover md:max-h-none" />
+            <div className="space-y-2.5 p-4 md:p-6">
+              <span className="pill inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800">
+                <BadgeCheck className="size-3.5" aria-hidden /> {pick(locale, "অফিশিয়াল শিপ পার্টনার · ট্যুরিস্ট সিজন ২০২৬–২০২৭", "Official Ship Partner · Tourist Season 2026–2027")}
+              </span>
+              <h2 className="display text-xl font-extrabold text-ink md:text-2xl">{pick(locale, "এসটি নিঝুম দ্বীপ ক্রুজ (ST Nijhum Dwip Cruise)", "ST Nijhum Dwip Cruise")}</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {pick(
+                  locale,
+                  "রুট: কক্সবাজার – সেন্ট মার্টিন – কক্সবাজার। HANDYO-তে এখন শুধুমাত্র ST Nijhum Dwip Cruise-এর অনুমোদিত এসি টিকিট ও ভিভিআইপি রুম সরাসরি অফিশিয়াল নির্ধারিত ভাড়ায় বুক করা যাচ্ছে।",
+                  "Route: Cox's Bazar – Saint Martin – Cox's Bazar. Exclusively on HANDYO — book verified ST Nijhum Dwip Cruise AC seats and VVIP rooms directly at official fares.",
+                )}
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1 text-xs font-bold">
+                <span className="pill bg-brand-soft text-brand"><ShieldCheck className="mr-1 inline size-3.5" aria-hidden /> {pick(locale, "নিরাপদ এসি জার্নি", "Safe AC Journey")}</span>
+                <span className="pill bg-canvas text-ink">{pick(locale, "আসা-যাওয়া ও একমুখী", "Round Trip & One Way")}</span>
+                <span className="pill bg-canvas text-ink">{pick(locale, "সরাসরি ই-টিকিট", "Direct E-Ticket")}</span>
+              </div>
+            </div>
+          </section>
           {Array.from(new Map(offerings.map((o) => [named(locale, o).split(" · ")[0], true])).keys()).map((ship) => (
             <section key={ship} className="card overflow-hidden">
               <h2 className="flex items-center gap-2 bg-navy px-4 py-2.5 text-sm font-extrabold text-white"><CategoryIcon name={category.icon} className="size-4 text-cyan" /> {ship}</h2>

@@ -17,7 +17,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
   const shop = await officeShop(user)
   const partner = await db.workerProfile.findFirst({
     where: { id, kind: "PARTNER", ...(user.role === "OWNER" ? {} : { shopId: shop.id }) },
-    include: { user: true, stores: { select: { id: true, name: true, nameBn: true, status: true } }, vehicles: { select: { id: true, title: true, titleBn: true, status: true } }, properties: { select: { id: true, name: true, nameBn: true, status: true } } },
+    include: { user: true, stores: { select: { id: true, name: true, nameBn: true, status: true } }, vehicles: { select: { id: true, title: true, titleBn: true, status: true } }, properties: { select: { id: true, name: true, nameBn: true, status: true } }, ticketStocks: { select: { id: true, qty: true, sold: true, status: true, offering: { select: { name: true, nameBn: true } } } } },
   })
   if (!partner) notFound()
   const [ledger, helpers, open] = await Promise.all([
@@ -50,7 +50,8 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
           {partner.stores.map((s) => <Link key={s.id} href={`/admin/stores/${s.id}`} className="pill bg-brand-soft text-brand">{named(locale, s)} · {s.status}</Link>)}
           {partner.vehicles.map((v) => <Link key={v.id} href={`/admin/vehicles/${v.id}`} className="pill bg-sky-50 text-sky-700">{locale === "bn" ? v.titleBn || v.title : v.title} · {v.status}</Link>)}
           {partner.properties.map((p) => <Link key={p.id} href={`/admin/stays/${p.id}`} className="pill bg-teal-50 text-teal-700">{named(locale, p)} · {p.status}</Link>)}
-          {!partner.stores.length && !partner.vehicles.length && !partner.properties.length ? <span className="text-muted-foreground">{pick(locale, "কিছু লিস্ট করা নেই।", "Nothing listed.")}</span> : null}
+          {partner.ticketStocks.map((t) => <Link key={t.id} href="/admin/tickets" className="pill bg-indigo-50 text-indigo-700">{named(locale, t.offering)} · {Math.max(0, t.qty - t.sold)}/{t.qty} · {t.status}</Link>)}
+          {!partner.stores.length && !partner.vehicles.length && !partner.properties.length && !partner.ticketStocks.length ? <span className="text-muted-foreground">{pick(locale, "কিছু লিস্ট করা নেই।", "Nothing listed.")}</span> : null}
         </p>
       </Section>
 

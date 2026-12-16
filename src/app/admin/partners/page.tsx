@@ -19,7 +19,7 @@ export default async function PartnersPage() {
   const bn = locale === "bn"
   return (
     <div>
-      <PageHeader title={pick(locale, "পার্টনার ও হিসাব", "Partners & ledger")} sub={pick(locale, `${partners.length} জন পার্টনার · দোকান, গাড়ি ও রিসোর্টের মালিক`, `${partners.length} partners · store, vehicle and resort owners`)} />
+      <PageHeader title={pick(locale, "পার্টনার ও হিসাব", "Partners & ledger")} sub={pick(locale, `${partners.length} জন পার্টনার · দোকান, গাড়ি, রিসোর্ট ও শিপ টিকিট`, `${partners.length} partners · store, vehicle, resort & ship ticket partners`)} />
       <p className="mb-4 rounded-2xl bg-canvas px-4 py-3 text-sm text-muted-foreground">{pick(locale, "“অফিস তালিকায়” বন্ধ করলে সেই পার্টনারের অর্ডার বুকিং পেজে দেখাবে না (পার্টনার নিজেই সামলাবে); এখানে আর পার্টনারের পেজে সব সময় দেখা যাবে। বাতিল আর এক্সট্রা চার্জ সব সময় অফিসের অনুমোদনে হয়।", "Switch “list in office” off and that partner's orders stay off the booking pages (the partner handles them); you still see everything here and on the partner's page. Cancellations and extra charges always need office approval.")}</p>
       {!partners.length ? <p className="card p-6 text-center text-sm text-muted-foreground">{pick(locale, "এখনো কোনো পার্টনার নেই।", "No partners yet.")}</p> : null}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -41,6 +41,7 @@ export default async function PartnersPage() {
                 {p.stores.map((s) => <Link key={s.id} href={`/admin/stores/${s.id}`} className="pill bg-brand-soft text-brand hover:bg-brand/15">{named(locale, s)}</Link>)}
                 {p.vehicles.length ? <Link href="/admin/vehicles" className="pill bg-sky-50 text-sky-700">{pick(locale, `${live(p.vehicles)}/${p.vehicles.length} গাড়ি`, `${live(p.vehicles)}/${p.vehicles.length} vehicles`)}</Link> : null}
                 {p.properties.length ? <Link href="/admin/stays" className="pill bg-teal-50 text-teal-700">{pick(locale, `${live(p.properties)} রিসোর্ট`, `${live(p.properties)} resorts`)}</Link> : null}
+                {p.ticketStocks.length ? <Link href="/admin/tickets" className="pill bg-indigo-50 text-indigo-700">{pick(locale, `${live(p.ticketStocks)} টিকিট ক্লাস`, `${live(p.ticketStocks)} ticket classes`)}</Link> : null}
                 <span className="pill bg-canvas text-muted-foreground">{pick(locale, `${helpers}/2 হেল্পার`, `${helpers}/2 helpers`)}{waitingHelpers ? ` · ${waitingHelpers} ${pick(locale, "অপেক্ষায়", "waiting")}` : ""}</span>
               </p>
               <div className="mt-3 flex items-center justify-between gap-2 text-xs">

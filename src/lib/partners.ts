@@ -277,6 +277,7 @@ export async function partnerOverview(shopId: string | null) {
       stores: { select: { id: true, name: true, nameBn: true, status: true } },
       vehicles: { select: { id: true, status: true } },
       properties: { select: { id: true, status: true } },
+      ticketStocks: { select: { id: true, status: true, qty: true, sold: true } },
       helpers: { select: { id: true, helperStatus: true } },
     },
     orderBy: [{ approved: "asc" }, { joinedAt: "desc" }],

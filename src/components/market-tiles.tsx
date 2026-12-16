@@ -38,7 +38,7 @@ export async function MarketTiles({ locale, shopId, categories }: { locale: Loca
   const by = (slug: string) => categories.find((c) => c.slug === slug)
   const [ship, rental, stay, shutki, achar] = [by("saint-martin-ship"), by("rent-a-car"), by("resort-booking"), by("shutki"), by("achar")]
   const [shipOffers, vehicles, properties, stores, shutkiProducts, acharProducts] = await Promise.all([
-    ship ? db.serviceOffering.findMany({ where: { categoryId: ship.id, active: true }, select: { price: true, pricing: true } }) : [],
+    ship ? db.serviceOffering.findMany({ where: { categoryId: ship.id, active: true }, orderBy: { sort: "asc" }, select: { slug: true, name: true, nameBn: true, price: true, pricing: true } }) : [],
     rental ? marketVehicles().then((xs) => xs.filter((v) => v.status === "APPROVED")) : [],
     stay ? marketProperties().then((xs) => xs.filter((p) => p.status === "APPROVED")) : [],
     shutki || achar ? liveStores(shopId) : [],
@@ -50,10 +50,21 @@ export async function MarketTiles({ locale, shopId, categories }: { locale: Loca
   if (ship) {
     const offers = shipOffers
     const perPerson = offers.filter((o) => o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+    const oneWay = offers.filter((o) => o.slug.includes("oneway") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+    const roundTrip = offers.filter((o) => o.slug.includes("round") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+    const shipTitle = offers[0]
+      ? (bn ? offers[0].nameBn : offers[0].name).split(" · ")[0].replace(/\s*\([^)]*\)\s*$/, "").trim()
+      : pick(locale, "কক্সবাজার ঘাট থেকে", "from Cox's Bazar jetty")
+    const priceLine =
+      oneWay.length && roundTrip.length
+        ? pick(locale, `একমুখী ${taka(min(oneWay), locale)} · আসা-যাওয়া ${taka(min(roundTrip), locale)} থেকে`, `one-way ${taka(min(oneWay), locale)} · round trip from ${taka(min(roundTrip), locale)}`)
+        : perPerson.length
+          ? pick(locale, `${taka(min(perPerson), locale)}/জন থেকে · ই-টিকিট`, `from ${taka(min(perPerson), locale)}/person · e-ticket`)
+          : pick(locale, "টিকিট ও দাম দেখুন", "See tickets and prices")
     tiles.push({
       cat: ship,
-      fact: pick(locale, `${num(offers.length, locale)} ধরনের টিকিট · কক্সবাজার ঘাট থেকে`, `${offers.length} ticket types · from Cox's Bazar jetty`),
-      price: perPerson.length ? pick(locale, `আসা-যাওয়া ${taka(min(perPerson), locale)}/জন থেকে · ই-টিকিট`, `round trip from ${taka(min(perPerson), locale)}/person · e-ticket`) : pick(locale, "টিকিট ও দাম দেখুন", "See tickets and prices"),
+      fact: pick(locale, `${shipTitle} · ${num(offers.length, locale)} অপশন`, `${shipTitle} · ${offers.length} options`),
+      price: priceLine,
       previews: [],
       more: 0,
       rating: null,

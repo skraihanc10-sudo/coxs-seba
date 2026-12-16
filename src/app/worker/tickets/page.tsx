@@ -3,6 +3,7 @@ import { requireUser, getLocale } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { taka } from "@/lib/format"
 import { named, pick } from "@/lib/i18n"
+import { unitLabel } from "@/lib/pricing"
 import { agentStocks, STOCK_STATUS_TEXT, ticketOfferings } from "@/lib/tickets"
 import { addStockAction, toggleStockAction, updateStockQtyAction } from "@/actions/tickets"
 import { EmptyState, PageHeader, Section } from "@/components/bits"
@@ -43,7 +44,7 @@ export default async function TicketsPage() {
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><Ticket className="size-5" /></span>
                   <div className="min-w-0 flex-1">
                     <p className="font-extrabold text-ink">{named(locale, s.offering)}</p>
-                    <p className="text-xs text-muted-foreground">{taka(s.offering.price, locale)}{pick(locale, "/জন", "/person")} · {pick(locale, `বিক্রি ${s.sold} · বাকি ${left}`, `sold ${s.sold} · left ${left}`)}</p>
+                    <p className="text-xs text-muted-foreground">{taka(s.offering.price, locale)}/{unitLabel(s.offering.pricing, locale)} · {pick(locale, `বিক্রি ${s.sold} · বাকি ${left}`, `sold ${s.sold} · left ${left}`)}</p>
                     {s.status === "REJECTED" && s.rejectNote ? <p className="text-xs text-danger">{s.rejectNote}</p> : null}
                   </div>
                   <span className={`pill ${left === 0 && s.status === "APPROVED" ? "bg-rose-100 text-rose-700" : TONE[s.status] ?? "bg-canvas"}`}>{left === 0 && s.status === "APPROVED" ? pick(locale, "স্টক আউট", "Stock out") : status ? (bn ? status.bn : status.en) : s.status}</span>
