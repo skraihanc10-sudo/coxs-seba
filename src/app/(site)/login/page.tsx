@@ -82,7 +82,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
         </details>
       ) : null}
-      <p className="mt-6 text-center text-xs text-muted-foreground">
+      <div className="mt-5 text-center">
+        <Link href="/partner" className="btn-soft inline-flex h-10 items-center gap-2 rounded-full px-5 text-xs font-extrabold text-brand">
+          {pick(locale, "ব্যবসা বা গাড়ি আছে? পার্টনার হোন →", "Have a business or vehicle? Become a partner →")}
+        </Link>
+      </div>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
         <Link href="/privacy" className="hover:underline">{pick(locale, "গোপনীয়তা নীতি", "Privacy Policy")}</Link> ·{" "}
         <Link href="/terms" className="hover:underline">{pick(locale, "শর্তাবলী", "Terms")}</Link> ·{" "}
         <Link href="/delete-account" className="hover:underline">{pick(locale, "অ্যাকাউন্ট মুছুন", "Delete Account")}</Link>

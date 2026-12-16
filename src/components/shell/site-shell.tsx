@@ -79,10 +79,12 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ShopSwitch shops={shopOptions} current={shop.slug} locale={locale} light />
-            <Link href="/partner" className="btn-cyan hidden h-9 items-center gap-1.5 rounded-full px-3.5 text-xs lg:inline-flex">
-              <Handshake className="size-3.5" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}
+            <Link href="/partner" className="btn-cyan inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] sm:h-9 sm:gap-1.5 sm:px-3.5 sm:text-xs">
+              <Handshake className="size-3.5 shrink-0" aria-hidden />
+              <span className="sm:hidden">{pick(locale, "পার্টনার হোন", "Partner")}</span>
+              <span className="hidden sm:inline">{pick(locale, "পার্টনার হোন", "Become a partner")}</span>
             </Link>
-            <a href={telHref(helpline)} className="grid size-10 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 md:hidden" aria-label={`${t.call} ${helpline}`}>
+            <a href={telHref(helpline)} className="hidden size-9 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 sm:grid md:hidden" aria-label={`${t.call} ${helpline}`}>
               <Phone className="size-4" aria-hidden />
             </a>
             <LocaleSwitch locale={locale} light />

@@ -93,6 +93,9 @@ export default async function HomePage() {
                 {c.icon === "store" ? <Store className="size-3.5" aria-hidden /> : <CategoryIcon name={c.icon} className="size-3.5" />} {c.label}
               </Link>
             ))}
+            <Link href="/partner" className="btn-cyan inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-extrabold md:h-9 md:px-3.5 md:text-[13px]">
+              <Handshake className="size-3.5" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}
+            </Link>
           </div>
         </div>
         {/* Featured-services board: rotating illustrated cards, one per category. On phones it is the first thing on screen, above the search. */}
@@ -374,38 +377,39 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* Partner CTA */}
-      <Reveal>
-        <section aria-labelledby="partner-title" className="navy-glow relative overflow-hidden rounded-[2rem] px-5 py-8 text-white shadow-[0_24px_60px_rgba(6,21,46,0.26)] md:px-10 md:py-10">
-          <div className="pointer-events-none absolute inset-0 opacity-[0.1] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
-          <div className="relative grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-center">
-            <div>
-              <p className="pill glass inline-flex items-center gap-1.5 text-white"><Handshake className="size-3.5 text-amber-300" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}</p>
-              <h2 id="partner-title" className="display mt-3 text-2xl leading-tight md:text-3xl">{pick(locale, "আপনার গাড়ি, রিসোর্ট বা দোকান HANDYO-তে আনুন", "Bring your vehicle, resort or store to HANDYO")}</h2>
-              <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-white/80 md:text-base">{pick(locale, "আপনি দাম ও স্টক ঠিক করেন; অর্ডার, চ্যাট আর পেমেন্ট আমরা সামলাই। ফ্রি সাইন-আপ, অফিস যাচাই করে চালু করে।", "You set prices and stock; we handle orders, chat and payment. Free to sign up; the office verifies and switches you on.")}</p>
-            </div>
-            <div className="grid gap-2.5">
-              {[
-                ["/partner?type=vehicle", Car, pick(locale, "গাড়ি ভাড়া দিন", "Rent out your vehicle"), pick(locale, "বাইক, কার, চান্দের গাড়ি, বাস", "Bike, car, chander gari, bus")],
-                ["/partner?type=stay", Building2, pick(locale, "রিসোর্ট যুক্ত করুন", "List your resort"), pick(locale, "রুম ও রাতপ্রতি দাম আপনার হাতে", "Rooms and nightly prices, your call")],
-                ["/partner?type=store", Fish, pick(locale, "দোকান খুলুন", "Open a store"), pick(locale, "শুঁটকি, আচার, লন্ড্রি: সারা দেশে অর্ডার", "Dried fish, pickles, laundry: orders nationwide")],
-              ].map(([href, Icon, title, body]) => {
-                const I = Icon as typeof Car
-                return (
-                  <Link key={href as string} href={href as string} className="glass group flex items-center gap-3 rounded-2xl p-3.5 transition hover:-translate-y-0.5 hover:bg-white hover:text-ink">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 group-hover:bg-brand-soft group-hover:text-brand" aria-hidden><I className="size-5" /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-extrabold">{title as string}</span>
-                      <span className="block text-xs opacity-75">{body as string}</span>
-                    </span>
-                    <ArrowRight className="size-4 shrink-0 transition group-hover:translate-x-0.5" aria-hidden />
-                  </Link>
-                )
-              })}
-            </div>
+      {/* Partner CTA — always visible without scroll-reveal opacity trap */}
+      <section aria-labelledby="partner-title" className="navy-glow relative overflow-hidden rounded-[2rem] px-5 py-8 text-white shadow-[0_24px_60px_rgba(6,21,46,0.26)] md:px-10 md:py-10">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.1] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
+        <div className="relative grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-center">
+          <div>
+            <p className="pill glass inline-flex items-center gap-1.5 text-white"><Handshake className="size-3.5 text-amber-300" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}</p>
+            <h2 id="partner-title" className="display mt-3 text-2xl leading-tight md:text-3xl">{pick(locale, "আপনার গাড়ি, রিসোর্ট, দোকান বা শিপ এজেন্সি HANDYO-তে আনুন", "Bring your vehicle, resort, store or ship agency to HANDYO")}</h2>
+            <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-white/80 md:text-base">{pick(locale, "আপনি দাম ও স্টক ঠিক করেন; অর্ডার, চ্যাট আর পেমেন্ট আমরা সামলাই। ফ্রি সাইন-আপ, অফিস যাচাই করে চালু করে।", "You set prices and stock; we handle orders, chat and payment. Free to sign up; the office verifies and switches you on.")}</p>
+            <Link href="/partner" className="btn-cyan mt-5 inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-extrabold">
+              <Handshake className="size-4" aria-hidden /> {pick(locale, "পার্টনার হিসেবে আবেদন করুন", "Become a partner")} <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
-        </section>
-      </Reveal>
+          <div className="grid gap-2.5">
+            {[
+              ["/partner?type=vehicle", Car, pick(locale, "গাড়ি ভাড়া দিন", "Rent out your vehicle"), pick(locale, "বাইক, কার, চান্দের গাড়ি, বাস", "Bike, car, chander gari, bus")],
+              ["/partner?type=stay", Building2, pick(locale, "রিসোর্ট যুক্ত করুন", "List your resort"), pick(locale, "রুম ও রাতপ্রতি দাম আপনার হাতে", "Rooms and nightly prices, your call")],
+              ["/partner?type=store", Fish, pick(locale, "দোকান খুলুন", "Open a store"), pick(locale, "শুঁটকি, আচার, লন্ড্রি: সারা দেশে অর্ডার", "Dried fish, pickles, laundry: orders nationwide")],
+            ].map(([href, Icon, title, body]) => {
+              const I = Icon as typeof Car
+              return (
+                <Link key={href as string} href={href as string} className="glass group flex items-center gap-3 rounded-2xl p-3.5 transition hover:-translate-y-0.5 hover:bg-white hover:text-ink">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 group-hover:bg-brand-soft group-hover:text-brand" aria-hidden><I className="size-5" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-extrabold">{title as string}</span>
+                    <span className="block text-xs opacity-75">{body as string}</span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 transition group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Helpline */}
       <Reveal>

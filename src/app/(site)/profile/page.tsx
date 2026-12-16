@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Bell, ChevronRight, LogOut, MapPin, Trash2 } from "lucide-react"
+import { Bell, ChevronRight, Handshake, LogOut, MapPin, Trash2 } from "lucide-react"
 import { requireUser, getLocale } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { activeAreas } from "@/lib/catalog"
@@ -45,6 +45,15 @@ export default async function ProfilePage() {
         <span className="flex-1 font-bold text-ink">{t.notifications}</span>
         {unread ? <span className="pill bg-danger text-white">{unread}</span> : null}
         <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+      </Link>
+
+      <Link href="/partner" className="card flex items-center gap-3 bg-brand-soft/60 p-4 ring-brand/25 transition hover:ring-brand/50">
+        <Handshake className="size-5 text-brand" aria-hidden />
+        <span className="flex-1">
+          <span className="block font-extrabold text-ink">{pick(locale, "HANDYO পার্টনার হোন", "Become a HANDYO partner")}</span>
+          <span className="block text-xs text-muted-foreground">{pick(locale, "গাড়ি, রিসোর্ট, দোকান বা শিপ এজেন্সি যুক্ত করুন", "List your vehicle, resort, store or ship agency")}</span>
+        </span>
+        <ChevronRight className="size-4 text-brand" aria-hidden />
       </Link>
 
       <Section title={pick(locale, "আমার ঠিকানা", "My addresses")}>

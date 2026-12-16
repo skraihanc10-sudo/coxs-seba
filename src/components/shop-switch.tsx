@@ -24,7 +24,7 @@ export function ShopSwitch({ shops, current, locale, light = false }: { shops: S
   const label = bn ? active.cityBn : active.city
   const tone = light ? "bg-white/15 text-white ring-white/20" : "bg-brand-soft text-brand ring-transparent"
   return (
-    <form ref={form} action={setShopAction} className={`relative inline-flex h-9 max-w-[7.5rem] items-center gap-1.5 rounded-full px-2.5 sm:max-w-[11rem] sm:px-3 text-xs font-extrabold ring-1 ${tone}`} aria-label={bn ? "শাখা বদলান" : "Change branch"}>
+    <form ref={form} action={setShopAction} className={`relative inline-flex h-8 max-w-[6.4rem] items-center gap-1 rounded-full px-2 text-[11px] font-extrabold ring-1 sm:h-9 sm:max-w-[11rem] sm:gap-1.5 sm:px-3 sm:text-xs ${tone}`} aria-label={bn ? "শাখা বদলান" : "Change branch"}>
       <input type="hidden" name="back" value={back} />
       <MapPin className="size-3.5 shrink-0" aria-hidden />
       <span className="truncate">{label}</span>
