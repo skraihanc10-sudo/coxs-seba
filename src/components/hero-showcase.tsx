@@ -106,15 +106,15 @@ export function HeroShowcase({ items, locale }: { items: ShowcaseItem[]; locale:
                     <Sparkles className="size-3 shrink-0" aria-hidden /> <span className="truncate">{c.priceLine}</span>
                   </span>
                 ) : null}
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#051024]/92 via-[#051024]/45 to-transparent px-4 pt-12 pb-3.5 text-white">
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold tracking-wider text-amber-300/95 uppercase">
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#051024]/95 via-[#051024]/65 to-transparent px-3.5 pt-10 pb-3 text-white sm:px-4 sm:pt-12 sm:pb-3.5">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-amber-300 uppercase sm:text-[10.5px]">
                     {c.badge ?? (bn ? "ফিচার্ড সেবা" : "Featured service")}
                   </span>
-                  <span className="display mt-0.5 block text-xl leading-tight sm:text-2xl">{bn ? c.nameBn : c.name}</span>
-                  <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-white/90">
-                    <span>{c.priceLine ?? (bn ? "দেখে দাম জানাই" : "Quote after a visit")}</span>
+                  <span className="display mt-0.5 block truncate text-[17px] leading-snug sm:text-2xl">{bn ? c.nameBn : c.name}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] font-bold text-white/90 sm:mt-1 sm:text-xs">
+                    <span className="truncate">{c.priceLine ?? (bn ? "দেখে দাম জানাই" : "Quote after a visit")}</span>
                     <span className="text-white/50">·</span>
-                    <span className="inline-flex items-center gap-0.5 text-cyan group-hover:translate-x-0.5 transition-transform">
+                    <span className="inline-flex shrink-0 items-center gap-0.5 text-cyan transition-transform group-hover:translate-x-0.5">
                       {bn ? "বুক করুন" : "Book now"} <ArrowRight className="size-3.5" aria-hidden />
                     </span>
                   </span>
@@ -129,17 +129,17 @@ export function HeroShowcase({ items, locale }: { items: ShowcaseItem[]; locale:
               type="button"
               onClick={() => go(index - 1)}
               aria-label={bn ? "আগেরটা" : "Previous"}
-              className="absolute top-1/2 left-2.5 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-white ring-1 ring-white/15 backdrop-blur-md transition hover:bg-black/65"
+              className="absolute top-[34%] left-2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-white ring-1 ring-white/15 backdrop-blur-md transition hover:bg-black/65 sm:top-1/2 sm:left-2.5 sm:size-9"
             >
-              <ChevronLeft className="size-5" />
+              <ChevronLeft className="size-4 sm:size-5" />
             </button>
             <button
               type="button"
               onClick={() => go(index + 1)}
               aria-label={bn ? "পরেরটা" : "Next"}
-              className="absolute top-1/2 right-2.5 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-white ring-1 ring-white/15 backdrop-blur-md transition hover:bg-black/65"
+              className="absolute top-[34%] right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-white ring-1 ring-white/15 backdrop-blur-md transition hover:bg-black/65 sm:top-1/2 sm:right-2.5 sm:size-9"
             >
-              <ChevronRight className="size-5" />
+              <ChevronRight className="size-4 sm:size-5" />
             </button>
           </>
         ) : null}
