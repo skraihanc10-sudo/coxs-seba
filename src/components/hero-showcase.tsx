@@ -10,6 +10,8 @@ export type ShowcaseItem = {
   name: string
   nameBn: string
   image: string
+  /** Optional eyebrow label; defaults to "ফিচার্ড সেবা" / "Featured service". */
+  badge?: string
   /** "৳250/job" style line, already localised; null means "quote after visit". */
   priceLine: string | null
   blurb: string
@@ -106,7 +108,7 @@ export function HeroShowcase({ items, locale }: { items: ShowcaseItem[]; locale:
                 ) : null}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#051024]/92 via-[#051024]/45 to-transparent px-4 pt-12 pb-3.5 text-white">
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-bold tracking-wider text-amber-300/95 uppercase">
-                    {bn ? "ফিচার্ড সেবা" : "Featured service"}
+                    {c.badge ?? (bn ? "ফিচার্ড সেবা" : "Featured service")}
                   </span>
                   <span className="display mt-0.5 block text-xl leading-tight sm:text-2xl">{bn ? c.nameBn : c.name}</span>
                   <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-white/90">

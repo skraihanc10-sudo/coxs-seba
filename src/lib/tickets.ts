@@ -15,6 +15,138 @@ export const TICKET_SLUGS = ["saint-martin-ship"]
 
 export const isTicketCategory = (c: { slug: string }) => TICKET_SLUGS.includes(c.slug)
 
+/** How many days ahead customers can book ship tickets by date. */
+export const SHIP_BOOKING_DAYS = 30
+
+/** Default per-date website seat allocation across the ship (admin can raise anytime in Settings). */
+export const DEFAULT_SHIP_DAILY_LIMIT = 100
+
+/** Departure slot value stored on ship ticket bookings. */
+export const SHIP_SLOTS = ["07:00 AM"]
+
+export function shipDailyLimitFrom(settings: Record<string, string> | null | undefined): number {
+  const n = Number(settings?.shipDailyLimit ?? DEFAULT_SHIP_DAILY_LIMIT)
+  if (!Number.isFinite(n) || n < 1) return DEFAULT_SHIP_DAILY_LIMIT
+  return Math.min(5000, Math.floor(n))
+}
+
+/**
+ * Physical per-date cap per ship class so small cabin/lounge classes cannot
+ * oversell on a single sailing day, while the daily total stays within dailyLimit.
+ */
+export function classDailyCap(slug: string, dailyLimit: number): number {
+  if (slug.includes("vvip-room")) return Math.min(2, dailyLimit)
+  if (slug.includes("family-lounge")) return Math.min(12, dailyLimit)
+  if (slug.includes("vip-lounge")) return Math.min(14, dailyLimit)
+  if (slug.includes("royal")) return Math.min(55, dailyLimit)
+  if (slug.includes("business")) return Math.min(79, dailyLimit)
+  return dailyLimit
+}
+
+export type DateSlotSummary = {
+  limit: number
+  booked: number
+  left: number
+  /** Quantity booked per offering slug on this date. */
+  bySlug: Record<string, number>
+}
+
+/**
+ * Live per-date seat availability across the website for every requested sailing date.
+ * Counts all non-cancelled bookings in TICKET_SLUGS (across branches, since one ship sails per day).
+ */
+export async function dailyShipSlots(dates: string[], dailyLimit: number): Promise<Record<string, DateSlotSummary>> {
+  const rows = await db.serviceBooking.findMany({
+    where: {
+      visitDate: { in: dates },
+      status: { not: "CANCELLED" },
+      category: { slug: { in: TICKET_SLUGS } },
+    },
+    select: { visitDate: true, quantity: true, offering: { select: { slug: true } } },
+  })
+  const out: Record<string, DateSlotSummary> = {}
+  for (const d of dates) out[d] = { limit: dailyLimit, booked: 0, left: dailyLimit, bySlug: {} }
+  for (const r of rows) {
+    const slot = out[r.visitDate]
+    if (!slot) continue
+    const q = Math.max(1, Math.round(r.quantity))
+    slot.booked += q
+    slot.bySlug[r.offering.slug] = (slot.bySlug[r.offering.slug] ?? 0) + q
+  }
+  for (const d of dates) {
+    out[d].left = Math.max(0, dailyLimit - out[d].booked)
+  }
+  return out
+}
+
+/** Offerings that a partner explicitly paused (have PAUSED stock and zero APPROVED stock). */
+export async function pausedOfferingIds(offeringIds: string[]): Promise<Set<string>> {
+  if (!offeringIds.length) return new Set()
+  const rows = await db.ticketStock.findMany({
+    where: { offeringId: { in: offeringIds }, status: { in: ["APPROVED", "PAUSED"] }, worker: { approved: true, user: { active: true } } },
+    select: { offeringId: true, status: true },
+  })
+  const hasApproved = new Set<string>()
+  const hasPaused = new Set<string>()
+  for (const r of rows) {
+    if (r.status === "APPROVED") hasApproved.add(r.offeringId)
+    else if (r.status === "PAUSED") hasPaused.add(r.offeringId)
+  }
+  const paused = new Set<string>()
+  for (const id of hasPaused) if (!hasApproved.has(id)) paused.add(id)
+  return paused
+}
+
+/**
+ * Enforce the per-date daily seat slot (default 100 seats/date) + class cap, and
+ * return the live approved ship partner stock so the booking assigns directly to them.
+ */
+export async function reserveForDate(offering: { id: string; slug: string }, visitDate: string, n: number, dailyLimit: number) {
+  const paused = await pausedOfferingIds([offering.id])
+  if (paused.has(offering.id)) {
+    throw new AppError("এই টিকিট ক্লাসটা এখন সাময়িকভাবে বন্ধ আছে। অন্য ক্লাস বেছে নিন।", "This ticket class is temporarily paused. Please pick another class.")
+  }
+  const slots = await dailyShipSlots([visitDate], dailyLimit)
+  const slot = slots[visitDate] ?? { limit: dailyLimit, booked: 0, left: dailyLimit, bySlug: {} }
+  if (slot.left <= 0) {
+    throw new AppError("এই তারিখে সব সিট বুক হয়ে গেছে। অন্য তারিখ বেছে নিন।", "All seats for this date are booked. Please choose another date.")
+  }
+  if (n > slot.left) {
+    throw new AppError(`এই তারিখে মাত্র ${slot.left}টি সিট খালি আছে। কম সিট দিন বা অন্য তারিখ বেছে নিন।`, `Only ${slot.left} seats left on this date. Choose fewer seats or another date.`)
+  }
+  const cap = classDailyCap(offering.slug, dailyLimit)
+  const classLeft = Math.max(0, cap - (slot.bySlug[offering.slug] ?? 0))
+  if (n > classLeft) {
+    throw new AppError(
+      classLeft <= 0
+        ? "এই তারিখে এই ক্লাসের সিট শেষ হয়ে গেছে। অন্য ক্লাস বা তারিখ বেছে নিন।"
+        : `এই তারিখে এই ক্লাসে মাত্র ${classLeft}টি বাকি আছে।`,
+      classLeft <= 0
+        ? "This class is sold out on this date. Pick another class or date."
+        : `Only ${classLeft} left in this class on this date.`,
+    )
+  }
+
+  // Route order straight to the approved ship partner holding live stock for this offering
+  // (or matching slug in primary ship branch so Dhaka-branch orders also route to the ship partner).
+  let stock = await db.ticketStock.findFirst({
+    where: { ...liveStock, offeringId: offering.id },
+    include: { worker: { select: { id: true, userId: true, user: { select: { name: true } } } } },
+    orderBy: { createdAt: "asc" },
+  })
+  if (!stock) {
+    stock = await db.ticketStock.findFirst({
+      where: { ...liveStock, offering: { slug: offering.slug, category: { slug: { in: TICKET_SLUGS } } } },
+      include: { worker: { select: { id: true, userId: true, user: { select: { name: true } } } } },
+      orderBy: { createdAt: "asc" },
+    })
+  }
+  if (stock) {
+    await db.ticketStock.update({ where: { id: stock.id }, data: { sold: { increment: n } } })
+  }
+  return stock
+}
+
 export const STOCK_STATUS_TEXT: Record<string, { bn: string; en: string }> = {
   PENDING: { bn: "অনুমোদনের অপেক্ষায়", en: "Waiting for approval" },
   APPROVED: { bn: "চালু", en: "Live" },

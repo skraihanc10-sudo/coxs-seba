@@ -1,12 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { BadgeCheck, Clock3, ShieldCheck } from "lucide-react"
+import { Clock3 } from "lucide-react"
 import { getLocale } from "@/lib/auth"
 import { categoryBySlug, fromPrice } from "@/lib/catalog"
 import { currentShop } from "@/lib/shops"
 import { named, pick, words } from "@/lib/i18n"
-import { taka, num } from "@/lib/format"
+import { taka, num, upcomingDays } from "@/lib/format"
 import { PRICING_TEXT, unitLabel } from "@/lib/pricing"
 import { marketVehicles, photoUrl, photosOf, specsOf, vehicleName } from "@/lib/vehicles"
 import { VehicleMarket, type MarketVehicle } from "@/components/vehicle-market"
@@ -14,7 +14,8 @@ import { fromNight, kindText, listOf, marketProperties, propertyName } from "@/l
 import { StayMarket, type MarketProperty } from "@/components/stay-market"
 import { laundryRules, liveProducts, liveStores, shopGroups, shopRules } from "@/lib/shop"
 import { getSettings } from "@/lib/settings"
-import { availability, isTicketCategory } from "@/lib/tickets"
+import { availability, classDailyCap, dailyShipSlots, isTicketCategory, pausedOfferingIds, SHIP_BOOKING_DAYS, shipDailyLimitFrom } from "@/lib/tickets"
+import { ShipTicketSection } from "@/components/ship-ticket-section"
 import { ShopMarket } from "@/components/shop-market"
 import { clip, pageMeta, categoryKeywords } from "@/lib/seo"
 import { CategoryIcon } from "@/components/category-icon"
@@ -22,6 +23,7 @@ import { PageHeader } from "@/components/bits"
 import { breadcrumbs, JsonLd, serviceLd } from "@/components/seo/json-ld"
 
 type Params = Promise<{ slug: string }>
+type Search = Promise<{ date?: string }>
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const [{ slug }, locale, shop] = await Promise.all([params, getLocale(), currentShop()])
@@ -39,8 +41,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   })
 }
 
-export default async function CategoryPage({ params }: { params: Params }) {
-  const [{ slug }, locale, shop] = await Promise.all([params, getLocale(), currentShop()])
+export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+  const [{ slug }, { date: initialDate = "" }, locale, shop] = await Promise.all([params, searchParams, getLocale(), currentShop()])
   const category = await categoryBySlug(shop.id, slug)
   if (!category) notFound()
   const t = words(locale)
@@ -53,7 +55,16 @@ export default async function CategoryPage({ params }: { params: Params }) {
   // The hidden per-piece offering only exists for the item orders; it is not a wizard card.
   const offerings = category.offerings.filter((o) => !(laundryFlow && o.slug === "by-item"))
   const ticket = isTicketCategory(category)
-  const left = ticket ? await availability(offerings.map((o) => o.id)) : null
+  const shipDays = ticket ? upcomingDays(SHIP_BOOKING_DAYS) : []
+  const [left, shipSettings, pausedIds] = ticket
+    ? await Promise.all([
+        availability(offerings.map((o) => o.id)),
+        getSettings("shop_coxs_sadar"),
+        pausedOfferingIds(offerings.map((o) => o.id)),
+      ])
+    : [null, null, new Set<string>()]
+  const shipDailyLimit = ticket ? shipDailyLimitFrom(shipSettings) : 100
+  const shipSlotsByDate = ticket ? await dailyShipSlots(shipDays, shipDailyLimit) : {}
   const stays: MarketProperty[] = stay
     ? (await marketProperties()).map((p) => {
         const cover = photosOf(p)[0]
@@ -125,7 +136,9 @@ export default async function CategoryPage({ params }: { params: Params }) {
             <Link href="/services" className="glass inline-flex w-fit items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold">← {pick(locale, "সব সেবা", "All services")}</Link>
             <div className="flex items-center gap-3">
               <span className="glass grid size-11 shrink-0 place-items-center rounded-2xl" aria-hidden><CategoryIcon name={category.icon} className="size-5" /></span>
-              <h1 id="cat-title" className="display text-2xl font-extrabold leading-tight md:text-4xl">{named(locale, category)}</h1>
+              <h1 id="cat-title" className="display text-2xl font-extrabold leading-tight md:text-4xl">
+                {ticket ? pick(locale, "ST Nijhum Dwip Cruise · সেন্ট মার্টিন শিপ টিকিট", "ST Nijhum Dwip Cruise · Saint Martin Ship Tickets") : named(locale, category)}
+              </h1>
             </div>
             <p className="max-w-2xl text-sm text-white/85 md:text-base">{bn ? category.blurbBn : category.blurb}</p>
           </div>
@@ -226,59 +239,29 @@ export default async function CategoryPage({ params }: { params: Params }) {
           )}
         </section>
       ) : null}
-      {/* Tickets: official exclusive ship showcase + price list grouped by trip type. */}
+      {/* Tickets: official real ship showcase + live 100-seat per-date slot picker & fare tables. */}
       {ticket ? (
-        <div className="space-y-4">
-          <section className="card overflow-hidden grid items-center md:grid-cols-[1.15fr_1fr]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/services/st-nijhum-dwip.jpg" alt="ST Nijhum Dwip Cruise — Tourist Season 2026–2027" className="h-full max-h-72 w-full object-cover md:max-h-none" />
-            <div className="space-y-2.5 p-4 md:p-6">
-              <span className="pill inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800">
-                <BadgeCheck className="size-3.5" aria-hidden /> {pick(locale, "অফিশিয়াল শিপ পার্টনার · ট্যুরিস্ট সিজন ২০২৬–২০২৭", "Official Ship Partner · Tourist Season 2026–2027")}
-              </span>
-              <h2 className="display text-xl font-extrabold text-ink md:text-2xl">{pick(locale, "এসটি নিঝুম দ্বীপ ক্রুজ (ST Nijhum Dwip Cruise)", "ST Nijhum Dwip Cruise")}</h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {pick(
-                  locale,
-                  "রুট: কক্সবাজার – সেন্ট মার্টিন – কক্সবাজার। HANDYO-তে এখন শুধুমাত্র ST Nijhum Dwip Cruise-এর অনুমোদিত এসি টিকিট ও ভিভিআইপি রুম সরাসরি অফিশিয়াল নির্ধারিত ভাড়ায় বুক করা যাচ্ছে।",
-                  "Route: Cox's Bazar – Saint Martin – Cox's Bazar. Exclusively on HANDYO — book verified ST Nijhum Dwip Cruise AC seats and VVIP rooms directly at official fares.",
-                )}
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1 text-xs font-bold">
-                <span className="pill bg-brand-soft text-brand"><ShieldCheck className="mr-1 inline size-3.5" aria-hidden /> {pick(locale, "নিরাপদ এসি জার্নি", "Safe AC Journey")}</span>
-                <span className="pill bg-canvas text-ink">{pick(locale, "আসা-যাওয়া ও একমুখী", "Round Trip & One Way")}</span>
-                <span className="pill bg-canvas text-ink">{pick(locale, "সরাসরি ই-টিকিট", "Direct E-Ticket")}</span>
-              </div>
-            </div>
-          </section>
-          {Array.from(new Map(offerings.map((o) => [named(locale, o).split(" · ")[0], true])).keys()).map((ship) => (
-            <section key={ship} className="card overflow-hidden">
-              <h2 className="flex items-center gap-2 bg-navy px-4 py-2.5 text-sm font-extrabold text-white"><CategoryIcon name={category.icon} className="size-4 text-cyan" /> {ship}</h2>
-              <ul className="divide-y divide-line">
-                {offerings.filter((o) => named(locale, o).split(" · ")[0] === ship).map((o) => {
-                  const n = left && left.has(o.id) ? (left.get(o.id) ?? 0) : null
-                  const out = n !== null && n <= 0
-                  const label = named(locale, o).split(" · ").slice(1).join(" · ") || named(locale, o)
-                  return (
-                    <li key={o.id} className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[1fr_auto_auto_auto] ${out ? "opacity-60" : ""}`}>
-                      <div className="min-w-0">
-                        <p className="font-extrabold text-ink">{label}</p>
-                        <p className="text-xs text-muted-foreground">{bn ? o.detailBn : o.detail}</p>
-                      </div>
-                      <p className="text-right text-base font-extrabold text-ink sm:text-lg">{taka(o.price, locale)}<span className="text-[11px] font-semibold text-muted-foreground">/{unitLabel(o.pricing, locale)}</span></p>
-                      <span className={`pill col-start-1 w-fit sm:col-start-auto ${n === null ? "bg-emerald-100 text-emerald-800" : out ? "bg-rose-100 text-rose-700" : n <= 10 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>{n === null ? pick(locale, "টিকিট আছে", "Available") : out ? pick(locale, "স্টক আউট", "Stock out") : pick(locale, `${num(n, locale)}টা আছে`, `${n} left`)}</span>
-                      {out ? (
-                        <span className="btn-ghost col-start-2 h-9 px-3 text-xs opacity-70 sm:col-start-auto">{pick(locale, "শিগগির আবার", "Back soon")}</span>
-                      ) : (
-                        <Link href={`/book/${category.slug}/${o.slug}`} className="btn-primary col-start-2 h-9 px-4 text-xs sm:col-start-auto">{t.bookNow}</Link>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <ShipTicketSection
+          locale={locale}
+          categorySlug={category.slug}
+          shipImage={category.image || "/services/st-nijhum-dwip-ship.jpg"}
+          dailyLimit={shipDailyLimit}
+          days={shipDays}
+          slotsByDate={shipSlotsByDate}
+          initialDate={initialDate}
+          offerings={offerings.map((o) => ({
+            id: o.id,
+            slug: o.slug,
+            name: o.name,
+            nameBn: o.nameBn,
+            detail: o.detail,
+            detailBn: o.detailBn,
+            pricing: o.pricing,
+            price: o.price,
+            classCap: classDailyCap(o.slug, shipDailyLimit),
+            paused: pausedIds.has(o.id),
+          }))}
+        />
       ) : null}
       {/* Rentals book a real vehicle from the marketplace above, never a bare type. */}
       <div className={rental || stay || shopFlow || ticket ? "hidden" : "grid gap-3 md:grid-cols-2"}>

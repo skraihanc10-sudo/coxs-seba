@@ -7,6 +7,7 @@ import { currentShop, shopById } from "@/lib/shops"
 import { getSettings } from "@/lib/settings"
 import { enabledProviders } from "@/lib/payments"
 import { BOOKING_DAYS, SLOTS } from "@/lib/bookings"
+import { classDailyCap, dailyShipSlots, isTicketCategory, SHIP_BOOKING_DAYS, SHIP_SLOTS, shipDailyLimitFrom } from "@/lib/tickets"
 import { taka, upcomingDays } from "@/lib/format"
 import { named, pick } from "@/lib/i18n"
 import { unitLabel } from "@/lib/pricing"
@@ -18,7 +19,7 @@ import { breadcrumbs, JsonLd } from "@/components/seo/json-ld"
 import { photosOf, vehicleById } from "@/lib/vehicles"
 
 type Params = Promise<{ category: string; offering: string }>
-type Search = Promise<{ vehicle?: string; route?: string }>
+type Search = Promise<{ vehicle?: string; route?: string; date?: string }>
 
 async function load(shopId: string, catSlug: string, offerSlug: string) {
   const category = await db.serviceCategory.findFirst({ where: { shopId, slug: catSlug, active: true } })
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function BookPage({ params, searchParams }: { params: Params; searchParams: Search }) {
-  const [{ category: catSlug, offering: offerSlug }, { vehicle: vehicleId = "", route: routeId = "" }, locale, user, browsing] = await Promise.all([params, searchParams, getLocale(), getUser(), currentShop()])
+  const [{ category: catSlug, offering: offerSlug }, { vehicle: vehicleId = "", route: routeId = "", date: requestedDate = "" }, locale, user, browsing] = await Promise.all([params, searchParams, getLocale(), getUser(), currentShop()])
   if (user && user.role !== "CUSTOMER") redirect(homeFor(user.role))
   // Rentals: the marketplace lists every branch's vehicles together, so a picked
   // vehicle decides which branch (areas, payments) this booking belongs to.
@@ -53,6 +54,22 @@ export default async function BookPage({ params, searchParams }: { params: Param
   const vehicle = live && live.shopId === shop.id && live.offeringId === offering.id ? live : null
   const route = vehicle && routeId ? (vehicle.routes.find((r) => r.id === routeId) ?? null) : null
   const addresses = user ? await db.address.findMany({ where: { userId: user.id, area: { shopId: shop.id } }, orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }] }) : []
+  const ticket = isTicketCategory(category)
+  const bookingDays = upcomingDays(ticket ? SHIP_BOOKING_DAYS : BOOKING_DAYS)
+  const shipSettings = ticket ? (shop.id === "shop_coxs_sadar" ? settings : await getSettings("shop_coxs_sadar")) : null
+  const shipLimit = ticket ? shipDailyLimitFrom(shipSettings) : 100
+  const shipSlotsRaw = ticket ? await dailyShipSlots(bookingDays, shipLimit) : null
+  const shipClassCap = ticket ? classDailyCap(offering.slug, shipLimit) : 0
+  const shipSlots = shipSlotsRaw
+    ? Object.fromEntries(
+        bookingDays.map((d) => {
+          const s = shipSlotsRaw[d]
+          const classBooked = s?.bySlug[offering.slug] ?? 0
+          const classLeft = Math.max(0, Math.min(s?.left ?? shipLimit, shipClassCap - classBooked))
+          return [d, { limit: s?.limit ?? shipLimit, booked: s?.booked ?? 0, left: s?.left ?? shipLimit, classLeft }]
+        }),
+      )
+    : null
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -71,8 +88,10 @@ export default async function BookPage({ params, searchParams }: { params: Param
         category={{ id: category.id, slug: category.slug, name: category.name, nameBn: category.nameBn, flow: category.flow }}
         offering={{ id: offering.id, name: offering.name, nameBn: offering.nameBn, pricing: offering.pricing, price: offering.price, minQty: offering.minQty, detail: offering.detail, detailBn: offering.detailBn }}
         areas={areas.map((a) => ({ id: a.id, name: a.name, nameBn: a.nameBn, charge: a.charge }))}
-        slots={SLOTS}
-        days={upcomingDays(BOOKING_DAYS)}
+        slots={ticket ? SHIP_SLOTS : SLOTS}
+        days={bookingDays}
+        initialDate={requestedDate && bookingDays.includes(requestedDate) ? requestedDate : undefined}
+        shipSlots={shipSlots}
         payments={enabledProviders(settings).map((p) => ({ id: p.id, label: p.label, labelBn: p.labelBn, hint: p.hint, hintBn: p.hintBn }))}
         user={user ? { name: user.name, phone: user.phone ?? "", addresses: addresses.map((a) => ({ id: a.id, label: a.label, areaId: a.areaId, line: a.line, landmark: a.landmark, phone: a.phone })) } : null}
         route={route ? { id: route.id, name: route.name, spots: route.spots, hours: route.hours, capacity: route.capacity, price: route.price } : null}

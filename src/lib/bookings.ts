@@ -8,7 +8,7 @@ import { billFor, estimate, usesQuantity } from "./pricing"
 import { quoteCoupon } from "./coupons"
 import { paymentProvider } from "./payments"
 import type { Role } from "./roles"
-import { isTicketCategory, release, reserve } from "./tickets"
+import { isTicketCategory, release, reserveForDate, SHIP_BOOKING_DAYS, SHIP_SLOTS, shipDailyLimitFrom } from "./tickets"
 import { outsideMessage } from "./shops"
 import { staffCanSee } from "./shops-shared"
 import {
@@ -156,10 +156,16 @@ export async function createBooking(customer: { id: string; name: string }, inpu
   }
   const shopId = offering.category.shopId
   const area = await areaOfShop(shopId, input.areaId)
-  if (!upcomingDays(BOOKING_DAYS).includes(input.visitDate)) {
-    throw new AppError("আজ থেকে ১৪ দিনের মধ্যে একটা তারিখ বেছে নিন।", "Choose a date within the next 14 days.")
+  const ticket = isTicketCategory(offering.category)
+  const maxDays = ticket ? SHIP_BOOKING_DAYS : BOOKING_DAYS
+  if (!upcomingDays(maxDays).includes(input.visitDate)) {
+    throw new AppError(
+      ticket ? `আজ থেকে ${SHIP_BOOKING_DAYS} দিনের মধ্যে একটা যাত্রার তারিখ বেছে নিন।` : "আজ থেকে ১৪ দিনের মধ্যে একটা তারিখ বেছে নিন।",
+      ticket ? `Choose a travel date within the next ${SHIP_BOOKING_DAYS} days.` : "Choose a date within the next 14 days.",
+    )
   }
-  if (!SLOTS.includes(input.visitSlot)) throw new AppError("একটা সময় বেছে নিন।", "Choose a time slot.")
+  const allowedSlots = ticket ? [...SHIP_SLOTS, ...SLOTS] : SLOTS
+  if (!allowedSlots.includes(input.visitSlot)) throw new AppError("একটা সময় বেছে নিন।", "Choose a time slot.")
   const settings = await getSettings(shopId)
   const method = paymentProvider(input.paymentMethod)
   if (!method || settings[method.setting] === "0") {
@@ -197,10 +203,12 @@ export async function createBooking(customer: { id: string; name: string }, inpu
     if (vehicle.worker?.autoAssign) direct = { id: vehicle.worker.id, userId: vehicle.worker.userId, name: vehicle.worker.user.name }
   }
   const quantity = usesQuantity(pricing) ? Math.max(minQty, input.quantity) : 1
-  // Tickets come out of an agent's stock; that agent gets the order directly.
+  // Tickets come out of the per-date website slot (default 100/day) and route directly to the ship partner.
   let ticketStockId: string | null = null
-  if (isTicketCategory(offering.category)) {
-    const stock = await reserve(offering.id, quantity)
+  if (ticket) {
+    const coxsSettings = shopId === "shop_coxs_sadar" ? settings : await getSettings("shop_coxs_sadar")
+    const dailyLimit = shipDailyLimitFrom(coxsSettings)
+    const stock = await reserveForDate({ id: offering.id, slug: offering.slug }, input.visitDate, quantity, dailyLimit)
     if (stock) {
       ticketStockId = stock.id
       direct = { id: stock.worker.id, userId: stock.worker.userId, name: stock.worker.user.name }

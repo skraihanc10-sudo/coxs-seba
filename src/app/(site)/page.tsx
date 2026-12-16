@@ -9,6 +9,7 @@ import { named, pick, words } from "@/lib/i18n"
 import { num, taka, telHref, whatsappHref } from "@/lib/format"
 import { unitLabel } from "@/lib/pricing"
 import { clip, pageMeta } from "@/lib/seo"
+import { shipDailyLimitFrom } from "@/lib/tickets"
 import { CategoryIcon } from "@/components/category-icon"
 import { HeroShowcase } from "@/components/hero-showcase"
 import { MarketTiles } from "@/components/market-tiles"
@@ -69,6 +70,7 @@ export default async function HomePage() {
   const videoIds = youtubeIds(settings.reviewVideos ?? "")
   const shots = (settings.reviewShots ?? "").split(",").map((f) => f.trim()).filter(Boolean).map((f) => `/api/uploads/${f}`)
   const totalOfferings = categories.reduce((sum, c) => sum + c.offerings.length, 0)
+  const shipLimit = shipDailyLimitFrom(settings)
 
   return (
     <div className="space-y-10 md:space-y-14">
@@ -100,6 +102,23 @@ export default async function HomePage() {
             items={categories
               .filter((c) => c.image)
               .map((c) => {
+                if (c.slug === "saint-martin-ship") {
+                  const ow = c.offerings.filter((o) => o.slug.includes("oneway") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+                  const rt = c.offerings.filter((o) => o.slug.includes("round") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+                  const shipPrice =
+                    ow.length && rt.length
+                      ? pick(locale, `একমুখী ${taka(Math.min(...ow), locale)} · আসা-যাওয়া ${taka(Math.min(...rt), locale)} থেকে`, `One-way ${taka(Math.min(...ow), locale)} · Round trip from ${taka(Math.min(...rt), locale)}`)
+                      : categoryPriceLine(c, locale, taka, unitLabel)
+                  return {
+                    slug: c.slug,
+                    name: "ST Nijhum Dwip Cruise · Saint Martin Ship",
+                    nameBn: "ST Nijhum Dwip Cruise · সেন্ট মার্টিন শিপ",
+                    badge: pick(locale, `অফিশিয়াল শিপ · প্রতি তারিখে ${num(shipLimit, locale)} সিট`, `Official Ship · ${shipLimit} seats / date`),
+                    image: c.image,
+                    blurb: bn ? c.blurbBn : c.blurb,
+                    priceLine: shipPrice,
+                  }
+                }
                 return {
                   slug: c.slug,
                   name: c.name,

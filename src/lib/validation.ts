@@ -29,7 +29,7 @@ export function formObject(form: FormData) {
 
 const text = (max: number) => z.string().trim().max(max, msg(`সর্বোচ্চ ${max} অক্ষর লিখুন।`, `Keep it under ${max} characters.`))
 const optionalText = (max: number) => z.preprocess((v) => (v == null ? "" : v), text(max))
-const id = z.string().trim().min(1, msg("একটা অপশন বেছে নিন।", "Choose an option.")).max(40)
+const id = z.string().trim().min(1, msg("একটা অপশন বেছে নিন।", "Choose an option.")).max(64)
 const int = (min: number, max: number, bn: string, en: string) =>
   z.coerce.number().int(msg(bn, en)).min(min, msg(bn, en)).max(max, msg(bn, en))
 const iso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, msg("একটা তারিখ বেছে নিন।", "Choose a date."))
@@ -57,7 +57,7 @@ export const bookingSchema = z.object({
   phone: phoneInput,
   contactName: optionalText(80),
   visitDate: iso,
-  visitSlot: z.string().trim().min(1, msg("একটা সময় বেছে নিন।", "Choose a time slot.")).max(20),
+  visitSlot: z.string().trim().min(1, msg("একটা সময় বেছে নিন।", "Choose a time slot.")).max(40),
   notes: optionalText(1000),
   quantity: z.coerce.number().min(0.5, msg("পরিমাণ দিন।", "Enter the quantity.")).max(500, msg("পরিমাণ ৫০০-এর কম দিন।", "Quantity must be under 500.")).default(1),
   teamSize: int(1, 20, "টিমে ১ থেকে ২০ জন দিন।", "Team size must be 1–20.").default(1),
@@ -218,7 +218,7 @@ export const quoteSchema = z.object({
 export const rescheduleSchema = z.object({
   code: z.string().trim().min(3).max(20),
   visitDate: iso,
-  visitSlot: z.string().trim().min(1, msg("একটা সময় বেছে নিন।", "Choose a time slot.")).max(20),
+  visitSlot: z.string().trim().min(1, msg("একটা সময় বেছে নিন।", "Choose a time slot.")).max(40),
 })
 
 export const reviewSchema = z.object({

@@ -37,6 +37,8 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   workerShare: "40",
   /** Share of a partner's bill (vehicle, resort, store) paid to the partner. */
   partnerShare: "90",
+  /** Ship tickets: daily seat allocation on HANDYO per sailing date (easily raised from Admin Settings). */
+  shipDailyLimit: "100",
   /** Product shop: flat delivery charge, free-delivery threshold (0 = never), minimum order. */
   shopDelivery: "130",
   shopFreeAbove: "0",

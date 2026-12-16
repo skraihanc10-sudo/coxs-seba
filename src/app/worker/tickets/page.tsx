@@ -1,10 +1,11 @@
 import { Pause, Play, Ticket } from "lucide-react"
 import { requireUser, getLocale } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { taka } from "@/lib/format"
+import { formatDay, num, taka, upcomingDays } from "@/lib/format"
 import { named, pick } from "@/lib/i18n"
 import { unitLabel } from "@/lib/pricing"
-import { agentStocks, STOCK_STATUS_TEXT, ticketOfferings } from "@/lib/tickets"
+import { getSettings } from "@/lib/settings"
+import { agentStocks, dailyShipSlots, shipDailyLimitFrom, STOCK_STATUS_TEXT, ticketOfferings } from "@/lib/tickets"
 import { addStockAction, toggleStockAction, updateStockQtyAction } from "@/actions/tickets"
 import { EmptyState, PageHeader, Section } from "@/components/bits"
 import { ActionForm, SubmitButton } from "@/components/forms"
@@ -25,13 +26,35 @@ export default async function TicketsPage() {
     return <div className="mx-auto max-w-2xl"><PageHeader title={pick(locale, "টিকিট স্টক", "Ticket stock")} /><EmptyState title={pick(locale, "শুধু পার্টনার এজেন্টের জন্য", "Partner agents only")} /></div>
   }
   const shopId = (await db.workerProfile.findUnique({ where: { id: user.worker.id }, select: { shopId: true } }))?.shopId ?? ""
-  const [stocks, offerings] = await Promise.all([agentStocks(user.worker.id), ticketOfferings(shopId)])
+  const [stocks, offerings, shipSettings] = await Promise.all([agentStocks(user.worker.id), ticketOfferings(shopId), getSettings("shop_coxs_sadar")])
+  const dailyLimit = shipDailyLimitFrom(shipSettings)
+  const next7 = upcomingDays(7)
+  const weekSlots = await dailyShipSlots(next7, dailyLimit)
   const have = new Set(stocks.filter((s) => s.status !== "REJECTED").map((s) => s.offeringId))
   const open = offerings.filter((o) => !have.has(o.id))
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <PageHeader title={pick(locale, "টিকিট স্টক", "Ticket stock")} sub={pick(locale, "আপনার কাছে কত টিকিট আছে লিখুন; বিক্রি হলে কমবে, শূন্য হলে সাইটে “স্টক আউট” দেখাবে।", "Enter how many tickets you hold; sales count down, and zero shows “stock out” on the site.")} />
-      <p className="rounded-2xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900">{pick(locale, "কাস্টমার যে টিকিট কাটে, সেই অর্ডার সরাসরি আপনার ড্যাশবোর্ডে আসে। নতুন স্টক HANDYO অফিস একবার অনুমোদন দিলেই সাইটে উঠবে; এরপর সংখ্যা বদলাতে অনুমোদন লাগে না।", "Every ticket a customer books lands straight on your dashboard. New stock goes live once the HANDYO office approves it; changing the number later needs no approval.")}</p>
+      <PageHeader title={pick(locale, "টিকিট স্টক ও দৈনিক স্লট", "Ticket stock & daily slots")} sub={pick(locale, `ওয়েবসাইটে প্রতি তারিখে ${num(dailyLimit, locale)}টি সিট স্লট চালু আছে; বুক হলে অটোমেটিক কমে।`, `${dailyLimit} live seats/date are active on the website; every booking deducts automatically.`)} />
+      <p className="rounded-2xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900">{pick(locale, "কাস্টমার যে টিকিট কাটে, সেই অর্ডার সরাসরি আপনার ড্যাশবোর্ডে আসে। কোনো ক্লাস বন্ধ করতে চাইলে নিচে “স্টক আউট করুন” চাপুন।", "Every ticket a customer books lands straight on your dashboard. Pause any class below whenever needed.")}</p>
+
+      <Section title={pick(locale, `আগামী ৭ দিনের সিট স্লট (প্রতি তারিখ ${num(dailyLimit, locale)} সিট)`, `Next 7 days seat slots (${dailyLimit} seats / date)`)}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {next7.map((d) => {
+            const ds = weekSlots[d]
+            const left = ds?.left ?? dailyLimit
+            const booked = ds?.booked ?? 0
+            return (
+              <div key={d} className="rounded-2xl border border-line bg-canvas p-3 text-center">
+                <p className="text-xs font-extrabold text-ink">{formatDay(d, locale)}</p>
+                <p className={`mt-1 text-base font-extrabold ${left <= 0 ? "text-rose-600" : left <= 20 ? "text-amber-700" : "text-emerald-700"}`}>
+                  {pick(locale, `${num(left, locale)} / ${num(dailyLimit, locale)}`, `${left} / ${dailyLimit}`)}
+                </p>
+                <p className="text-[11px] font-semibold text-muted-foreground">{pick(locale, `বুক ${num(booked, locale)}টি`, `${booked} booked`)}</p>
+              </div>
+            )
+          })}
+        </div>
+      </Section>
 
       <Section title={pick(locale, "আপনার স্টক", "Your stock")}>
         {!stocks.length ? <p className="py-3 text-sm text-muted-foreground">{pick(locale, "এখনো কিছু নেই। নিচে যোগ করুন।", "Nothing yet. Add below.")}</p> : (

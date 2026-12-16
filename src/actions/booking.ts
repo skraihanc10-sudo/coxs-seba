@@ -64,6 +64,8 @@ export async function createBookingAction(_prev: ActionState, form: FormData): P
   })
   if (!state.ok || !out.created) return state
   if (out.signedIn) await setSession(out.signedIn)
+  revalidatePath("/services/saint-martin-ship")
+  revalidatePath("/", "layout")
   redirect(`/bookings/${out.created.code}?new=1`)
 }
 
