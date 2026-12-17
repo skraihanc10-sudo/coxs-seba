@@ -2,10 +2,11 @@
 
 import Link from "next/link"
 import { useMemo, useState, useTransition } from "react"
-import { CalendarDays, Camera, Check, ChevronLeft, MapPin, Ship } from "lucide-react"
+import { Camera, Check, ChevronLeft, MapPin } from "lucide-react"
 import { checkCouponAction, createBookingAction } from "@/actions/booking"
 import { sendOtpAction } from "@/actions/auth"
 import { ActionForm, SubmitButton } from "./forms"
+import { addDaysIso, ShipRouteDateBox } from "./ship-route-date-box"
 import { estimate, unitLabel, usesQuantity } from "@/lib/pricing"
 import { formatDay, num, taka, type Locale } from "@/lib/format"
 import { photoUrl } from "@/lib/vehicles"
@@ -18,11 +19,12 @@ export type WizardProps = {
   /** The branch the customer is booking with; its city drives every "we only serve …" line. */
   shop: { slug: string; name: string; nameBn: string; city: string; cityBn: string }
   category: { id: string; slug: string; name: string; nameBn: string; flow: string }
-  offering: { id: string; name: string; nameBn: string; pricing: string; price: number; minQty: number; detail: string; detailBn: string }
+  offering: { id: string; slug?: string; name: string; nameBn: string; pricing: string; price: number; minQty: number; detail: string; detailBn: string }
   areas: Area[]
   slots: string[]
   days: string[]
   initialDate?: string
+  initialReturnDate?: string
   shipSlots?: Record<string, { limit: number; booked: number; left: number; classLeft: number }> | null
   payments: Array<{ id: string; label: string; labelBn: string; hint: string; hintBn: string }>
   user: { name: string; phone: string; addresses: Address[] } | null
@@ -32,7 +34,7 @@ export type WizardProps = {
   route?: { id: string; name: string; spots: string; hours: string; capacity: string; price: number } | null
 }
 
-export function BookingWizard({ locale, shop, category, offering, areas, slots, days, initialDate, shipSlots = null, payments, user, vehicle, route = null }: WizardProps) {
+export function BookingWizard({ locale, shop, category, offering, areas, slots, days, initialDate, initialReturnDate, shipSlots = null, payments, user, vehicle, route = null }: WizardProps) {
   const bn = locale === "bn"
   const T = (b: string, e: string) => (bn ? b : e)
   const name = (r: { name: string; nameBn: string }) => (bn ? r.nameBn : r.name)
@@ -40,6 +42,7 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
   const custom = category.flow === "CUSTOM"
   const rental = category.flow === "RENTAL"
   const shipTicket = Boolean(shipSlots)
+  const isRoundShip = shipTicket && Boolean(offering.slug?.includes("round"))
   const city = bn ? shop.cityBn : shop.city
   const quote = offering.pricing === "QUOTE"
 
@@ -60,9 +63,25 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
   const [landmark, setLandmark] = useState(user?.addresses[0]?.landmark ?? "")
   const [phone, setPhone] = useState(user?.phone ?? "")
   const [contactName, setContactName] = useState(user?.name ?? "")
-  const [visitDate, setVisitDate] = useState(initialDate && days.includes(initialDate) ? initialDate : (shipSlots ? (days.find((d) => (shipSlots[d]?.classLeft ?? 0) > 0) ?? days[0]) : days[0]))
+  const minDay = days[0] ?? ""
+  const maxDay = days[days.length - 1] ?? minDay
+  const defaultGoingDay = initialDate && days.includes(initialDate) ? initialDate : (shipSlots ? (days[1] ?? days.find((d) => (shipSlots[d]?.classLeft ?? 0) > 0) ?? minDay) : minDay)
+  const defaultReturnDay = isRoundShip
+    ? (initialReturnDate && days.includes(initialReturnDate) && initialReturnDate >= defaultGoingDay ? initialReturnDate : addDaysIso(defaultGoingDay, 1, maxDay))
+    : ""
+  const [visitDate, setVisitDate] = useState(defaultGoingDay)
+  const [returnDate, setReturnDate] = useState(defaultReturnDay)
   const [visitSlot, setVisitSlot] = useState(shipTicket ? (slots[0] ?? "07:00 AM") : "")
-  const activeShipSlot = shipSlots ? (shipSlots[visitDate] ?? null) : null
+  const goingShipSlot = shipSlots ? (shipSlots[visitDate] ?? null) : null
+  const returnShipSlot = isRoundShip && shipSlots && returnDate ? (shipSlots[returnDate] ?? null) : null
+  const activeShipSlot = goingShipSlot
+    ? {
+        limit: goingShipSlot.limit,
+        booked: goingShipSlot.booked,
+        left: isRoundShip && returnShipSlot && returnDate !== visitDate ? Math.min(goingShipSlot.left, returnShipSlot.left) : goingShipSlot.left,
+        classLeft: isRoundShip && returnShipSlot && returnDate !== visitDate ? Math.min(goingShipSlot.classLeft, returnShipSlot.classLeft) : goingShipSlot.classLeft,
+      }
+    : null
   const maxQty = activeShipSlot ? Math.max(0, activeShipSlot.classLeft) : 200
   const [notes, setNotes] = useState("")
   const [payment, setPayment] = useState(payments[0]?.id ?? "CASH")
@@ -151,6 +170,7 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
       <input type="hidden" name="offeringId" value={offering.id} />
       <input type="hidden" name="areaId" value={areaId} />
       <input type="hidden" name="visitDate" value={visitDate} />
+      {isRoundShip ? <input type="hidden" name="returnDate" value={returnDate} /> : null}
       <input type="hidden" name="visitSlot" value={visitSlot} />
       <input type="hidden" name="paymentMethod" value={payment} />
       <input type="hidden" name="quantity" value={quantity} />
@@ -228,51 +248,28 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
         )}
 
         {shipSlots && activeShipSlot ? (
-          <div className="card space-y-3 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
-                <CalendarDays className="size-4 text-brand" aria-hidden /> {T("যাত্রার তারিখ ও সিট স্লট", "Travel date & seat slot")}
-              </p>
-              <span className={`pill text-xs font-extrabold ${activeShipSlot.classLeft <= 0 ? "bg-rose-100 text-rose-700" : activeShipSlot.left <= 20 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>
-                {formatDay(visitDate, locale)} · {activeShipSlot.left <= 0 ? T("সিট শেষ", "Sold out") : T(`${num(activeShipSlot.left, locale)} / ${num(activeShipSlot.limit, locale)} সিট খালি`, `${activeShipSlot.left} / ${activeShipSlot.limit} seats left`)}
-              </span>
-            </div>
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {days.map((d) => {
-                const ds = shipSlots[d]
-                const left = ds?.classLeft ?? 0
-                const on = d === visitDate
-                return (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => {
-                      setVisitDate(d)
-                      if (left > 0 && quantity > left) setQuantity(left)
-                    }}
-                    className={`flex shrink-0 flex-col items-center rounded-2xl border px-3 py-1.5 text-center transition ${
-                      on
-                        ? "border-brand bg-brand text-white"
-                        : left <= 0
-                          ? "border-line bg-canvas text-muted-foreground opacity-60"
-                          : "border-line bg-paper text-ink hover:border-brand/50"
-                    }`}
-                  >
-                    <span className="text-xs font-extrabold whitespace-nowrap">{formatDay(d, locale)}</span>
-                    <span className={`text-[11px] font-bold whitespace-nowrap ${on ? "text-white/90" : left <= 0 ? "text-rose-600" : left <= 10 ? "text-amber-700" : "text-emerald-700"}`}>
-                      {left <= 0 ? T("শেষ", "Full") : T(`${num(ds?.left ?? left, locale)} সিট`, `${ds?.left ?? left} left`)}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Ship className="size-3.5 text-brand" aria-hidden />
-              {activeShipSlot.classLeft <= 0
-                ? T("এই তারিখে এই ক্লাসের সিট শেষ — উপরের তালিকা থেকে অন্য তারিখ বেছে নিন।", "Sold out on this date — pick another date above.")
-                : T(`সকাল ৭:০০ (নুনিয়ারছড়া ঘাট) · এই ক্লাসে এখন ${num(activeShipSlot.classLeft, locale)}টি বুক করা যাবে।`, `Departs 7:00 AM (Nuniarchhara jetty) · up to ${activeShipSlot.classLeft} bookable right now.`)}
-            </p>
-          </div>
+          <ShipRouteDateBox
+            locale={locale}
+            trip={isRoundShip ? "round" : "oneway"}
+            goingDate={visitDate}
+            returnDate={returnDate}
+            minDate={minDay}
+            maxDate={maxDay}
+            onGoingDateChange={(d) => {
+              setVisitDate(d)
+              const nextLeft = shipSlots[d]?.classLeft ?? maxQty
+              if (nextLeft > 0 && quantity > nextLeft) setQuantity(nextLeft)
+            }}
+            onReturnDateChange={(d) => {
+              setReturnDate(d)
+              const nextLeft = Math.min(shipSlots[visitDate]?.classLeft ?? maxQty, shipSlots[d]?.classLeft ?? maxQty)
+              if (nextLeft > 0 && quantity > nextLeft) setQuantity(nextLeft)
+            }}
+            goingLeft={goingShipSlot?.left}
+            returnLeft={returnShipSlot?.left}
+            dailyLimit={activeShipSlot.limit}
+            showTripToggle={false}
+          />
         ) : null}
 
         {quantityJob ? (
@@ -336,18 +333,19 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
           </div>
         </div>
         <div className="card p-4">
-          <p className="label">{shipTicket ? T("যাত্রার তারিখ", "Travel date") : rental ? T("কোন দিন লাগবে?", "Which day?") : T("তারিখ", "Date")}</p>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {days.map((d) => {
-              const ds = shipSlots?.[d]
-              return (
-                <button key={d} type="button" onClick={() => setVisitDate(d)} className="chip shrink-0" data-on={d === visitDate}>
-                  {formatDay(d, locale)}{ds ? ` · ${ds.left <= 0 ? T("শেষ", "Full") : T(`${num(ds.left, locale)} সিট`, `${ds.left} left`)}` : ""}
-                </button>
-              )
-            })}
-          </div>
-          <p className="label mt-4">{shipTicket ? T("শিপ ছাড়ার সময়", "Departure time") : rental ? T("পিকআপ সময়", "Pickup time") : T("সময়", "Time slot")}</p>
+          {!shipTicket ? (
+            <>
+              <p className="label">{rental ? T("কোন দিন লাগবে?", "Which day?") : T("তারিখ", "Date")}</p>
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {days.map((d) => (
+                  <button key={d} type="button" onClick={() => setVisitDate(d)} className="chip shrink-0" data-on={d === visitDate}>
+                    {formatDay(d, locale)}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+          <p className={shipTicket ? "label" : "label mt-4"}>{shipTicket ? T("শিপ ছাড়ার সময়", "Departure time") : rental ? T("পিকআপ সময়", "Pickup time") : T("সময়", "Time slot")}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {slots.map((s) => (
               <button key={s} type="button" onClick={() => setVisitSlot(s)} className="chip justify-center" data-on={s === visitSlot}>
@@ -368,7 +366,8 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
           {quantityJob ? <Line k={T("পরিমাণ", "Quantity")} v={`${Math.max(minQty, quantity)} ${unitLabel(pricing, locale)}${team ? ` × ${dayCount} ${T("দিন", "days")} · ${teamSize} ${T("জন", "people")}` : ""}`} /> : null}
           <Line k={rental ? T("পিকআপ এলাকা", "Pickup area") : T("এলাকা", "Area")} v={area ? name(area) : "—"} />
           <Line k={rental ? T("পিকআপ", "Pickup") : T("ঠিকানা", "Address")} v={`${addressLine}${landmark ? `, ${landmark}` : ""}`} />
-          <Line k={rental ? T("পিকআপ সময়", "Pickup time") : T("সময়", "When")} v={`${formatDay(visitDate, locale)} · ${visitSlot}`} />
+          <Line k={shipTicket ? T("যাওয়ার তারিখ", "Going Date") : rental ? T("পিকআপ সময়", "Pickup time") : T("সময়", "When")} v={`${formatDay(visitDate, locale)} · ${shipTicket && visitSlot === "07:00 AM" ? T("সকাল ৭:০০", "7:00 AM") : visitSlot}`} />
+          {isRoundShip && returnDate ? <Line k={T("ফেরার তারিখ", "Return Date")} v={formatDay(returnDate, locale)} /> : null}
           <Line k={T("যোগাযোগ", "Contact")} v={`${contactName || "—"} · ${phone}`} />
           {notes ? <Line k={T("নোট", "Notes")} v={notes} /> : null}
           {coupon ? <Line k={T("ছাড়", "Discount")} v={`${coupon.code} · −${taka(discount, locale)}`} /> : null}

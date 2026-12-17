@@ -57,6 +57,7 @@ export const bookingSchema = z.object({
   phone: phoneInput,
   contactName: optionalText(80),
   visitDate: iso,
+  returnDate: optionalText(10),
   visitSlot: z.string().trim().min(1, msg("একটা সময় বেছে নিন।", "Choose a time slot.")).max(40),
   notes: optionalText(1000),
   quantity: z.coerce.number().min(0.5, msg("পরিমাণ দিন।", "Enter the quantity.")).max(500, msg("পরিমাণ ৫০০-এর কম দিন।", "Quantity must be under 500.")).default(1),
@@ -218,6 +219,7 @@ export const quoteSchema = z.object({
 export const rescheduleSchema = z.object({
   code: z.string().trim().min(3).max(20),
   visitDate: iso,
+  returnDate: optionalText(10),
   visitSlot: z.string().trim().min(1, msg("একটা সময় বেছে নিন।", "Choose a time slot.")).max(40),
 })
 

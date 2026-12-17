@@ -124,6 +124,7 @@ export type NewBooking = {
   phone: string
   contactName: string
   visitDate: string
+  returnDate?: string
   visitSlot: string
   notes: string
   quantity: number
@@ -158,11 +159,21 @@ export async function createBooking(customer: { id: string; name: string }, inpu
   const area = await areaOfShop(shopId, input.areaId)
   const ticket = isTicketCategory(offering.category)
   const maxDays = ticket ? SHIP_BOOKING_DAYS : BOOKING_DAYS
-  if (!upcomingDays(maxDays).includes(input.visitDate)) {
+  const allowedDates = upcomingDays(maxDays)
+  if (!allowedDates.includes(input.visitDate)) {
     throw new AppError(
       ticket ? `আজ থেকে ${SHIP_BOOKING_DAYS} দিনের মধ্যে একটা যাত্রার তারিখ বেছে নিন।` : "আজ থেকে ১৪ দিনের মধ্যে একটা তারিখ বেছে নিন।",
       ticket ? `Choose a travel date within the next ${SHIP_BOOKING_DAYS} days.` : "Choose a date within the next 14 days.",
     )
+  }
+  const isRoundShip = ticket && offering.slug.includes("round")
+  let returnDate = ""
+  if (isRoundShip && input.returnDate?.trim()) {
+    const rd = input.returnDate.trim()
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rd) || rd < input.visitDate || !allowedDates.includes(rd)) {
+      throw new AppError("ফেরার তারিখ যাওয়ার তারিখের সমান বা পরের দিন হতে হবে।", "Return date must be on or after the going date.")
+    }
+    returnDate = rd
   }
   const allowedSlots = ticket ? [...SHIP_SLOTS, ...SLOTS] : SLOTS
   if (!allowedSlots.includes(input.visitSlot)) throw new AppError("একটা সময় বেছে নিন।", "Choose a time slot.")
@@ -208,7 +219,7 @@ export async function createBooking(customer: { id: string; name: string }, inpu
   if (ticket) {
     const coxsSettings = shopId === "shop_coxs_sadar" ? settings : await getSettings("shop_coxs_sadar")
     const dailyLimit = shipDailyLimitFrom(coxsSettings)
-    const stock = await reserveForDate({ id: offering.id, slug: offering.slug }, input.visitDate, quantity, dailyLimit)
+    const stock = await reserveForDate({ id: offering.id, slug: offering.slug }, input.visitDate, quantity, dailyLimit, returnDate)
     if (stock) {
       ticketStockId = stock.id
       direct = { id: stock.worker.id, userId: stock.worker.userId, name: stock.worker.user.name }
@@ -236,6 +247,7 @@ export async function createBooking(customer: { id: string; name: string }, inpu
       phone: input.phone,
       contactName: input.contactName.trim() || customer.name,
       visitDate: input.visitDate,
+      checkOut: returnDate,
       visitSlot: input.visitSlot,
       notes: input.notes.trim(),
       pricing,

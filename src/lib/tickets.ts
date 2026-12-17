@@ -16,7 +16,7 @@ export const TICKET_SLUGS = ["saint-martin-ship"]
 export const isTicketCategory = (c: { slug: string }) => TICKET_SLUGS.includes(c.slug)
 
 /** How many days ahead customers can book ship tickets by date. */
-export const SHIP_BOOKING_DAYS = 30
+export const SHIP_BOOKING_DAYS = 60
 
 /** Default per-date website seat allocation across the ship (admin can raise anytime in Settings). */
 export const DEFAULT_SHIP_DAILY_LIMIT = 100
@@ -56,24 +56,34 @@ export type DateSlotSummary = {
  * Counts all non-cancelled bookings in TICKET_SLUGS (across branches, since one ship sails per day).
  */
 export async function dailyShipSlots(dates: string[], dailyLimit: number): Promise<Record<string, DateSlotSummary>> {
+  const uniqueDates = Array.from(new Set(dates.filter(Boolean)))
+  if (!uniqueDates.length) return {}
   const rows = await db.serviceBooking.findMany({
     where: {
-      visitDate: { in: dates },
+      OR: [{ visitDate: { in: uniqueDates } }, { checkOut: { in: uniqueDates } }],
       status: { not: "CANCELLED" },
       category: { slug: { in: TICKET_SLUGS } },
     },
-    select: { visitDate: true, quantity: true, offering: { select: { slug: true } } },
+    select: { visitDate: true, checkOut: true, quantity: true, offering: { select: { slug: true } } },
   })
   const out: Record<string, DateSlotSummary> = {}
-  for (const d of dates) out[d] = { limit: dailyLimit, booked: 0, left: dailyLimit, bySlug: {} }
+  for (const d of uniqueDates) out[d] = { limit: dailyLimit, booked: 0, left: dailyLimit, bySlug: {} }
   for (const r of rows) {
-    const slot = out[r.visitDate]
-    if (!slot) continue
     const q = Math.max(1, Math.round(r.quantity))
-    slot.booked += q
-    slot.bySlug[r.offering.slug] = (slot.bySlug[r.offering.slug] ?? 0) + q
+    const going = out[r.visitDate]
+    if (going) {
+      going.booked += q
+      going.bySlug[r.offering.slug] = (going.bySlug[r.offering.slug] ?? 0) + q
+    }
+    if (r.checkOut && r.checkOut !== r.visitDate) {
+      const ret = out[r.checkOut]
+      if (ret) {
+        ret.booked += q
+        ret.bySlug[r.offering.slug] = (ret.bySlug[r.offering.slug] ?? 0) + q
+      }
+    }
   }
-  for (const d of dates) {
+  for (const d of uniqueDates) {
     out[d].left = Math.max(0, dailyLimit - out[d].booked)
   }
   return out
@@ -101,30 +111,40 @@ export async function pausedOfferingIds(offeringIds: string[]): Promise<Set<stri
  * Enforce the per-date daily seat slot (default 100 seats/date) + class cap, and
  * return the live approved ship partner stock so the booking assigns directly to them.
  */
-export async function reserveForDate(offering: { id: string; slug: string }, visitDate: string, n: number, dailyLimit: number) {
+export async function reserveForDate(offering: { id: string; slug: string }, visitDate: string, n: number, dailyLimit: number, returnDate = "") {
   const paused = await pausedOfferingIds([offering.id])
   if (paused.has(offering.id)) {
     throw new AppError("এই টিকিট ক্লাসটা এখন সাময়িকভাবে বন্ধ আছে। অন্য ক্লাস বেছে নিন।", "This ticket class is temporarily paused. Please pick another class.")
   }
-  const slots = await dailyShipSlots([visitDate], dailyLimit)
-  const slot = slots[visitDate] ?? { limit: dailyLimit, booked: 0, left: dailyLimit, bySlug: {} }
-  if (slot.left <= 0) {
-    throw new AppError("এই তারিখে সব সিট বুক হয়ে গেছে। অন্য তারিখ বেছে নিন।", "All seats for this date are booked. Please choose another date.")
-  }
-  if (n > slot.left) {
-    throw new AppError(`এই তারিখে মাত্র ${slot.left}টি সিট খালি আছে। কম সিট দিন বা অন্য তারিখ বেছে নিন।`, `Only ${slot.left} seats left on this date. Choose fewer seats or another date.`)
-  }
+  const checkDates = returnDate && returnDate !== visitDate ? [visitDate, returnDate] : [visitDate]
+  const slots = await dailyShipSlots(checkDates, dailyLimit)
   const cap = classDailyCap(offering.slug, dailyLimit)
-  const classLeft = Math.max(0, cap - (slot.bySlug[offering.slug] ?? 0))
-  if (n > classLeft) {
-    throw new AppError(
-      classLeft <= 0
-        ? "এই তারিখে এই ক্লাসের সিট শেষ হয়ে গেছে। অন্য ক্লাস বা তারিখ বেছে নিন।"
-        : `এই তারিখে এই ক্লাসে মাত্র ${classLeft}টি বাকি আছে।`,
-      classLeft <= 0
-        ? "This class is sold out on this date. Pick another class or date."
-        : `Only ${classLeft} left in this class on this date.`,
-    )
+  for (const d of checkDates) {
+    const isReturn = d === returnDate && d !== visitDate
+    const slot = slots[d] ?? { limit: dailyLimit, booked: 0, left: dailyLimit, bySlug: {} }
+    if (slot.left <= 0) {
+      throw new AppError(
+        isReturn ? "ফেরার তারিখে সব সিট বুক হয়ে গেছে। অন্য ফেরার তারিখ বেছে নিন।" : "যাওয়ার তারিখে সব সিট বুক হয়ে গেছে। অন্য তারিখ বেছে নিন।",
+        isReturn ? "All seats for the return date are booked. Choose another return date." : "All seats for the going date are booked. Choose another date.",
+      )
+    }
+    if (n > slot.left) {
+      throw new AppError(
+        isReturn ? `ফেরার তারিখে মাত্র ${slot.left}টি সিট খালি আছে।` : `যাওয়ার তারিখে মাত্র ${slot.left}টি সিট খালি আছে। কম সিট দিন বা অন্য তারিখ বেছে নিন।`,
+        isReturn ? `Only ${slot.left} seats left on the return date.` : `Only ${slot.left} seats left on the going date. Choose fewer seats or another date.`,
+      )
+    }
+    const classLeft = Math.max(0, cap - (slot.bySlug[offering.slug] ?? 0))
+    if (n > classLeft) {
+      throw new AppError(
+        classLeft <= 0
+          ? "এই তারিখে এই ক্লাসের সিট শেষ হয়ে গেছে। অন্য ক্লাস বা তারিখ বেছে নিন।"
+          : `এই তারিখে এই ক্লাসে মাত্র ${classLeft}টি বাকি আছে।`,
+        classLeft <= 0
+          ? "This class is sold out on this date. Pick another class or date."
+          : `Only ${classLeft} left in this class on this date.`,
+      )
+    }
   }
 
   // Route order straight to the approved ship partner holding live stock for this offering

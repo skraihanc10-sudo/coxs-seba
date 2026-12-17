@@ -15,6 +15,7 @@ export function BookingFacts({ booking, locale, showCustomer = false }: { bookin
   const rental = b.category.flow === "RENTAL"
   const stay = b.category.flow === "STAY"
   const shopOrder = b.category.flow === "SHOP"
+  const shipTicket = b.category.slug === "saint-martin-ship"
   return (
     <div className="divide-y divide-line">
       {showCustomer ? (
@@ -75,6 +76,17 @@ export function BookingFacts({ booking, locale, showCustomer = false }: { bookin
             {formatDay(b.visitDate, locale)} → {b.checkOut ? formatDay(b.checkOut, locale) : "—"}
             <span className="block text-xs font-normal text-muted-foreground">{b.nights} {pick(locale, "রাত", "nights")}{b.property ? ` · ${pick(locale, "চেক-ইন", "check-in")} ${b.property.checkIn}, ${pick(locale, "চেক-আউট", "check-out")} ${b.property.checkOut}` : ""} · {b.nights} × {taka(b.unitPrice, locale)}</span>
           </Row>
+        </>
+      ) : null}
+      {shipTicket ? (
+        <>
+          <Row label={pick(locale, "রুট", "Route")}>
+            {b.checkOut ? pick(locale, "কক্সবাজার ⇄ সেন্ট মার্টিন", "Cox’s Bazar ⇄ Saint Martin") : pick(locale, "কক্সবাজার → সেন্ট মার্টিন", "Cox’s Bazar → Saint Martin")}
+          </Row>
+          <Row label={pick(locale, "যাওয়ার তারিখ", "Going Date")}>
+            {formatDay(b.visitDate, locale)} · {b.visitSlot === "07:00 AM" ? pick(locale, "সকাল ৭:০০ (নুনিয়ারছড়া ঘাট)", "7:00 AM (Nuniarchhara)") : b.visitSlot}
+          </Row>
+          {b.checkOut ? <Row label={pick(locale, "ফেরার তারিখ", "Return Date")}>{formatDay(b.checkOut, locale)}</Row> : null}
         </>
       ) : null}
       {usesQuantity(b.pricing) && !stay ? (

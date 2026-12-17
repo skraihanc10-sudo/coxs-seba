@@ -19,7 +19,7 @@ import { breadcrumbs, JsonLd } from "@/components/seo/json-ld"
 import { photosOf, vehicleById } from "@/lib/vehicles"
 
 type Params = Promise<{ category: string; offering: string }>
-type Search = Promise<{ vehicle?: string; route?: string; date?: string }>
+type Search = Promise<{ vehicle?: string; route?: string; date?: string; returnDate?: string }>
 
 async function load(shopId: string, catSlug: string, offerSlug: string) {
   const category = await db.serviceCategory.findFirst({ where: { shopId, slug: catSlug, active: true } })
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function BookPage({ params, searchParams }: { params: Params; searchParams: Search }) {
-  const [{ category: catSlug, offering: offerSlug }, { vehicle: vehicleId = "", route: routeId = "", date: requestedDate = "" }, locale, user, browsing] = await Promise.all([params, searchParams, getLocale(), getUser(), currentShop()])
+  const [{ category: catSlug, offering: offerSlug }, { vehicle: vehicleId = "", route: routeId = "", date: requestedDate = "", returnDate: requestedReturnDate = "" }, locale, user, browsing] = await Promise.all([params, searchParams, getLocale(), getUser(), currentShop()])
   if (user && user.role !== "CUSTOMER") redirect(homeFor(user.role))
   // Rentals: the marketplace lists every branch's vehicles together, so a picked
   // vehicle decides which branch (areas, payments) this booking belongs to.
@@ -86,11 +86,12 @@ export default async function BookPage({ params, searchParams }: { params: Param
         locale={locale}
         shop={{ slug: shop.slug, name: shop.name, nameBn: shop.nameBn, city: shop.city, cityBn: shop.cityBn }}
         category={{ id: category.id, slug: category.slug, name: category.name, nameBn: category.nameBn, flow: category.flow }}
-        offering={{ id: offering.id, name: offering.name, nameBn: offering.nameBn, pricing: offering.pricing, price: offering.price, minQty: offering.minQty, detail: offering.detail, detailBn: offering.detailBn }}
+        offering={{ id: offering.id, slug: offering.slug, name: offering.name, nameBn: offering.nameBn, pricing: offering.pricing, price: offering.price, minQty: offering.minQty, detail: offering.detail, detailBn: offering.detailBn }}
         areas={areas.map((a) => ({ id: a.id, name: a.name, nameBn: a.nameBn, charge: a.charge }))}
         slots={ticket ? SHIP_SLOTS : SLOTS}
         days={bookingDays}
         initialDate={requestedDate && bookingDays.includes(requestedDate) ? requestedDate : undefined}
+        initialReturnDate={requestedReturnDate && bookingDays.includes(requestedReturnDate) ? requestedReturnDate : undefined}
         shipSlots={shipSlots}
         payments={enabledProviders(settings).map((p) => ({ id: p.id, label: p.label, labelBn: p.labelBn, hint: p.hint, hintBn: p.hintBn }))}
         user={user ? { name: user.name, phone: user.phone ?? "", addresses: addresses.map((a) => ({ id: a.id, label: a.label, areaId: a.areaId, line: a.line, landmark: a.landmark, phone: a.phone })) } : null}

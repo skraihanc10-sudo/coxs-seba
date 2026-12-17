@@ -23,7 +23,7 @@ import { PageHeader } from "@/components/bits"
 import { breadcrumbs, JsonLd, serviceLd } from "@/components/seo/json-ld"
 
 type Params = Promise<{ slug: string }>
-type Search = Promise<{ date?: string }>
+type Search = Promise<{ date?: string; returnDate?: string; trip?: string }>
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const [{ slug }, locale, shop] = await Promise.all([params, getLocale(), currentShop()])
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: Search }) {
-  const [{ slug }, { date: initialDate = "" }, locale, shop] = await Promise.all([params, searchParams, getLocale(), currentShop()])
+  const [{ slug }, { date: initialDate = "", returnDate: initialReturnDate = "", trip: initialTrip = "" }, locale, shop] = await Promise.all([params, searchParams, getLocale(), currentShop()])
   const category = await categoryBySlug(shop.id, slug)
   if (!category) notFound()
   const t = words(locale)
@@ -249,6 +249,8 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           days={shipDays}
           slotsByDate={shipSlotsByDate}
           initialDate={initialDate}
+          initialReturnDate={initialReturnDate}
+          initialTrip={initialTrip}
           offerings={offerings.map((o) => ({
             id: o.id,
             slug: o.slug,
