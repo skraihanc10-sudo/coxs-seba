@@ -48,6 +48,10 @@ export default async function SettingsPage() {
               <Field k="partnerShare" label={pick(locale, "পার্টনারের ভাগ (ভাড়ার %)", "Partner share (% of rental)")} type="number" value={s.partnerShare} />
               <Field k="shipDailyLimit" label={pick(locale, "শিপ টিকিট দৈনিক সিট লিমিট", "Ship ticket daily seat limit")} type="number" value={s.shipDailyLimit} />
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field k="shipCounterBn" label={pick(locale, "শিপ টিকিট কাউন্টার (বাংলা)", "Ship ticket counter (Bangla)")} value={s.shipCounterBn} />
+              <Field k="shipCounterEn" label={pick(locale, "শিপ টিকিট কাউন্টার (ইংরেজি)", "Ship ticket counter (English)")} value={s.shipCounterEn} />
+            </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field k="shopDelivery" label={pick(locale, "শপ ডেলিভারি চার্জ (৳)", "Shop delivery charge (৳)")} type="number" value={s.shopDelivery} />
               <Field k="shopFreeAbove" label={pick(locale, "এর ওপরে ফ্রি ডেলিভারি (৳, ০ = নেই)", "Free delivery above (৳, 0 = never)")} type="number" value={s.shopFreeAbove} />

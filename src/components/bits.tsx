@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { BadgeCheck, ChevronLeft, MessageSquareText, ShieldCheck, Wallet } from "lucide-react"
+import { BadgeCheck, ChevronLeft, FileText, MessageSquareText, ShieldCheck, Wallet } from "lucide-react"
 import type { Locale } from "@/lib/format"
 import { taka } from "@/lib/format"
 import { flowFor, statusText, statusTone } from "@/lib/booking-flow"
@@ -79,19 +79,33 @@ export function Avatar({ name, src, size = 44 }: { name: string; src?: string; s
   )
 }
 
-export function Photos({ photos, locale }: { photos: Array<{ id: string; path: string; kind: string }>; locale: Locale }) {
+export function Photos({ photos, locale, docLabel }: { photos: Array<{ id: string; path: string; kind: string }>; locale: Locale; docLabel?: string }) {
   if (!photos.length) return null
   const label = (kind: string) =>
-    kind === "BEFORE" ? (locale === "bn" ? "আগে" : "Before") : kind === "AFTER" ? (locale === "bn" ? "পরে" : "After") : locale === "bn" ? "কাস্টমারের ছবি" : "Customer"
+    kind === "BEFORE"
+      ? (locale === "bn" ? "আগে" : "Before")
+      : kind === "AFTER"
+        ? (locale === "bn" ? "পরে" : "After")
+        : docLabel || (locale === "bn" ? "কাস্টমারের ছবি" : "Customer")
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-      {photos.map((p) => (
-        <a key={p.id} href={`/api/uploads/${p.path}`} target="_blank" rel="noreferrer" className="relative block aspect-square overflow-hidden rounded-xl ring-1 ring-line">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/uploads/${p.path}`} alt={label(p.kind)} className="size-full object-cover" loading="lazy" />
-          <span className="absolute bottom-1 left-1 rounded-md bg-ink/70 px-1.5 py-0.5 text-[10px] font-bold text-white">{label(p.kind)}</span>
-        </a>
-      ))}
+      {photos.map((p) => {
+        const isPdf = p.path.toLowerCase().endsWith(".pdf")
+        return (
+          <a key={p.id} href={`/api/uploads/${p.path}`} target="_blank" rel="noreferrer" className="relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-xl bg-brand-soft/60 text-brand ring-1 ring-line transition hover:ring-brand">
+            {isPdf ? (
+              <div className="flex flex-col items-center gap-1.5 px-2 text-center">
+                <FileText className="size-8 text-brand" aria-hidden />
+                <span className="text-[11px] font-extrabold text-ink">{locale === "bn" ? "PDF খুলুন" : "Open PDF"}</span>
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/api/uploads/${p.path}`} alt={label(p.kind)} className="size-full object-cover" loading="lazy" />
+            )}
+            <span className="absolute bottom-1 left-1 rounded-md bg-ink/75 px-1.5 py-0.5 text-[10px] font-bold text-white">{isPdf ? "PDF" : label(p.kind)}</span>
+          </a>
+        )
+      })}
     </div>
   )
 }

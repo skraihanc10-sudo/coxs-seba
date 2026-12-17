@@ -10,6 +10,7 @@ import { AppError } from "@/lib/errors"
 import { formatDay, taka, upcomingDays } from "@/lib/format"
 import { named, pick } from "@/lib/i18n"
 import { bookingChat } from "@/lib/support"
+import { getSettings } from "@/lib/settings"
 import { answerQuoteAction, rescheduleAction, reviewAction } from "@/actions/booking"
 import { requestCancelAction } from "@/actions/partners"
 import { requestsOf } from "@/lib/partners"
@@ -37,7 +38,13 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
     throw error
   }
   const { booking: b, thread } = data
-  const cancelPending = (await requestsOf(b.id)).some((r) => r.kind === "CANCEL" && r.status === "PENDING")
+  const shipTicket = b.category.slug === "saint-martin-ship"
+  const [requestsList, shipSettings] = await Promise.all([
+    requestsOf(b.id),
+    shipTicket ? getSettings("shop_coxs_sadar") : Promise.resolve(null),
+  ])
+  const cancelPending = requestsList.some((r) => r.kind === "CANCEL" && r.status === "PENDING")
+  const shipCounter = shipSettings ? (locale === "bn" ? shipSettings.shipCounterBn : shipSettings.shipCounterEn) : undefined
   const flow = flowOf(b)
   const changeable = customerCanChange(b.status)
 
@@ -54,7 +61,13 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
 
       {fresh ? (
         <div className="mb-4 rounded-2xl bg-ok/10 px-4 py-3 text-sm font-bold text-emerald-900">
-          {pick(locale, "বুকিং হয়ে গেছে! আমরা শিগগিরই কর্মী ঠিক করে জানাব। এই পেজে লাইভ আপডেট পাবেন।", "Booked! We'll assign a worker shortly. Live updates show here.")}
+          {shipTicket
+            ? pick(
+                locale,
+                "আপনার শিপ টিকিট বুকিং ও NID জমা হয়েছে! আমাদের টিম যাচাই করে ইমেইল ও হোয়াটসঅ্যাপে কনফার্মেশন পাঠিয়ে দেবে এবং আমাদের নির্ধারিত কাউন্টার থেকে মূল টিকিট সংগ্রহ করবেন।",
+                "Your ship ticket booking & NID have been received! Our team will verify and send confirmation via WhatsApp & Email, and you'll collect your physical ticket from our designated counter.",
+              )
+            : pick(locale, "বুকিং হয়ে গেছে! আমরা শিগগিরই কর্মী ঠিক করে জানাব। এই পেজে লাইভ আপডেট পাবেন।", "Booked! We'll assign a worker shortly. Live updates show here.")}
         </div>
       ) : null}
 
@@ -88,7 +101,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
         </Section>
 
         <Section title={pick(locale, "বিস্তারিত", "Details")}>
-          <BookingFacts booking={b} locale={locale} />
+          <BookingFacts booking={b} locale={locale} shipCounter={shipCounter} shipCounterBn={shipSettings?.shipCounterBn} />
         </Section>
 
         {b.status === "COMPLETED" && !b.review ? (

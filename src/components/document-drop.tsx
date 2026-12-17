@@ -8,7 +8,7 @@ import { FileText, ImagePlus, X } from "lucide-react"
  * two photos or PDFs, see what you picked, remove one. The real <input> stays
  * in the form so the server action receives the files as usual.
  */
-export function DocumentDrop({ name, label, hint, note, choose, empty, max = 2, required = true }: { name: string; label: string; hint: string; note: string; choose: string; empty: string; max?: number; required?: boolean }) {
+export function DocumentDrop({ name, label, hint, note, choose, empty, max = 2, required = true, onCountChange }: { name: string; label: string; hint: string; note: string; choose: string; empty: string; max?: number; required?: boolean; onCountChange?: (n: number) => void }) {
   const input = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<File[]>([])
 
@@ -18,6 +18,7 @@ export function DocumentDrop({ name, label, hint, note, choose, empty, max = 2, 
     kept.forEach((f) => dt.items.add(f))
     if (input.current) input.current.files = dt.files
     setFiles(kept)
+    onCountChange?.(kept.length)
   }
 
   return (

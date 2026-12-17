@@ -93,6 +93,7 @@ export default async function BookPage({ params, searchParams }: { params: Param
         initialDate={requestedDate && bookingDays.includes(requestedDate) ? requestedDate : undefined}
         initialReturnDate={requestedReturnDate && bookingDays.includes(requestedReturnDate) ? requestedReturnDate : undefined}
         shipSlots={shipSlots}
+        shipCounter={ticket ? (locale === "bn" ? shipSettings?.shipCounterBn : shipSettings?.shipCounterEn) : undefined}
         payments={enabledProviders(settings).map((p) => ({ id: p.id, label: p.label, labelBn: p.labelBn, hint: p.hint, hintBn: p.hintBn }))}
         user={user ? { name: user.name, phone: user.phone ?? "", addresses: addresses.map((a) => ({ id: a.id, label: a.label, areaId: a.areaId, line: a.line, landmark: a.landmark, phone: a.phone })) } : null}
         route={route ? { id: route.id, name: route.name, spots: route.spots, hours: route.hours, capacity: route.capacity, price: route.price } : null}

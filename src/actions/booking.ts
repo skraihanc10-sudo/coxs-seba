@@ -8,7 +8,9 @@ import { AppError } from "@/lib/errors"
 import { normalisePhone } from "@/lib/format"
 import { limited } from "@/lib/rate-limit"
 import { verifyOtp } from "@/lib/otp"
-import { saveImages } from "@/lib/uploads"
+import { saveDocuments, saveImages } from "@/lib/uploads"
+import { db } from "@/lib/db"
+import { isTicketCategory } from "@/lib/tickets"
 import type { Role } from "@/lib/roles"
 import {
   addPhotos,
@@ -57,7 +59,12 @@ export async function createBookingAction(_prev: ActionState, form: FormData): P
       customer = { ...(await customerByPhone(verified, input.name || input.contactName)), worker: null, shop: null }
       out.signedIn = customer
     }
-    const photos = await saveImages(form.getAll("photos"), 4)
+    const offRow = await db.serviceOffering.findUnique({ where: { id: input.offeringId }, select: { category: { select: { slug: true } } } })
+    const isShipTicket = Boolean(offRow && isTicketCategory(offRow.category))
+    const photos = isShipTicket ? await saveDocuments(form.getAll("photos"), 4) : await saveImages(form.getAll("photos"), 4)
+    if (isShipTicket && !photos.length) {
+      throw new AppError("জাতীয় পরিচয়পত্র (NID) বা পাসপোর্টের ছবি অথবা PDF আপলোড করুন।", "Please upload your NID or Passport photo or PDF.")
+    }
     const created = await createBooking(customer, { ...input, phone })
     if (photos.length) await addPhotos({ ...customer, role: "CUSTOMER" }, created.code, "CUSTOMER", photos)
     out.created = created

@@ -1,14 +1,26 @@
-import { Phone, Navigation } from "lucide-react"
+import { Mail, MessageCircle, Navigation, Phone, Ticket } from "lucide-react"
 import type { BookingFull } from "@/lib/bookings"
 import { billFor, unitLabel, usesQuantity } from "@/lib/pricing"
-import { formatDay, mapsUrl, taka, telHref, type Locale } from "@/lib/format"
+import { formatDay, mapsUrl, taka, telHref, whatsappHref, type Locale } from "@/lib/format"
 import { named, pick } from "@/lib/i18n"
 import { paymentProvider } from "@/lib/payments"
 import { photoUrl, photosOf, vehicleName } from "@/lib/vehicles"
 import { Avatar, Photos, Row } from "@/components/bits"
 
 /** The facts of a booking: where, when, what, how much. Shared by every panel. */
-export function BookingFacts({ booking, locale, showCustomer = false }: { booking: BookingFull; locale: Locale; showCustomer?: boolean }) {
+export function BookingFacts({
+  booking,
+  locale,
+  showCustomer = false,
+  shipCounter,
+  shipCounterBn,
+}: {
+  booking: BookingFull
+  locale: Locale
+  showCustomer?: boolean
+  shipCounter?: string
+  shipCounterBn?: string
+}) {
   const b = booking
   const bill = b.finalPrice ?? billFor(b)
   const pay = paymentProvider(b.paymentMethod)
@@ -81,12 +93,26 @@ export function BookingFacts({ booking, locale, showCustomer = false }: { bookin
       {shipTicket ? (
         <>
           <Row label={pick(locale, "রুট", "Route")}>
-            {b.checkOut ? pick(locale, "কক্সবাজার ⇄ সেন্ট মার্টিন", "Cox’s Bazar ⇄ Saint Martin") : pick(locale, "কক্সবাজার → সেন্ট মার্টিন", "Cox’s Bazar → Saint Martin")}
+            {pick(locale, "কক্সবাজার ⇄ সেন্ট মার্টিন", "Cox’s Bazar ⇄ Saint Martin")}
           </Row>
           <Row label={pick(locale, "যাওয়ার তারিখ", "Going Date")}>
             {formatDay(b.visitDate, locale)} · {b.visitSlot === "07:00 AM" ? pick(locale, "সকাল ৭:০০ (নুনিয়ারছড়া ঘাট)", "7:00 AM (Nuniarchhara)") : b.visitSlot}
           </Row>
           {b.checkOut ? <Row label={pick(locale, "ফেরার তারিখ", "Return Date")}>{formatDay(b.checkOut, locale)}</Row> : null}
+          {b.landmark && b.landmark.includes("@") ? (
+            <Row label={pick(locale, "যাত্রীর ইমেইল", "Passenger Email")}>
+              <a href={`mailto:${b.landmark}`} className="text-brand underline">{b.landmark}</a>
+            </Row>
+          ) : null}
+          <Row label={pick(locale, "টিকিট সংগ্রহ", "Ticket collection")}>
+            <span className="inline-flex items-start gap-1.5 text-emerald-800">
+              <Ticket className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                {shipCounter ? <span className="block font-bold text-ink">{shipCounter}</span> : null}
+                {pick(locale, "কনফার্মেশন হোয়াটসঅ্যাপ ও ইমেইলে পাঠানো হবে; আমাদের নির্ধারিত কাউন্টার থেকে মূল টিকিট সংগ্রহ করুন।", "Confirmation sent via WhatsApp & Email; collect your physical boarding ticket from our designated counter.")}
+              </span>
+            </span>
+          </Row>
         </>
       ) : null}
       {usesQuantity(b.pricing) && !stay ? (
@@ -96,13 +122,13 @@ export function BookingFacts({ booking, locale, showCustomer = false }: { bookin
           {b.pricing === "PER_DAY" || b.pricing === "PER_HOUR" ? <span className="block text-xs font-normal text-muted-foreground">{b.quantity} × {taka(b.unitPrice, locale)}/{unitLabel(b.pricing, locale)}</span> : null}
         </Row>
       ) : null}
-      {!shopOrder ? <Row label={rental ? pick(locale, "পিকআপ এলাকা", "Pickup area") : pick(locale, "এলাকা", "Area")}>{named(locale, b.area)}</Row> : null}
-      {!stay ? <Row label={rental ? pick(locale, "পিকআপ", "Pickup") : shopOrder ? pick(locale, "ডেলিভারি ঠিকানা", "Delivery address") : pick(locale, "ঠিকানা", "Address")}>
+      {!shopOrder && !shipTicket ? <Row label={rental ? pick(locale, "পিকআপ এলাকা", "Pickup area") : pick(locale, "এলাকা", "Area")}>{named(locale, b.area)}</Row> : null}
+      {!stay && !shipTicket ? <Row label={rental ? pick(locale, "পিকআপ", "Pickup") : shopOrder ? pick(locale, "ডেলিভারি ঠিকানা", "Delivery address") : pick(locale, "ঠিকানা", "Address")}>
         <span className="block">{b.addressLine}</span>
         {b.landmark ? <span className="block text-xs font-normal text-muted-foreground">{b.landmark}</span> : null}
         <a href={mapsUrl(`${b.addressLine}, ${b.area.name}`)} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-brand"><Navigation className="size-3" /> {pick(locale, "ম্যাপে দেখুন", "Open in Maps")}</a>
       </Row> : null}
-      {!stay && !shopOrder ? <Row label={rental ? pick(locale, "পিকআপ সময়", "Pickup time") : pick(locale, "সময়", "When")}>{formatDay(b.visitDate, locale)} · {b.visitSlot}</Row> : null}
+      {!stay && !shopOrder && !shipTicket ? <Row label={rental ? pick(locale, "পিকআপ সময়", "Pickup time") : pick(locale, "সময়", "When")}>{formatDay(b.visitDate, locale)} · {b.visitSlot}</Row> : null}
       {shopOrder ? <Row label={pick(locale, "অর্ডারের তারিখ", "Ordered on")}>{formatDay(b.visitDate, locale)}</Row> : null}
       {b.notes ? <Row label={pick(locale, "নোট", "Notes")}><span className="whitespace-pre-wrap font-normal">{b.notes}</span></Row> : null}
       {b.extraCharge ? (
@@ -127,10 +153,44 @@ export function BookingFacts({ booking, locale, showCustomer = false }: { bookin
       </Row>
       {b.photos.length ? (
         <div className="py-3">
-          <p className="mb-2 text-sm text-muted-foreground">{pick(locale, "ছবি", "Photos")}</p>
-          <Photos photos={b.photos} locale={locale} />
+          <p className="mb-2 text-sm font-bold text-ink">{shipTicket ? pick(locale, "যাত্রীর NID / পাসপোর্ট (ছবি বা PDF)", "Passenger NID / Passport (Photo or PDF)") : pick(locale, "ছবি", "Photos")}</p>
+          <Photos photos={b.photos} locale={locale} docLabel={shipTicket ? "NID" : undefined} />
         </div>
       ) : null}
+      {shipTicket && showCustomer ? (() => {
+        const passengerEmail = b.landmark && b.landmark.includes("@") ? b.landmark.trim() : (b.customer.email || "")
+        const confirmMsg = [
+          `আসসালামু আলাইকুম ${b.contactName || b.customer.name},`,
+          `আপনার ST Nijhum Dwip Cruise শিপ টিকিট বুকিং কনফার্ম হয়েছে!`,
+          `বুকিং কোড: ${b.code}`,
+          `ক্লাস: ${b.offering.nameBn}`,
+          `যাওয়ার তারিখ: ${b.visitDate} (সকাল ৭:০০, নুনিয়ারছড়া ঘাট)`,
+          ...(b.checkOut ? [`ফেরার তারিখ: ${b.checkOut}`] : []),
+          `পরিমাণ: ${b.quantity} ${unitLabel(b.pricing, "bn")}`,
+          `মোট ভাড়া: ৳${bill}`,
+          `টিকিট সংগ্রহের কাউন্টার: ${shipCounterBn || shipCounter || "HANDYO শিপ টিকিট কাউন্টার, নুনিয়ারছড়া ঘাট / কলাতলী, কক্সবাজার"}`,
+          `অনুগ্রহ করে যাত্রার দিন আমাদের নির্ধারিত কাউন্টার থেকে মূল বোর্ডিং টিকিট সংগ্রহ করবেন।`,
+          `হেল্পলাইন: 01729666003 · HANDYO`,
+        ].join("\n")
+        const mailSubject = `HANDYO Ship Ticket Confirmed — ${b.code} (ST Nijhum Dwip Cruise)`
+        return (
+          <div className="py-3">
+            <p className="mb-2 text-xs font-extrabold tracking-wide text-brand uppercase">
+              {pick(locale, "কাস্টমারকে কনফার্মেশন ও কাউন্টার তথ্য পাঠান", "Send confirmation & counter pickup info")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a href={whatsappHref(b.phone, confirmMsg)} target="_blank" rel="noreferrer" className="btn-primary h-10 px-4 text-xs">
+                <MessageCircle className="size-4" aria-hidden /> {pick(locale, "WhatsApp-এ কনফার্মেশন পাঠান", "Send WhatsApp Confirmation")}
+              </a>
+              {passengerEmail ? (
+                <a href={`mailto:${passengerEmail}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(confirmMsg)}`} className="btn-soft h-10 px-4 text-xs">
+                  <Mail className="size-4" aria-hidden /> {pick(locale, "ইমেইলে কনফার্মেশন পাঠান", "Send Email Confirmation")}
+                </a>
+              ) : null}
+            </div>
+          </div>
+        )
+      })() : null}
     </div>
   )
 }

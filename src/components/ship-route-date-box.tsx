@@ -61,7 +61,7 @@ export function ShipRouteDateBox({
   goingLeft,
   returnLeft,
   dailyLimit,
-  showTripToggle = true,
+  showTripToggle = false,
   ctaLabel,
   onSubmit,
   className = "",
@@ -273,7 +273,6 @@ export function HomeShipQuickSearch({
   dailyLimit: number
 }) {
   const router = useRouter()
-  const [trip, setTrip] = useState<ShipTripType>("round")
   const [goingDate, setGoingDate] = useState(defaultGoing)
   const [returnDate, setReturnDate] = useState(defaultReturn)
   const bn = locale === "bn"
@@ -281,19 +280,18 @@ export function HomeShipQuickSearch({
   return (
     <ShipRouteDateBox
       locale={locale}
-      trip={trip}
-      onTripChange={setTrip}
+      trip="round"
       goingDate={goingDate}
       returnDate={returnDate}
       minDate={minDate}
       maxDate={maxDate}
       onGoingDateChange={setGoingDate}
       onReturnDateChange={setReturnDate}
-      showTripToggle
+      showTripToggle={false}
       ctaLabel={bn ? `টিকিট দেখুন ও বুক করুন (দৈনিক ${num(dailyLimit, locale)} সিট)` : `Search & Book Tickets (${dailyLimit} seats/date)`}
       onSubmit={() => {
-        const params = new URLSearchParams({ trip, date: goingDate })
-        if (trip === "round" && returnDate) params.set("returnDate", returnDate)
+        const params = new URLSearchParams({ date: goingDate })
+        if (returnDate) params.set("returnDate", returnDate)
         router.push(`/services/saint-martin-ship?${params.toString()}`)
       }}
     />

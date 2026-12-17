@@ -29,6 +29,8 @@ export function OfficeBooking({
   workers,
   messages,
   templates,
+  shipCounter,
+  shipCounterBn,
 }: {
   booking: BookingFull
   locale: Locale
@@ -38,6 +40,8 @@ export function OfficeBooking({
   workers: WorkerOption[]
   messages: ChatMessage[]
   templates: Array<{ id: string; title: string; body: string }>
+  shipCounter?: string
+  shipCounterBn?: string
 }) {
   const flow = flowOf(b)
   const open = isOpen(b.status)
@@ -285,7 +289,7 @@ export function OfficeBooking({
           {b.adminNote ? <p className="mt-2 text-sm text-muted-foreground">{pick(locale, "অ্যাডমিন নোট:", "Admin note:")} {b.adminNote}</p> : null}
         </Section>
         <Section title={pick(locale, "বিস্তারিত", "Details")}>
-          <BookingFacts booking={b} locale={locale} showCustomer />
+          <BookingFacts booking={b} locale={locale} showCustomer shipCounter={shipCounter} shipCounterBn={shipCounterBn} />
         </Section>
         {b.review ? (
           <Section title={pick(locale, "রিভিউ", "Review")}>

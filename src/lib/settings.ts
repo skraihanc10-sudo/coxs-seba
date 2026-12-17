@@ -39,6 +39,9 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   partnerShare: "90",
   /** Ship tickets: daily seat allocation on HANDYO per sailing date (easily raised from Admin Settings). */
   shipDailyLimit: "100",
+  /** Ship tickets: physical ticket collection counter address shown to passengers & in WhatsApp/email confirmations. */
+  shipCounterBn: "HANDYO শিপ টিকিট কাউন্টার, নুনিয়ারছড়া ঘাট / কলাতলী, কক্সবাজার",
+  shipCounterEn: "HANDYO Ship Ticket Counter, Nuniarchhara Jetty / Kolatoli, Cox's Bazar",
   /** Product shop: flat delivery charge, free-delivery threshold (0 = never), minimum order. */
   shopDelivery: "130",
   shopFreeAbove: "0",

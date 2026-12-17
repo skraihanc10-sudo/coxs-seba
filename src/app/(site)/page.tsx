@@ -151,12 +151,10 @@ export default async function HomePage() {
               .filter((c) => c.image)
               .map((c) => {
                 if (c.slug === "saint-martin-ship") {
-                  const ow = c.offerings.filter((o) => o.slug.includes("oneway") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
-                  const rt = c.offerings.filter((o) => o.slug.includes("round") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
-                  const shipPrice =
-                    ow.length && rt.length
-                      ? pick(locale, `একমুখী ${taka(Math.min(...ow), locale)} · আসা-যাওয়া ${taka(Math.min(...rt), locale)} থেকে`, `One-way ${taka(Math.min(...ow), locale)} · Round trip from ${taka(Math.min(...rt), locale)}`)
-                      : categoryPriceLine(c, locale, taka, unitLabel)
+                  const rt = c.offerings.filter((o) => o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+                  const shipPrice = rt.length
+                    ? pick(locale, `আসা-যাওয়া ${taka(Math.min(...rt), locale)}/জন থেকে`, `Round trip from ${taka(Math.min(...rt), locale)}/person`)
+                    : categoryPriceLine(c, locale, taka, unitLabel)
                   return {
                     slug: c.slug,
                     name: "ST Nijhum Dwip Cruise · Saint Martin Ship",

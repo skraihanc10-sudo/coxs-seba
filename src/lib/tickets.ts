@@ -220,7 +220,7 @@ export const stockInclude = {
 } satisfies Prisma.TicketStockInclude
 
 export async function agentStocks(workerId: string) {
-  return db.ticketStock.findMany({ where: { workerId }, include: stockInclude, orderBy: [{ status: "asc" }, { createdAt: "desc" }] })
+  return db.ticketStock.findMany({ where: { workerId, offering: { active: true } }, include: stockInclude, orderBy: [{ status: "asc" }, { createdAt: "desc" }] })
 }
 
 /** Ticket types an agent may stock: every active offering of the ticket categories in their branch. */
@@ -266,7 +266,7 @@ export async function updateStock(user: Viewer, id: string, patch: { qty?: numbe
 /* ---------- office ---------- */
 
 export async function shopStocks(shopId: string | null) {
-  return db.ticketStock.findMany({ where: shopId ? { shopId } : {}, include: stockInclude, orderBy: [{ status: "asc" }, { createdAt: "desc" }] })
+  return db.ticketStock.findMany({ where: { ...(shopId ? { shopId } : {}), offering: { active: true } }, include: stockInclude, orderBy: [{ status: "asc" }, { createdAt: "desc" }] })
 }
 
 export async function reviewStock(user: Viewer & { role: Role }, id: string, decision: "APPROVE" | "REJECT" | "PAUSE" | "RESUME", note = "") {

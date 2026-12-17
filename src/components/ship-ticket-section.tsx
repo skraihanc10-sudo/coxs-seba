@@ -5,7 +5,7 @@ import Link from "next/link"
 import { BadgeCheck, ShieldCheck, Ship, Users } from "lucide-react"
 import { formatDay, num, taka, type Locale } from "@/lib/format"
 import { unitLabel } from "@/lib/pricing"
-import { addDaysIso, ShipRouteDateBox, type ShipTripType } from "./ship-route-date-box"
+import { addDaysIso, ShipRouteDateBox } from "./ship-route-date-box"
 
 export type ShipOfferingItem = {
   id: string
@@ -37,7 +37,6 @@ export function ShipTicketSection({
   offerings,
   initialDate,
   initialReturnDate,
-  initialTrip,
 }: {
   locale: Locale
   categorySlug: string
@@ -48,7 +47,6 @@ export function ShipTicketSection({
   offerings: ShipOfferingItem[]
   initialDate?: string
   initialReturnDate?: string
-  initialTrip?: string
 }) {
   const bn = locale === "bn"
   const T = (b: string, e: string) => (bn ? b : e)
@@ -67,17 +65,16 @@ export function ShipTicketSection({
     return addDaysIso(defaultGoing, 1, maxDate)
   }, [initialReturnDate, days, defaultGoing, maxDate])
 
-  const [trip, setTrip] = useState<ShipTripType>(initialTrip === "oneway" ? "oneway" : "round")
   const [goingDate, setGoingDate] = useState(defaultGoing)
   const [returnDate, setReturnDate] = useState(defaultReturn)
 
   const goingSlot = slotsByDate[goingDate] ?? { limit: dailyLimit, booked: 0, left: dailyLimit, bySlug: {} }
   const returnSlot = slotsByDate[returnDate] ?? { limit: dailyLimit, booked: 0, left: dailyLimit, bySlug: {} }
-  const isRound = trip === "round"
+  const isRound = true
 
   const visibleOfferings = useMemo(() => {
-    return offerings.filter((o) => (isRound ? o.slug.includes("round") : o.slug.includes("oneway")))
-  }, [offerings, isRound])
+    return offerings.filter((o) => !o.slug.includes("oneway"))
+  }, [offerings])
 
   const effectiveDayLeft = isRound && returnDate && returnDate !== goingDate ? Math.min(goingSlot.left, returnSlot.left) : goingSlot.left
 
@@ -118,8 +115,7 @@ export function ShipTicketSection({
 
           <ShipRouteDateBox
             locale={locale}
-            trip={trip}
-            onTripChange={setTrip}
+            trip="round"
             goingDate={goingDate}
             returnDate={returnDate}
             minDate={minDate}
@@ -129,7 +125,7 @@ export function ShipTicketSection({
             goingLeft={goingSlot.left}
             returnLeft={returnSlot.left}
             dailyLimit={dailyLimit}
-            showTripToggle
+            showTripToggle={false}
           />
         </div>
       </section>
@@ -139,9 +135,7 @@ export function ShipTicketSection({
         <div className="flex flex-wrap items-center justify-between gap-2 bg-navy px-4 py-3 text-white">
           <h2 className="flex items-center gap-2 text-sm font-extrabold">
             <Ship className="size-4 text-cyan" aria-hidden />{" "}
-            {isRound
-              ? T("এসটি নিঝুম দ্বীপ ক্রুজ (আসা-যাওয়া)", "ST Nijhum Dwip Cruise (Round Trip)")
-              : T("এসটি নিঝুম দ্বীপ ক্রুজ (একমুখী)", "ST Nijhum Dwip Cruise (One Way)")}
+            {T("এসটি নিঝুম দ্বীপ ক্রুজ (আসা-যাওয়া)", "ST Nijhum Dwip Cruise (Round Trip)")}
           </h2>
           <span className="text-xs font-bold text-white/85">
             {formatDay(goingDate, locale)}

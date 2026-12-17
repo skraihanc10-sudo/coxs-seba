@@ -35,14 +35,11 @@ export async function MarketTiles({ locale, categories }: { locale: Locale; shop
   const defaultReturn = days[2] ?? defaultGoing
 
   const perPerson = shipOffers.filter((o) => o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
-  const oneWay = shipOffers.filter((o) => o.slug.includes("oneway") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
   const roundTrip = shipOffers.filter((o) => o.slug.includes("round") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
-  const priceLine =
-    oneWay.length && roundTrip.length
-      ? pick(locale, `একমুখী ${taka(min(oneWay), locale)} · আসা-যাওয়া ${taka(min(roundTrip), locale)} থেকে`, `One-way ${taka(min(oneWay), locale)} · Round trip from ${taka(min(roundTrip), locale)}`)
-      : perPerson.length
-        ? pick(locale, `${taka(min(perPerson), locale)}/জন থেকে · ই-টিকিট`, `From ${taka(min(perPerson), locale)}/person · e-ticket`)
-        : pick(locale, "টিকিট ও দাম দেখুন", "See tickets and prices")
+  const bestFare = roundTrip.length ? min(roundTrip) : min(perPerson)
+  const priceLine = bestFare
+    ? pick(locale, `আসা-যাওয়া ${taka(bestFare, locale)}/জন থেকে · কাউন্টার টিকিট`, `Round trip from ${taka(bestFare, locale)}/person · counter pickup`)
+    : pick(locale, "টিকিট ও দাম দেখুন", "See tickets and prices")
 
   const title = bn ? "ST Nijhum Dwip Cruise · শিপ টিকিট" : "ST Nijhum Dwip Cruise"
   const fact = pick(locale, `প্রতি তারিখে ${num(shipLimit, locale)} সিট · ৬ ক্লাস`, `${shipLimit} seats / date · 6 classes`)

@@ -2,10 +2,11 @@
 
 import Link from "next/link"
 import { useMemo, useState, useTransition } from "react"
-import { Camera, Check, ChevronLeft, MapPin } from "lucide-react"
+import { Camera, Check, ChevronLeft, MapPin, ShieldCheck, Ticket } from "lucide-react"
 import { checkCouponAction, createBookingAction } from "@/actions/booking"
 import { sendOtpAction } from "@/actions/auth"
 import { ActionForm, SubmitButton } from "./forms"
+import { DocumentDrop } from "./document-drop"
 import { addDaysIso, ShipRouteDateBox } from "./ship-route-date-box"
 import { estimate, unitLabel, usesQuantity } from "@/lib/pricing"
 import { formatDay, num, taka, type Locale } from "@/lib/format"
@@ -26,6 +27,7 @@ export type WizardProps = {
   initialDate?: string
   initialReturnDate?: string
   shipSlots?: Record<string, { limit: number; booked: number; left: number; classLeft: number }> | null
+  shipCounter?: string
   payments: Array<{ id: string; label: string; labelBn: string; hint: string; hintBn: string }>
   user: { name: string; phone: string; addresses: Address[] } | null
   /** Rentals: the exact vehicle picked on the category page. Its rates replace the offering's. */
@@ -34,7 +36,7 @@ export type WizardProps = {
   route?: { id: string; name: string; spots: string; hours: string; capacity: string; price: number } | null
 }
 
-export function BookingWizard({ locale, shop, category, offering, areas, slots, days, initialDate, initialReturnDate, shipSlots = null, payments, user, vehicle, route = null }: WizardProps) {
+export function BookingWizard({ locale, shop, category, offering, areas, slots, days, initialDate, initialReturnDate, shipSlots = null, shipCounter, payments, user, vehicle, route = null }: WizardProps) {
   const bn = locale === "bn"
   const T = (b: string, e: string) => (bn ? b : e)
   const name = (r: { name: string; nameBn: string }) => (bn ? r.nameBn : r.name)
@@ -59,10 +61,11 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
   const [teamSize, setTeamSize] = useState(team ? 3 : 1)
   const [dayCount, setDayCount] = useState(1)
   const [areaId, setAreaId] = useState(user?.addresses[0]?.areaId ?? (shipTicket ? (areas[0]?.id ?? "") : ""))
-  const [addressLine, setAddressLine] = useState(user?.addresses[0]?.line ?? "")
-  const [landmark, setLandmark] = useState(user?.addresses[0]?.landmark ?? "")
+  const [addressLine, setAddressLine] = useState(shipTicket ? "HANDYO Ship Ticket Counter" : (user?.addresses[0]?.line ?? ""))
+  const [landmark, setLandmark] = useState(shipTicket ? "" : (user?.addresses[0]?.landmark ?? ""))
   const [phone, setPhone] = useState(user?.phone ?? "")
   const [contactName, setContactName] = useState(user?.name ?? "")
+  const [nidCount, setNidCount] = useState(0)
   const minDay = days[0] ?? ""
   const maxDay = days[days.length - 1] ?? minDay
   const defaultGoingDay = initialDate && days.includes(initialDate) ? initialDate : (shipSlots ? (days[1] ?? days.find((d) => (shipSlots[d]?.classLeft ?? 0) > 0) ?? minDay) : minDay)
@@ -138,9 +141,11 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
         if (quantity > activeShipSlot.classLeft) return setProblem(T(`এই তারিখে সর্বোচ্চ ${num(activeShipSlot.classLeft, locale)}টি বুক করা যাবে।`, `You can book up to ${activeShipSlot.classLeft} on this date.`))
       }
       if (!areaId) return setProblem(T(`এলাকা বেছে নিন। এই মুহূর্তে আমরা শুধু ${shop.cityBn} এলাকায় সেবা দিচ্ছি।`, `Choose your area. Right now we only serve ${shop.city}.`))
-      if (shipTicket && contactName.trim().length < 2) return setProblem(T("যাত্রীর নাম লিখুন।", "Enter passenger full name."))
-      if (addressLine.trim().length < 4) return setProblem(shipTicket ? T("হোটেলের নাম বা ঠিকানা লিখুন।", "Enter your hotel name or address.") : rental ? T("পিকআপ পয়েন্টটা লিখুন (হোটেল বা বাসার নাম)।", "Add your pickup point (hotel or home).") : T("পুরো ঠিকানা লিখুন।", "Add your full address."))
+      if (shipTicket && contactName.trim().length < 2) return setProblem(T("যাত্রীর পুরো নাম লিখুন।", "Enter passenger full name."))
+      if (!shipTicket && addressLine.trim().length < 4) return setProblem(rental ? T("পিকআপ পয়েন্টটা লিখুন (হোটেল বা বাসার নাম)।", "Add your pickup point (hotel or home).") : T("পুরো ঠিকানা লিখুন।", "Add your full address."))
       if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) return setProblem(T("সঠিক মোবাইল নম্বর দিন (০১ দিয়ে শুরু, ১১ সংখ্যা)।", "Enter a valid mobile number (11 digits, starting with 01)."))
+      if (shipTicket && landmark.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(landmark.trim())) return setProblem(T("সঠিক ইমেইল দিন অথবা খালি রাখুন।", "Enter a valid email address or leave it empty."))
+      if (shipTicket && nidCount < 1) return setProblem(T("জাতীয় পরিচয়পত্র (NID) বা পাসপোর্টের ছবি অথবা PDF আপলোড করুন।", "Please upload your NID or Passport photo or PDF."))
       if (!visitSlot) return setProblem(T("একটা সময় বেছে নিন।", "Choose a time slot."))
     }
     setStep((s) => Math.min(3, s + 1))
@@ -316,29 +321,48 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label" htmlFor="contactName">{T("যাত্রীর পুরো নাম", "Passenger full name")}</label>
-                  <input id="contactName" name="contactName" value={contactName} onChange={(e) => setContactName(e.target.value)} className="field" placeholder={T("পরিচয়পত্র অনুযায়ী নাম", "Full name as on NID / Passport")} maxLength={80} />
+                  <input id="contactName" name="contactName" value={contactName} onChange={(e) => setContactName(e.target.value)} className="field" placeholder={T("NID / পাসপোর্ট অনুযায়ী পুরো নাম", "Full name as on NID / Passport")} maxLength={80} />
                 </div>
                 <div>
                   <label className="label" htmlFor="phone">{T("মোবাইল / হোয়াটসঅ্যাপ নম্বর", "Mobile / WhatsApp number")}</label>
                   <input id="phone" name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="field" placeholder="01XXXXXXXXX" maxLength={20} />
                 </div>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="label" htmlFor="addressLine">{T("হোটেলের নাম বা ঠিকানা", "Hotel name or address")}</label>
-                  <input id="addressLine" name="addressLine" value={addressLine} onChange={(e) => setAddressLine(e.target.value)} className="field" placeholder={T("যেমন: কলাতলী / হোটেলের নাম", "e.g. Kolatoli / Hotel name")} maxLength={200} />
-                </div>
-                <div>
-                  <label className="label" htmlFor="area">{T("এলাকা", "Area")}</label>
-                  <select id="area" value={areaId} onChange={(e) => setAreaId(e.target.value)} className="field">
-                    <option value="">{T("এলাকা বেছে নিন", "Choose an area")}</option>
-                    {areas.map((a) => (
-                      <option key={a.id} value={a.id}>{name(a)}</option>
-                    ))}
-                  </select>
-                </div>
+              <div>
+                <label className="label" htmlFor="landmark">{T("ইমেইল (ঐচ্ছিক — কনফার্মেশনের জন্য)", "Email address (optional — for confirmation)")}</label>
+                <input id="landmark" name="landmark" type="email" value={landmark} onChange={(e) => setLandmark(e.target.value)} className="field" placeholder="name@example.com" maxLength={120} />
               </div>
-              <input type="hidden" name="landmark" value="" />
+              <input type="hidden" name="addressLine" value={addressLine} />
+
+              <DocumentDrop
+                name="photos"
+                max={4}
+                required={false}
+                onCountChange={setNidCount}
+                label={T("জাতীয় পরিচয়পত্র (NID) / পাসপোর্টের ছবি বা PDF", "NID Card / Passport Photo or PDF")}
+                hint={T("NID-এর ছবি তুলুন বা PDF আপলোড করুন · JPG, PNG, WebP বা PDF · সর্বোচ্চ ৪টি (প্রতিটি ৫ MB-এর কম)", "Upload NID / Passport photo or PDF · JPG, PNG, WebP or PDF · up to 4 files (under 5 MB each)")}
+                note={T("আপনার NID শুধু HANDYO অফিস ও শিপ কর্তৃপক্ষ টিকিট কনফার্মেশনের জন্য যাচাই করবে।", "Your NID is securely reviewed only by HANDYO & ship authority for ticket confirmation.")}
+                choose={T("NID ছবি / PDF আপলোড করুন", "Upload NID Photo / PDF")}
+                empty={T("এখনো কোনো NID ফাইল যোগ করা হয়নি", "No NID photo or PDF uploaded yet")}
+              />
+
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs leading-relaxed text-emerald-950">
+                <p className="flex items-center gap-1.5 font-extrabold text-emerald-900">
+                  <Ticket className="size-4 shrink-0 text-emerald-700" aria-hidden />
+                  {T("কনফার্মেশন ও কাউন্টার থেকে টিকিট সংগ্রহ", "Confirmation & Counter Ticket Collection")}
+                </p>
+                <p className="mt-1">
+                  {T(
+                    "বুকিং জমা দেওয়ার পর আমাদের টিম আপনার NID যাচাই করে ইমেইল ও হোয়াটসঅ্যাপে কনফার্মেশন পাঠিয়ে দেবে। যাত্রার দিন আমাদের নির্ধারিত কাউন্টারে এসে মূল বোর্ডিং টিকিট সংগ্রহ করবেন।",
+                    "After you submit, our team verifies your NID and sends confirmation via WhatsApp & Email. On your travel day, collect your physical boarding ticket from our designated counter.",
+                  )}
+                </p>
+                {shipCounter ? (
+                  <p className="mt-1.5 font-bold text-emerald-900">
+                    {T("কাউন্টার:", "Counter:")} {shipCounter}
+                  </p>
+                ) : null}
+              </div>
             </>
           ) : (
             <>
@@ -404,14 +428,24 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
           {route ? <Line k={T("রুট", "Route")} v={`${route.name}${route.hours ? ` · ${route.hours}` : ""}`} /> : null}
           <Line k={T("শাখা", "Branch")} v={city} />
           {quantityJob ? <Line k={T("পরিমাণ", "Quantity")} v={`${Math.max(minQty, quantity)} ${unitLabel(pricing, locale)}${team ? ` × ${dayCount} ${T("দিন", "days")} · ${teamSize} ${T("জন", "people")}` : ""}`} /> : null}
-          <Line k={rental ? T("পিকআপ এলাকা", "Pickup area") : T("এলাকা", "Area")} v={area ? name(area) : "—"} />
-          <Line k={rental ? T("পিকআপ", "Pickup") : T("ঠিকানা", "Address")} v={`${addressLine}${landmark ? `, ${landmark}` : ""}`} />
+          {!shipTicket ? <Line k={rental ? T("পিকআপ এলাকা", "Pickup area") : T("এলাকা", "Area")} v={area ? name(area) : "—"} /> : null}
+          {!shipTicket ? <Line k={rental ? T("পিকআপ", "Pickup") : T("ঠিকানা", "Address")} v={`${addressLine}${landmark ? `, ${landmark}` : ""}`} /> : null}
+          {shipTicket ? <Line k={T("রুট", "Route")} v={T("কক্সবাজার ⇄ সেন্ট মার্টিন", "Cox’s Bazar ⇄ Saint Martin")} /> : null}
           <Line k={shipTicket ? T("যাওয়ার তারিখ", "Going Date") : rental ? T("পিকআপ সময়", "Pickup time") : T("সময়", "When")} v={`${formatDay(visitDate, locale)} · ${shipTicket && visitSlot === "07:00 AM" ? T("সকাল ৭:০০", "7:00 AM") : visitSlot}`} />
           {isRoundShip && returnDate ? <Line k={T("ফেরার তারিখ", "Return Date")} v={formatDay(returnDate, locale)} /> : null}
           <Line k={T("যোগাযোগ", "Contact")} v={`${contactName || "—"} · ${phone}`} />
+          {shipTicket && landmark.trim() ? <Line k={T("ইমেইল", "Email")} v={landmark.trim()} /> : null}
+          {shipTicket ? <Line k={T("NID ডকুমেন্ট", "NID Document")} v={T(`${num(nidCount, locale)}টি ফাইল সংযুক্ত`, `${nidCount} file${nidCount === 1 ? "" : "s"} attached`)} /> : null}
+          {shipTicket ? <Line k={T("টিকিট সংগ্রহ", "Ticket pickup")} v={shipCounter || T("HANDYO কাউন্টার (কনফার্মেশন ইমেইল ও হোয়াটসঅ্যাপে)", "HANDYO Counter (confirmation via WhatsApp & Email)")} /> : null}
           {notes ? <Line k={T("নোট", "Notes")} v={notes} /> : null}
           {coupon ? <Line k={T("ছাড়", "Discount")} v={`${coupon.code} · −${taka(discount, locale)}`} /> : null}
         </div>
+        {shipTicket ? (
+          <div className="flex items-start gap-2.5 rounded-2xl bg-brand-soft/70 p-3.5 text-xs font-semibold text-ink ring-1 ring-brand/15">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+            <span>{T("বুকিং কনফার্ম করার পর আপনার ইমেইল ও হোয়াটসঅ্যাপে কনফার্মেশন পাঠানো হবে এবং আমাদের নির্ধারিত কাউন্টার থেকে মূল টিকিট সংগ্রহ করবেন।", "Once confirmed, we'll send your confirmation on WhatsApp & Email and you'll collect your physical ticket at our designated counter.")}</span>
+          </div>
+        ) : null}
 
         {!quote || offering.price ? (
           <div className="card p-4">

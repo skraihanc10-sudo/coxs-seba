@@ -19,6 +19,7 @@ import { Composer, MessageList } from "@/components/chat-pane"
 import { PageHeader, Section, StatusPill } from "@/components/bits"
 import { Timeline } from "@/components/booking/timeline"
 import { BookingFacts } from "@/components/booking/details"
+import { getSettings } from "@/lib/settings"
 
 export default async function WorkerJobPage({ params }: { params: Promise<{ code: string }> }) {
   const [{ code }, locale] = await Promise.all([params, getLocale()])
@@ -31,7 +32,13 @@ export default async function WorkerJobPage({ params }: { params: Promise<{ code
     throw error
   }
   const { booking: b, thread } = data
-  const pendingRequests = (await requestsOf(b.id)).filter((r) => r.status === "PENDING")
+  const isShip = b.category.slug === "saint-martin-ship"
+  const [reqList, shipSettings] = await Promise.all([
+    requestsOf(b.id),
+    isShip ? getSettings("shop_coxs_sadar") : Promise.resolve(null),
+  ])
+  const pendingRequests = reqList.filter((r) => r.status === "PENDING")
+  const shipCounter = shipSettings ? (locale === "bn" ? shipSettings.shipCounterBn : shipSettings.shipCounterEn) : undefined
   const flow = flowOf(b)
   const next = workerNext(flow, b.status)
   const open = isOpen(b.status)
@@ -142,7 +149,7 @@ export default async function WorkerJobPage({ params }: { params: Promise<{ code
       </Section>
 
       <Section title={pick(locale, "কাজের বিস্তারিত", "Job details")}>
-        <BookingFacts booking={b} locale={locale} />
+        <BookingFacts booking={b} locale={locale} showCustomer={isShip} shipCounter={shipCounter} shipCounterBn={shipSettings?.shipCounterBn} />
       </Section>
 
       {open || b.status === "COMPLETED" ? (
