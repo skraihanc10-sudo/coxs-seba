@@ -1,5 +1,5 @@
 // HANDYO lightweight PWA Service Worker (Play Store TWA installability + clean offline screen + fast static caching)
-const CACHE = "handyo-pwa-v3"
+const CACHE = "handyo-pwa-v4"
 const PRECACHE = ["/offline", "/brand/icon-192.png", "/brand/icon-512.png", "/brand/icon-maskable-512.png", "/brand/logo-white.png"]
 
 self.addEventListener("install", (event) => {

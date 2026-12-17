@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
-import { Noto_Sans_Bengali, Plus_Jakarta_Sans } from "next/font/google"
+import { Inter, Noto_Sans_Bengali } from "next/font/google"
 import "./globals.css"
 import { brand } from "@/theme/brand"
 import { SITE_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo"
@@ -27,7 +27,7 @@ async function globalMarketing() {
   }
 }
 
-const sans = Plus_Jakarta_Sans({
+const sans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   weight: ["400", "500", "600", "700", "800"],

@@ -10,6 +10,9 @@ import { num, taka, telHref, whatsappHref } from "@/lib/format"
 import { unitLabel } from "@/lib/pricing"
 import { clip, pageMeta } from "@/lib/seo"
 import { shipDailyLimitFrom } from "@/lib/tickets"
+import { marketVehicles } from "@/lib/vehicles"
+import { marketProperties } from "@/lib/stays"
+import { liveProducts } from "@/lib/shop"
 import { CategoryIcon } from "@/components/category-icon"
 import { HeroShowcase } from "@/components/hero-showcase"
 import { MarketTiles } from "@/components/market-tiles"
@@ -45,10 +48,18 @@ export default async function HomePage() {
   const bn = locale === "bn"
   const rental = categories.find((c) => c.slug === "rent-a-car")
   const MARKET_SLUGS = ["saint-martin-ship", "rent-a-car", "resort-booking", "shutki", "achar"]
+  const shipCat = categories.find((c) => c.slug === "saint-martin-ship")
   const markets = MARKET_SLUGS.map((slug) => categories.find((c) => c.slug === slug)).filter((c): c is NonNullable<typeof c> => Boolean(c))
   const homeServices = categories.filter((c) => !MARKET_SLUGS.includes(c.slug))
   const stay = categories.find((c) => c.slug === "resort-booking")
   const shutki = categories.find((c) => c.slug === "shutki")
+  const achar = categories.find((c) => c.slug === "achar")
+  const [liveVehicles, liveStays, shutkiItems, acharItems] = await Promise.all([
+    rental ? marketVehicles().then((xs) => xs.filter((v) => v.status === "APPROVED")) : [],
+    stay ? marketProperties().then((xs) => xs.filter((p) => p.status === "APPROVED")) : [],
+    shutki ? liveProducts(shop.id, shutki.id) : [],
+    achar ? liveProducts(shop.id, achar.id) : [],
+  ])
   // Dried fish and pickles are one shop; home and resort cleaning are one door.
   const CLEANING = ["home-cleaning", "resort-cleaning"]
   const shopChip = shutki ? { key: "shop", href: "/shop", icon: "store", label: pick(locale, "দোকান", "Shop") } : null
@@ -60,6 +71,40 @@ export default async function HomePage() {
   const cleaning = homeServices.filter((c) => CLEANING.includes(c.slug))
   type HomeTile = { key: string; href: string; image: string; icon: string; name: string; price: string }
   const homeList: HomeTile[] = []
+  if (rental) {
+    const hourly = liveVehicles.map((v) => v.pricePerHour).filter((p) => p > 0)
+    const daily = liveVehicles.flatMap((v) => [v.pricePerDay, ...v.routes.map((r) => r.price)]).filter((p) => p > 0)
+    const rentalPrice = hourly.length
+      ? pick(locale, `শুরু ${taka(Math.min(...hourly), locale)}/ঘণ্টা`, `From ${taka(Math.min(...hourly), locale)}/hour`)
+      : daily.length
+        ? pick(locale, `শুরু ${taka(Math.min(...daily), locale)}/দিন`, `From ${taka(Math.min(...daily), locale)}/day`)
+        : categoryPriceLine(rental, locale, taka, unitLabel)
+    homeList.push({ key: rental.id, href: `/services/${rental.slug}`, image: rental.image, icon: rental.icon, name: named(locale, rental), price: rentalPrice })
+  }
+  if (stay) {
+    const nightly = liveStays.flatMap((p) => p.rooms.map((r) => r.pricePerNight)).filter((p) => p > 0)
+    const stayPrice = nightly.length
+      ? pick(locale, `শুরু ${taka(Math.min(...nightly), locale)}/রাত`, `From ${taka(Math.min(...nightly), locale)}/night`)
+      : categoryPriceLine(stay, locale, taka, unitLabel)
+    homeList.push({ key: stay.id, href: `/services/${stay.slug}`, image: stay.image, icon: stay.icon, name: named(locale, stay), price: stayPrice })
+  }
+  const shopDoor = shutki ?? achar
+  if (shopDoor) {
+    const seen = new Set<string>()
+    const prods = [...shutkiItems, ...acharItems].filter((p) => !seen.has(p.id) && seen.add(p.id))
+    const prices = prods.flatMap((p) => p.variants.filter((v) => v.active).map((v) => v.price)).filter((p) => p > 0)
+    const shopPrice = prices.length
+      ? pick(locale, `শুরু ${taka(Math.min(...prices), locale)}`, `From ${taka(Math.min(...prices), locale)}`)
+      : pick(locale, "সারা দেশে ডেলিভারি", "Delivered nationwide")
+    homeList.push({
+      key: "shop-door",
+      href: "/shop",
+      image: shopDoor.image,
+      icon: "store",
+      name: pick(locale, "দোকান: শুঁটকি, আচার ও আরও", "Shop: dried fish, pickles & more"),
+      price: shopPrice,
+    })
+  }
   for (const c of homeServices) {
     if (CLEANING.includes(c.slug)) {
       if (c.slug === cleaning[0]?.slug) homeList.push({ key: "cleaning", href: "/services/cleaning", image: c.image, icon: c.icon, name: pick(locale, "ক্লিনিং (বাসা ও রিসোর্ট)", "Cleaning (home & resort)"), price: pick(locale, "কথা বলে দাম ঠিক হয়", "Price agreed with you") })
@@ -179,30 +224,30 @@ export default async function HomePage() {
         </section>
       </Reveal>
 
-      {/* Marketplaces: the four photo tiles */}
-      {markets.length ? (
+      {/* Featured Ship Ticket Banner */}
+      {shipCat ? (
         <Reveal>
           <section aria-labelledby="markets-title">
             <div className="section-head">
               <div>
-                <p className="eyebrow">{pick(locale, "মার্কেটপ্লেস", "Marketplaces")}</p>
-                <h2 id="markets-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "ভাড়া, বুকিং আর কেনাকাটা", "Rent, book and shop")}</h2>
+                <p className="eyebrow">{pick(locale, "অফিশিয়াল শিপ টিকিট", "Official ship tickets")}</p>
+                <h2 id="markets-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "সেন্ট মার্টিন শিপ বুকিং", "Saint Martin ship booking")}</h2>
               </div>
-              <Link href="/services" className="hidden text-sm font-bold text-brand hover:underline sm:inline">{t.seeAll} →</Link>
+              <Link href="/services/saint-martin-ship" className="hidden text-sm font-bold text-brand hover:underline sm:inline">{pick(locale, "সব টিকিট", "All tickets")} →</Link>
             </div>
             <MarketTiles locale={locale} shopId={shop.id} categories={categories} />
           </section>
         </Reveal>
       ) : null}
 
-      {/* Home services */}
-      {homeServices.length ? (
+      {/* Our Services (Car & bike rental, Resort & hotel booking, Shop + all home services) */}
+      {homeList.length ? (
         <Reveal>
           <section aria-labelledby="services-title">
             <div className="section-head">
               <div>
-                <p className="eyebrow">{pick(locale, "ঘরের সেবা", "Home services")}</p>
-                <h2 id="services-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "ঘরে বসে ডাকুন আমাদের টিমকে", "Call our own team to your door")}</h2>
+                <p className="eyebrow">{pick(locale, "আমাদের সেবাসমূহ", "Our services")}</p>
+                <h2 id="services-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "আপনার সব দরকারি সেবা এক জায়গায়", "Our Services")}</h2>
               </div>
               <Link href="/services" className="text-sm font-bold text-brand hover:underline">{t.seeAll} →</Link>
             </div>
@@ -213,7 +258,7 @@ export default async function HomePage() {
                     <span className="relative block aspect-[5/3] w-full overflow-hidden bg-brand-soft">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={c.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                      <span className="absolute top-2 left-2 grid size-8 place-items-center rounded-xl bg-white/95 text-brand shadow-sm" aria-hidden>{c.key === "cleaning" ? <Sparkles className="size-4" /> : <CategoryIcon name={c.icon} className="size-4" />}</span>
+                      <span className="absolute top-2 left-2 grid size-8 place-items-center rounded-xl bg-white/95 text-brand shadow-sm" aria-hidden>{c.key === "cleaning" ? <Sparkles className="size-4" /> : c.icon === "store" ? <Store className="size-4" /> : <CategoryIcon name={c.icon} className="size-4" />}</span>
                     </span>
                   ) : null}
                   <span className="flex flex-1 flex-col gap-1 p-3.5">

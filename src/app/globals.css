@@ -91,6 +91,9 @@
       scroll-behavior: smooth;
     }
   }
+  html[lang="en"] body {
+    font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
   html[lang="bn"] body {
     font-family: var(--font-bengali), var(--font-sans), system-ui, sans-serif;
   }
@@ -103,8 +106,10 @@
     letter-spacing: 0;
   }
   html[lang="en"] .display {
-    font-family: var(--font-sans), sans-serif;
-    letter-spacing: -0.02em;
+    font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
   }
   input, select, textarea, button {
     font: inherit;
