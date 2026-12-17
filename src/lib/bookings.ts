@@ -228,7 +228,8 @@ export async function createBooking(customer: { id: string; name: string }, inpu
   const team = offering.category.flow === "TEAM"
   const days = team ? Math.min(30, Math.max(1, input.days)) : 1
   const teamSize = team ? Math.min(20, Math.max(1, input.teamSize)) : 1
-  const price = estimate({ pricing, unitPrice, quantity, days, areaCharge: area.charge })
+  const visitCharge = ticket ? 0 : area.charge
+  const price = estimate({ pricing, unitPrice, quantity, days, areaCharge: visitCharge })
   // A coupon takes its cut off the work price only; the area/visit charge stays.
   const coupon = input.couponCode?.trim() ? await quoteCoupon(shopId, input.couponCode, { categoryId: offering.categoryId, work: price.work, customerId: customer.id }) : null
   const discount = coupon?.discount ?? 0
@@ -259,7 +260,7 @@ export async function createBooking(customer: { id: string; name: string }, inpu
       quantity,
       teamSize,
       days,
-      visitCharge: area.charge,
+      visitCharge,
       estimatedPrice: price.total - discount,
       couponId: coupon?.coupon.id ?? null,
       couponCode: coupon?.coupon.code ?? "",

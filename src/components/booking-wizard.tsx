@@ -58,7 +58,7 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
   const [quantity, setQuantity] = useState(minQty)
   const [teamSize, setTeamSize] = useState(team ? 3 : 1)
   const [dayCount, setDayCount] = useState(1)
-  const [areaId, setAreaId] = useState(user?.addresses[0]?.areaId ?? "")
+  const [areaId, setAreaId] = useState(user?.addresses[0]?.areaId ?? (shipTicket ? (areas[0]?.id ?? "") : ""))
   const [addressLine, setAddressLine] = useState(user?.addresses[0]?.line ?? "")
   const [landmark, setLandmark] = useState(user?.addresses[0]?.landmark ?? "")
   const [phone, setPhone] = useState(user?.phone ?? "")
@@ -96,8 +96,8 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
 
   const area = areas.find((a) => a.id === areaId)
   const price = useMemo(
-    () => estimate({ pricing, unitPrice, quantity: Math.max(minQty, quantity), days: dayCount, areaCharge: area?.charge ?? 0 }),
-    [pricing, unitPrice, minQty, quantity, dayCount, area],
+    () => estimate({ pricing, unitPrice, quantity: Math.max(minQty, quantity), days: dayCount, areaCharge: shipTicket ? 0 : (area?.charge ?? 0) }),
+    [pricing, unitPrice, minQty, quantity, dayCount, area, shipTicket],
   )
 
   const discount = coupon ? Math.min(coupon.discount, price.work) : 0
@@ -138,7 +138,8 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
         if (quantity > activeShipSlot.classLeft) return setProblem(T(`এই তারিখে সর্বোচ্চ ${num(activeShipSlot.classLeft, locale)}টি বুক করা যাবে।`, `You can book up to ${activeShipSlot.classLeft} on this date.`))
       }
       if (!areaId) return setProblem(T(`এলাকা বেছে নিন। এই মুহূর্তে আমরা শুধু ${shop.cityBn} এলাকায় সেবা দিচ্ছি।`, `Choose your area. Right now we only serve ${shop.city}.`))
-      if (addressLine.trim().length < 4) return setProblem(rental ? T("পিকআপ পয়েন্টটা লিখুন (হোটেল বা বাসার নাম)।", "Add your pickup point (hotel or home).") : T("পুরো ঠিকানা লিখুন।", "Add your full address."))
+      if (shipTicket && contactName.trim().length < 2) return setProblem(T("যাত্রীর নাম লিখুন।", "Enter passenger full name."))
+      if (addressLine.trim().length < 4) return setProblem(shipTicket ? T("হোটেলের নাম বা ঠিকানা লিখুন।", "Enter your hotel name or address.") : rental ? T("পিকআপ পয়েন্টটা লিখুন (হোটেল বা বাসার নাম)।", "Add your pickup point (hotel or home).") : T("পুরো ঠিকানা লিখুন।", "Add your full address."))
       if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) return setProblem(T("সঠিক মোবাইল নম্বর দিন (০১ দিয়ে শুরু, ১১ সংখ্যা)।", "Enter a valid mobile number (11 digits, starting with 01)."))
       if (!visitSlot) return setProblem(T("একটা সময় বেছে নিন।", "Choose a time slot."))
     }
@@ -163,10 +164,12 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
     setPhone(a.phone)
   }
 
-  const stepTitles = [T("সেবা ও অপশন", "Service & options"), T("ঠিকানা ও সময়", "Address & time"), T("নিশ্চিত করুন", "Confirm")]
+  const stepTitles = shipTicket
+    ? [T("টিকিট ও তারিখ", "Ticket & dates"), T("যাত্রীর তথ্য", "Passenger info"), T("নিশ্চিত করুন", "Confirm")]
+    : [T("সেবা ও অপশন", "Service & options"), T("ঠিকানা ও সময়", "Address & time"), T("নিশ্চিত করুন", "Confirm")]
 
   return (
-    <ActionForm action={createBookingAction} resetOnSuccess={false} className="pb-28">
+    <ActionForm action={createBookingAction} resetOnSuccess={false} className="pb-6">
       <input type="hidden" name="offeringId" value={offering.id} />
       <input type="hidden" name="areaId" value={areaId} />
       <input type="hidden" name="visitDate" value={visitDate} />
@@ -282,19 +285,23 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
           </>
         ) : null}
 
-        <div className="card p-4">
-          <label className="label" htmlFor="notes">{custom ? T("আপনার কাজটা লিখুন", "Describe your job") : rental ? T("ট্রিপের কথা (ঐচ্ছিক)", "About the trip (optional)") : T("নোট (ঐচ্ছিক)", "Notes (optional)")}</label>
-          <textarea id="notes" name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} className="field" placeholder={custom ? T("যেমন: ছাদের টিন ফুটো, বৃষ্টিতে পানি পড়ে, ২ জন লোক লাগবে", "e.g. the roof tin leaks when it rains, need 2 people") : rental ? T("কোথায় যাবেন, কয়জন, কখন", "Where to, how many people, when") : T("সমস্যাটা বা বিশেষ কিছু থাকলে লিখুন", "Describe the problem or anything special")} />
-          <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm font-bold text-brand">
-            <Camera className="size-4" /> {T("ছবি যোগ করুন (ঐচ্ছিক, ৪টা পর্যন্ত)", "Add photos (optional, up to 4)")}
-            <input type="file" name="photos" accept="image/*" multiple className="sr-only" />
-          </label>
-        </div>
+        {!shipTicket ? (
+          <div className="card p-4">
+            <label className="label" htmlFor="notes">{custom ? T("আপনার কাজটা লিখুন", "Describe your job") : rental ? T("ট্রিপের কথা (ঐচ্ছিক)", "About the trip (optional)") : T("নোট (ঐচ্ছিক)", "Notes (optional)")}</label>
+            <textarea id="notes" name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} className="field" placeholder={custom ? T("যেমন: ছাদের টিন ফুটো, বৃষ্টিতে পানি পড়ে, ২ জন লোক লাগবে", "e.g. the roof tin leaks when it rains, need 2 people") : rental ? T("কোথায় যাবেন, কয়জন, কখন", "Where to, how many people, when") : T("সমস্যাটা বা বিশেষ কিছু থাকলে লিখুন", "Describe the problem or anything special")} />
+            <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm font-bold text-brand">
+              <Camera className="size-4" /> {T("ছবি যোগ করুন (ঐচ্ছিক, ৪টা পর্যন্ত)", "Add photos (optional, up to 4)")}
+              <input type="file" name="photos" accept="image/*" multiple className="sr-only" />
+            </label>
+          </div>
+        ) : (
+          <input type="hidden" name="notes" value="" />
+        )}
       </section>
 
       {/* Step 2: where & when */}
       <section className={step === 2 ? "space-y-4" : "hidden"}>
-        {user?.addresses.length ? (
+        {!shipTicket && user?.addresses.length ? (
           <div className="flex gap-2 overflow-x-auto pb-1">
             {user.addresses.map((a) => (
               <button key={a.id} type="button" onClick={() => applyAddress(a)} className="chip shrink-0" data-on={a.line === addressLine && a.areaId === areaId}>
@@ -304,33 +311,66 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
           </div>
         ) : null}
         <div className="card space-y-4 p-4">
-          <div>
-            <label className="label" htmlFor="area">{rental ? T("পিকআপ এলাকা", "Pickup area") : T("এলাকা", "Area")} <span className="font-normal text-muted-foreground">· {T(`শুধু ${shop.cityBn}`, `${shop.city} only`)}</span></label>
-            <select id="area" value={areaId} onChange={(e) => setAreaId(e.target.value)} className="field">
-              <option value="">{T("এলাকা বেছে নিন", "Choose an area")}</option>
-              {areas.map((a) => (
-                <option key={a.id} value={a.id}>{name(a)}{a.charge ? ` (+${taka(a.charge, locale)})` : ""}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="label" htmlFor="addressLine">{rental ? T("পিকআপ পয়েন্ট (হোটেল/বাসা)", "Pickup point (hotel/home)") : T("ঠিকানা", "Address")}</label>
-            <input id="addressLine" name="addressLine" value={addressLine} onChange={(e) => setAddressLine(e.target.value)} className="field" placeholder={rental ? T("হোটেলের নাম বা বাসার ঠিকানা", "Hotel name or home address") : T("বাড়ি নম্বর, রোড, ফ্লোর", "House, road, floor")} maxLength={200} />
-          </div>
-          <div>
-            <label className="label" htmlFor="landmark">{rental ? T("গেট বা ল্যান্ডমার্ক", "Gate or landmark") : T("বাড়ি বা ল্যান্ডমার্ক", "House or landmark")}</label>
-            <input id="landmark" name="landmark" value={landmark} onChange={(e) => setLandmark(e.target.value)} className="field" placeholder={rental ? T("যেমন: হোটেলের মেইন গেট, রিসেপশনে বলবেন", "e.g. hotel main gate, ask at reception") : T("যেমন: মসজিদের পাশে, নীল গেট", "e.g. next to the mosque, blue gate")} maxLength={120} />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="label" htmlFor="phone">{T("মোবাইল নম্বর", "Mobile number")}</label>
-              <input id="phone" name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="field" placeholder="01XXXXXXXXX" maxLength={20} />
-            </div>
-            <div>
-              <label className="label" htmlFor="contactName">{T("নাম", "Name")}</label>
-              <input id="contactName" name="contactName" value={contactName} onChange={(e) => setContactName(e.target.value)} className="field" placeholder={T("যার সাথে যোগাযোগ হবে", "Who we should ask for")} maxLength={80} />
-            </div>
-          </div>
+          {shipTicket ? (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label" htmlFor="contactName">{T("যাত্রীর পুরো নাম", "Passenger full name")}</label>
+                  <input id="contactName" name="contactName" value={contactName} onChange={(e) => setContactName(e.target.value)} className="field" placeholder={T("পরিচয়পত্র অনুযায়ী নাম", "Full name as on NID / Passport")} maxLength={80} />
+                </div>
+                <div>
+                  <label className="label" htmlFor="phone">{T("মোবাইল / হোয়াটসঅ্যাপ নম্বর", "Mobile / WhatsApp number")}</label>
+                  <input id="phone" name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="field" placeholder="01XXXXXXXXX" maxLength={20} />
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label" htmlFor="addressLine">{T("হোটেলের নাম বা ঠিকানা", "Hotel name or address")}</label>
+                  <input id="addressLine" name="addressLine" value={addressLine} onChange={(e) => setAddressLine(e.target.value)} className="field" placeholder={T("যেমন: কলাতলী / হোটেলের নাম", "e.g. Kolatoli / Hotel name")} maxLength={200} />
+                </div>
+                <div>
+                  <label className="label" htmlFor="area">{T("এলাকা", "Area")}</label>
+                  <select id="area" value={areaId} onChange={(e) => setAreaId(e.target.value)} className="field">
+                    <option value="">{T("এলাকা বেছে নিন", "Choose an area")}</option>
+                    {areas.map((a) => (
+                      <option key={a.id} value={a.id}>{name(a)}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <input type="hidden" name="landmark" value="" />
+            </>
+          ) : (
+            <>
+              <div>
+                <label className="label" htmlFor="area">{rental ? T("পিকআপ এলাকা", "Pickup area") : T("এলাকা", "Area")} <span className="font-normal text-muted-foreground">· {T(`শুধু ${shop.cityBn}`, `${shop.city} only`)}</span></label>
+                <select id="area" value={areaId} onChange={(e) => setAreaId(e.target.value)} className="field">
+                  <option value="">{T("এলাকা বেছে নিন", "Choose an area")}</option>
+                  {areas.map((a) => (
+                    <option key={a.id} value={a.id}>{name(a)}{a.charge ? ` (+${taka(a.charge, locale)})` : ""}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="addressLine">{rental ? T("পিকআপ পয়েন্ট (হোটেল/বাসা)", "Pickup point (hotel/home)") : T("ঠিকানা", "Address")}</label>
+                <input id="addressLine" name="addressLine" value={addressLine} onChange={(e) => setAddressLine(e.target.value)} className="field" placeholder={rental ? T("হোটেলের নাম বা বাসার ঠিকানা", "Hotel name or home address") : T("বাড়ি নম্বর, রোড, ফ্লোর", "House, road, floor")} maxLength={200} />
+              </div>
+              <div>
+                <label className="label" htmlFor="landmark">{rental ? T("গেট বা ল্যান্ডমার্ক", "Gate or landmark") : T("বাড়ি বা ল্যান্ডমার্ক", "House or landmark")}</label>
+                <input id="landmark" name="landmark" value={landmark} onChange={(e) => setLandmark(e.target.value)} className="field" placeholder={rental ? T("যেমন: হোটেলের মেইন গেট, রিসেপশনে বলবেন", "e.g. hotel main gate, ask at reception") : T("যেমন: মসজিদের পাশে, নীল গেট", "e.g. next to the mosque, blue gate")} maxLength={120} />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label" htmlFor="phone">{T("মোবাইল নম্বর", "Mobile number")}</label>
+                  <input id="phone" name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="field" placeholder="01XXXXXXXXX" maxLength={20} />
+                </div>
+                <div>
+                  <label className="label" htmlFor="contactName">{T("নাম", "Name")}</label>
+                  <input id="contactName" name="contactName" value={contactName} onChange={(e) => setContactName(e.target.value)} className="field" placeholder={T("যার সাথে যোগাযোগ হবে", "Who we should ask for")} maxLength={80} />
+                </div>
+              </div>
+            </>
+          )}
         </div>
         <div className="card p-4">
           {!shipTicket ? (
@@ -416,23 +456,31 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
 
       {problem ? <p role="alert" className="mt-3 rounded-xl bg-[var(--danger-soft)] px-3.5 py-2.5 text-sm font-semibold text-danger">{problem}</p> : null}
 
-      {/* Sticky estimate + nav */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:bottom-0">
-        <div className="mx-auto flex max-w-6xl items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase">{quote ? T("আনুমানিক", "Estimate") : T("আনুমানিক দাম", "Estimated price")}</p>
-            <p className="text-lg font-extrabold text-ink">
-              {quote && !offering.price ? T("দেখে জানাব", "Quoted on site") : discount ? <><span className="mr-2 text-sm font-semibold text-muted-foreground line-through">{taka(price.total, locale)}</span>{taka(payable, locale)}</> : taka(price.total, locale)}
-              {area?.charge ? <span className="ml-1 text-xs font-semibold text-muted-foreground">({rental ? T("পিকআপ চার্জসহ", "incl. pickup charge") : T("ভিজিট চার্জসহ", "incl. visit charge")})</span> : null}
-            </p>
-          </div>
+      {/* Inline price summary + step action card (sits cleanly right below the form, never detached at bottom edge) */}
+      <div className="card mt-4 flex flex-wrap items-center justify-between gap-3 bg-[linear-gradient(135deg,#ffffff,#f4f8ff)] p-4 shadow-[0_12px_30px_rgba(6,21,46,0.08)] ring-1 ring-brand/15">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+            {shipTicket ? T("মোট ভাড়া", "Total fare") : quote ? T("আনুমানিক", "Estimate") : T("আনুমানিক দাম", "Estimated price")}
+          </p>
+          <p className="text-xl font-extrabold text-ink">
+            {quote && !offering.price ? T("দেখে জানাব", "Quoted on site") : discount ? <><span className="mr-2 text-sm font-semibold text-muted-foreground line-through">{taka(price.total, locale)}</span>{taka(payable, locale)}</> : taka(price.total, locale)}
+            {!shipTicket && area?.charge ? <span className="ml-1.5 text-xs font-semibold text-muted-foreground">({rental ? T("পিকআপ চার্জসহ", "incl. pickup charge") : T("ভিজিট চার্জসহ", "incl. visit charge")})</span> : null}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
           {step > 1 ? (
-            <button type="button" onClick={() => { setProblem(""); setStep((s) => s - 1) }} className="btn-ghost h-12 px-4" aria-label="Back"><ChevronLeft className="size-5" /></button>
+            <button type="button" onClick={() => { setProblem(""); setStep((s) => s - 1) }} className="btn-ghost h-11 px-4 text-sm" aria-label="Back">
+              <ChevronLeft className="size-4" /> {T("পেছনে", "Back")}
+            </button>
           ) : null}
           {step < 3 ? (
-            <button type="button" onClick={next} className="btn-primary h-12 px-6">{T("পরের ধাপ", "Next")}</button>
+            <button type="button" onClick={next} className="btn-primary h-11 px-6 text-sm font-extrabold">
+              {shipTicket && step === 1 ? T("যাত্রীর তথ্য দিন →", "Continue →") : T("পরের ধাপ →", "Next →")}
+            </button>
           ) : (
-            <SubmitButton className="btn-primary h-12 px-6" pendingText={T("বুক হচ্ছে…", "Booking…")}>{T("বুকিং নিশ্চিত করুন", "Confirm booking")}</SubmitButton>
+            <SubmitButton className="btn-primary h-11 px-6 text-sm font-extrabold" pendingText={T("বুক হচ্ছে…", "Booking…")}>
+              {T("বুকিং নিশ্চিত করুন", "Confirm booking")}
+            </SubmitButton>
           )}
         </div>
       </div>
