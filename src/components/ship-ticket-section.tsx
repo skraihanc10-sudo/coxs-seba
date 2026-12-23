@@ -588,7 +588,7 @@ export function ShipTicketSection({
               <button
                 type="button"
                 onClick={scrollToWizard}
-                className="btn-cyan h-12 rounded-xl px-6 text-sm font-extrabold"
+                className="btn-cyan inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-extrabold"
               >
                 <Ticket className="size-4" aria-hidden /> {T("টিকিট বুক করুন", "Book a ticket")}{" "}
                 <ArrowRight className="size-4" aria-hidden />
@@ -2112,7 +2112,7 @@ export function ShipTicketSection({
           </div>
 
           <div className="space-y-2.5">
-            <a href={telHref(helpline)} className="btn-cyan h-12 w-full rounded-xl text-sm font-extrabold">
+            <a href={telHref(helpline)} className="btn-cyan flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-extrabold">
               <Phone className="size-4" aria-hidden /> {T(`কল করুন · ${helpline}`, `Call ${helpline}`)}
             </a>
             <a
