@@ -128,7 +128,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           breadcrumbs([{ name: "HANDYO", path: "/" }, { name: pick(locale, "সব সেবা", "All services"), path: "/services" }, { name: named(locale, category), path: `/services/${category.slug}` }]),
         ]}
       />
-      {category.image ? (
+      {ticket ? null : category.image ? (
         <section className="relative mb-5 overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_20px_50px_rgba(11,31,58,0.2)]" aria-labelledby="cat-title">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={category.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -138,7 +138,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
             <div className="flex items-center gap-3">
               <span className="glass grid size-11 shrink-0 place-items-center rounded-2xl" aria-hidden><CategoryIcon name={category.icon} className="size-5" /></span>
               <h1 id="cat-title" className="display text-2xl font-extrabold leading-tight md:text-4xl">
-                {ticket ? pick(locale, "ST Nijhum Dwip Cruise · সেন্ট মার্টিন শিপ টিকিট", "ST Nijhum Dwip Cruise · Saint Martin Ship Tickets") : named(locale, category)}
+                {named(locale, category)}
               </h1>
             </div>
             <p className="max-w-2xl text-sm text-white/85 md:text-base">{bn ? category.blurbBn : category.blurb}</p>

@@ -11,7 +11,7 @@ import { verifyOtp } from "@/lib/otp"
 import { saveDocuments, saveImages } from "@/lib/uploads"
 import { db } from "@/lib/db"
 import { isRoundShipSlug, isStandingShipSlug, isTicketCategory, SHIP_MAX_ROOMS_PER_BOOKING, SHIP_MAX_TICKETS_PER_ID } from "@/lib/tickets"
-import { formatShipBookingNotes, shipRouteLabel, type ShipRouteDir } from "@/lib/ship-meta"
+import { formatShipBookingNotes, shipRouteLabel, type OtherPassenger, type ShipGender, type ShipRouteDir } from "@/lib/ship-meta"
 import { getSettings } from "@/lib/settings"
 import { unitLabel } from "@/lib/pricing"
 import type { Role } from "@/lib/roles"
@@ -95,10 +95,12 @@ export type ShipBookingReceipt = {
   discount: number
   contactName: string
   gender: string
+  dob: string
   phone: string
   email: string
   idType: string
   idNumber: string
+  otherPassengers: OtherPassenger[]
   counterBn: string
   counterEn: string
   viewHref: string | null
@@ -209,6 +211,30 @@ export async function createShipTicketBookingAction(_prev: ShipBookingActionStat
       )
     }
 
+    // Parse & validate other passengers (Step 3 on stnijhumdwipship.com when quantity > 1 for seats).
+    let parsedOthers: OtherPassenger[] = []
+    if (offRow.pricing !== "PER_ROOM" && input.quantity > 1) {
+      try {
+        const rawList = JSON.parse(input.otherPassengers || "[]")
+        if (Array.isArray(rawList)) {
+          parsedOthers = rawList
+            .slice(0, input.quantity - 1)
+            .map((p: { name?: unknown; gender?: unknown }) => ({
+              name: String(p?.name ?? "").trim(),
+              gender: (["MALE", "FEMALE", "OTHER"].includes(String(p?.gender ?? "")) ? String(p.gender) : "MALE") as ShipGender,
+            }))
+        }
+      } catch {
+        parsedOthers = []
+      }
+      if (parsedOthers.length < input.quantity - 1 || parsedOthers.some((p) => p.name.length < 2)) {
+        throw new AppError(
+          "সব সহযাত্রীর পুরো নাম ও লিঙ্গ (Gender) পূরণ করুন।",
+          "Please enter the full name and gender of every other passenger.",
+        )
+      }
+    }
+
     const viewer = await getUser()
     // Logged-in customer uses their own account; guests & ship partner/staff attribute to the passenger phone
     // without touching any session cookie.
@@ -231,9 +257,12 @@ export async function createShipTicketBookingAction(_prev: ShipBookingActionStat
       tripType: roundOffering ? "round" : "oneway",
       routeDir,
       gender: input.gender,
+      dob: input.dob,
       idType: input.idType,
       idNumber: idDigits,
-      companions: input.companions,
+      nationality: input.nationality?.trim() || "Bangladeshi",
+      address: input.address?.trim() || "",
+      otherPassengers: parsedOthers,
       userNote: input.notes,
     })
 
@@ -242,7 +271,7 @@ export async function createShipTicketBookingAction(_prev: ShipBookingActionStat
       {
         offeringId: offRow.id,
         areaId: defaultArea.id,
-        addressLine: "HANDYO Ship Ticket Counter",
+        addressLine: input.address?.trim() || "HANDYO Ship Ticket Counter",
         landmark: input.email.trim(),
         phone,
         contactName: input.contactName.trim(),
@@ -297,10 +326,12 @@ export async function createShipTicketBookingAction(_prev: ShipBookingActionStat
         discount: created.discount,
         contactName: created.contactName,
         gender: input.gender,
+        dob: input.dob,
         phone: created.phone,
         email: input.email.trim(),
         idType: input.idType,
         idNumber: idDigits,
+        otherPassengers: parsedOthers,
         counterBn: coxsSettings.shipCounterBn,
         counterEn: coxsSettings.shipCounterEn,
         viewHref,

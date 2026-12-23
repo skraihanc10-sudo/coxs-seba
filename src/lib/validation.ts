@@ -73,22 +73,26 @@ export const bookingSchema = z.object({
   couponCode: optionalText(20),
 })
 
-/** Direct ST Nijhum Dwip Cruise online booking request (matches stnijhumdwipship.com flow). */
+/** Direct ST Nijhum Dwip Cruise online booking request (matches stnijhumdwipship.com 3/4-step flow). */
 export const shipTicketBookingSchema = z.object({
   offeringId: id,
-  tripType: z.enum(["round", "oneway"], msg("ট্রিপের ধরন বেছে নিন (আসা-যাওয়া বা একমুখী)।", "Choose trip type (Round Trip or One Way).")),
+  tripType: z.enum(["round", "oneway"], msg("ট্রিপের ধরন বেছে নিন (আসা-যাওয়া বা একমুখী)।", "Choose trip type (Round trip or One way).")),
   routeDir: z.enum(["round", "coxToSm", "smToCox"]).default("round"),
   visitDate: iso,
   returnDate: optionalText(10),
-  quantity: int(1, 5, "একটি আইডি দিয়ে সর্বোচ্চ ৫টি টিকিট বুক করা যায়।", "You can book 1 to 5 tickets per ID per day.").default(1),
-  contactName: z.string().trim().min(2, msg("যাত্রীর পুরো নাম লিখুন (NID / পাসপোর্ট অনুযায়ী)।", "Enter passenger full name as on NID / Passport.")).max(80),
+  quantity: int(1, 5, "একটি আইডি দিয়ে সর্বোচ্চ ৫টি টিকিট বুক করা যায়।", "One ID can hold at most 5 tickets for the same day.").default(1),
+  contactName: z.string().trim().min(2, msg("যাত্রীর পুরো নাম লিখুন (NID / পাসপোর্ট অনুযায়ী)।", "Enter passenger full name as on NID or passport.")).max(80),
   gender: z.enum(["MALE", "FEMALE", "OTHER"], msg("যাত্রীর লিঙ্গ বেছে নিন।", "Select passenger gender.")),
+  dob: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, msg("যাত্রীর জন্ম তারিখ দিন।", "Select date of birth.")),
   phone: phoneInput,
-  email: z.union([z.literal(""), z.string().trim().email(msg("সঠিক ইমেইল দিন অথবা খালি রাখুন।", "Enter a valid email or leave blank."))]).default(""),
+  email: z.string().trim().email(msg("কনফার্মেশনের জন্য সঠিক ইমেইল দিন।", "Enter a valid e-mail address for booking confirmation.")),
   idType: z.enum(["NID", "PASSPORT", "BIRTH"], msg("পরিচয়পত্রের ধরন বেছে নিন।", "Select ID document type.")),
   idNumber: z.string().trim().min(5, msg("সঠিক NID / পাসপোর্ট / জন্ম নিবন্ধন নম্বর দিন।", "Enter a valid NID, Passport or Birth Certificate number.")).max(40),
-  companions: optionalText(500),
+  nationality: optionalText(60),
+  address: optionalText(300),
+  otherPassengers: optionalText(2500),
   notes: optionalText(500),
+  acceptTerms: z.preprocess((v) => v === "on" || v === "1" || v === "true" || v === true, z.literal(true, msg("শর্তাবলি মেনে টিক চিহ্ন দিন।", "Please accept the terms and conditions."))),
   paymentMethod: z.enum(["CASH", "BKASH", "NAGAD"]).default("CASH"),
   couponCode: optionalText(20),
 })

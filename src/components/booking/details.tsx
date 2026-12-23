@@ -107,13 +107,22 @@ export function BookingFacts({
           {shipMeta?.gender ? (
             <Row label={pick(locale, "লিঙ্গ", "Gender")}>{shipGenderLabel(shipMeta.gender, locale)}</Row>
           ) : null}
+          {shipMeta?.dob ? (
+            <Row label={pick(locale, "জন্ম তারিখ", "Date of birth")}>{formatDay(shipMeta.dob, locale)}</Row>
+          ) : null}
           {shipMeta?.idNumber ? (
             <Row label={pick(locale, "পরিচয়পত্র নম্বর", "ID Document")}>
               {shipIdTypeLabel(shipMeta.idType || "NID", locale)} · <span className="font-mono font-bold">{shipMeta.idNumber}</span>
             </Row>
           ) : null}
+          {shipMeta?.nationality ? (
+            <Row label={pick(locale, "জাতীয়তা", "Nationality")}>{shipMeta.nationality}</Row>
+          ) : null}
+          {shipMeta?.address ? (
+            <Row label={pick(locale, "ঠিকানা", "Address")}>{shipMeta.address}</Row>
+          ) : null}
           {shipMeta?.companions ? (
-            <Row label={pick(locale, "অন্য যাত্রীরা", "Co-passengers")}>
+            <Row label={pick(locale, "অন্যান্য যাত্রী", "Other passengers")}>
               <span className="font-normal">{shipMeta.companions}</span>
             </Row>
           ) : null}
