@@ -151,10 +151,14 @@ export default async function HomePage() {
               .filter((c) => c.image)
               .map((c) => {
                 if (c.slug === "saint-martin-ship") {
-                  const rt = c.offerings.filter((o) => o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
-                  const shipPrice = rt.length
-                    ? pick(locale, `আসা-যাওয়া ${taka(Math.min(...rt), locale)}/জন থেকে`, `Round trip from ${taka(Math.min(...rt), locale)}/person`)
-                    : categoryPriceLine(c, locale, taka, unitLabel)
+                  const oneWay = c.offerings.filter((o) => o.slug.includes("oneway") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+                  const rt = c.offerings.filter((o) => (o.slug.includes("round") || o.slug.includes("standing")) && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+                  const shipPrice =
+                    oneWay.length && rt.length
+                      ? pick(locale, `একমুখী ${taka(Math.min(...oneWay), locale)} · আসা-যাওয়া ${taka(Math.min(...rt), locale)} থেকে`, `One Way ${taka(Math.min(...oneWay), locale)} · Round Trip from ${taka(Math.min(...rt), locale)}`)
+                      : rt.length
+                        ? pick(locale, `আসা-যাওয়া ${taka(Math.min(...rt), locale)}/জন থেকে`, `Round trip from ${taka(Math.min(...rt), locale)}/person`)
+                        : categoryPriceLine(c, locale, taka, unitLabel)
                   return {
                     slug: c.slug,
                     name: "ST Nijhum Dwip Cruise · Saint Martin Ship",

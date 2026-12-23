@@ -5,6 +5,7 @@ import { formatDay, mapsUrl, taka, telHref, whatsappHref, type Locale } from "@/
 import { named, pick } from "@/lib/i18n"
 import { paymentProvider } from "@/lib/payments"
 import { photoUrl, photosOf, vehicleName } from "@/lib/vehicles"
+import { isRoundShipSlug, parseShipBookingNotes, shipGenderLabel, shipIdTypeLabel, shipRouteLabel } from "@/lib/ship-meta"
 import { Avatar, Photos, Row } from "@/components/bits"
 
 /** The facts of a booking: where, when, what, how much. Shared by every panel. */
@@ -28,6 +29,10 @@ export function BookingFacts({
   const stay = b.category.flow === "STAY"
   const shopOrder = b.category.flow === "SHOP"
   const shipTicket = b.category.slug === "saint-martin-ship"
+  const shipMeta = shipTicket ? parseShipBookingNotes(b.notes) : null
+  const displayNotes = shipTicket ? (shipMeta?.userNote ?? "") : b.notes
+  const shipIsRound = shipTicket && (shipMeta?.tripType ? shipMeta.tripType === "round" : isRoundShipSlug(b.offering.slug))
+  const shipRouteDir = shipMeta?.routeDir ?? (shipIsRound ? "round" : "coxToSm")
   return (
     <div className="divide-y divide-line">
       {showCustomer ? (
@@ -92,13 +97,26 @@ export function BookingFacts({
       ) : null}
       {shipTicket ? (
         <>
-          <Row label={pick(locale, "রুট", "Route")}>
-            {pick(locale, "কক্সবাজার ⇄ সেন্ট মার্টিন", "Cox’s Bazar ⇄ Saint Martin")}
+          <Row label={pick(locale, "ট্রিপ ও রুট", "Trip & Route")}>
+            {shipRouteLabel(shipRouteDir, locale)}
           </Row>
-          <Row label={pick(locale, "যাওয়ার তারিখ", "Going Date")}>
+          <Row label={shipIsRound ? pick(locale, "যাওয়ার তারিখ", "Going Date") : pick(locale, "যাত্রার তারিখ", "Journey Date")}>
             {formatDay(b.visitDate, locale)} · {b.visitSlot === "07:00 AM" ? pick(locale, "সকাল ৭:০০ (নুনিয়ারছড়া ঘাট)", "7:00 AM (Nuniarchhara)") : b.visitSlot}
           </Row>
           {b.checkOut ? <Row label={pick(locale, "ফেরার তারিখ", "Return Date")}>{formatDay(b.checkOut, locale)}</Row> : null}
+          {shipMeta?.gender ? (
+            <Row label={pick(locale, "লিঙ্গ", "Gender")}>{shipGenderLabel(shipMeta.gender, locale)}</Row>
+          ) : null}
+          {shipMeta?.idNumber ? (
+            <Row label={pick(locale, "পরিচয়পত্র নম্বর", "ID Document")}>
+              {shipIdTypeLabel(shipMeta.idType || "NID", locale)} · <span className="font-mono font-bold">{shipMeta.idNumber}</span>
+            </Row>
+          ) : null}
+          {shipMeta?.companions ? (
+            <Row label={pick(locale, "অন্য যাত্রীরা", "Co-passengers")}>
+              <span className="font-normal">{shipMeta.companions}</span>
+            </Row>
+          ) : null}
           {b.landmark && b.landmark.includes("@") ? (
             <Row label={pick(locale, "যাত্রীর ইমেইল", "Passenger Email")}>
               <a href={`mailto:${b.landmark}`} className="text-brand underline">{b.landmark}</a>
@@ -130,7 +148,7 @@ export function BookingFacts({
       </Row> : null}
       {!stay && !shopOrder && !shipTicket ? <Row label={rental ? pick(locale, "পিকআপ সময়", "Pickup time") : pick(locale, "সময়", "When")}>{formatDay(b.visitDate, locale)} · {b.visitSlot}</Row> : null}
       {shopOrder ? <Row label={pick(locale, "অর্ডারের তারিখ", "Ordered on")}>{formatDay(b.visitDate, locale)}</Row> : null}
-      {b.notes ? <Row label={pick(locale, "নোট", "Notes")}><span className="whitespace-pre-wrap font-normal">{b.notes}</span></Row> : null}
+      {displayNotes ? <Row label={pick(locale, "নোট", "Notes")}><span className="whitespace-pre-wrap font-normal">{displayNotes}</span></Row> : null}
       {b.extraCharge ? (
         <li className="flex items-center justify-between gap-3 py-2 text-sm"><span className="text-muted-foreground">{b.extraCharge > 0 ? pick(locale, "এক্সট্রা চার্জ", "Extra charge") : pick(locale, "কমানো হয়েছে", "Reduction")}{b.extraNote ? <span className="block text-xs">{b.extraNote}</span> : null}</span><span className={`font-bold ${b.extraCharge > 0 ? "text-ink" : "text-ok"}`}>{b.extraCharge > 0 ? "+" : "−"}{taka(Math.abs(b.extraCharge), locale)}</span></li>
       ) : null}
@@ -163,13 +181,15 @@ export function BookingFacts({
           `আসসালামু আলাইকুম ${b.contactName || b.customer.name},`,
           `আপনার ST Nijhum Dwip Cruise শিপ টিকিট বুকিং কনফার্ম হয়েছে!`,
           `বুকিং কোড: ${b.code}`,
+          `রুট: ${shipRouteLabel(shipRouteDir, "bn")}`,
           `ক্লাস: ${b.offering.nameBn}`,
-          `যাওয়ার তারিখ: ${b.visitDate} (সকাল ৭:০০, নুনিয়ারছড়া ঘাট)`,
+          `যাওয়ার তারিখ: ${b.visitDate} (সকাল ৭:০০, বিআইডব্লিউটিএ নুনিয়ারছড়া ঘাট)`,
           ...(b.checkOut ? [`ফেরার তারিখ: ${b.checkOut}`] : []),
+          ...(shipMeta?.idNumber ? [`পরিচয়পত্র: ${shipIdTypeLabel(shipMeta.idType || "NID", "bn")} — ${shipMeta.idNumber}`] : []),
           `পরিমাণ: ${b.quantity} ${unitLabel(b.pricing, "bn")}`,
           `মোট ভাড়া: ৳${bill}`,
           `টিকিট সংগ্রহের কাউন্টার: ${shipCounterBn || shipCounter || "HANDYO শিপ টিকিট কাউন্টার, নুনিয়ারছড়া ঘাট / কলাতলী, কক্সবাজার"}`,
-          `অনুগ্রহ করে যাত্রার দিন আমাদের নির্ধারিত কাউন্টার থেকে মূল বোর্ডিং টিকিট সংগ্রহ করবেন।`,
+          `অনুগ্রহ করে যাত্রার কমপক্ষে ১ ঘণ্টা আগে মূল NID/পাসপোর্টসহ ঘাটে উপস্থিত থাকবেন এবং আমাদের কাউন্টার থেকে মূল বোর্ডিং টিকিট সংগ্রহ করবেন।`,
           `হেল্পলাইন: 01729666003 · HANDYO`,
         ].join("\n")
         const mailSubject = `HANDYO Ship Ticket Confirmed — ${b.code} (ST Nijhum Dwip Cruise)`

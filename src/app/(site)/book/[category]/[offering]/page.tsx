@@ -43,6 +43,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function BookPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   const [{ category: catSlug, offering: offerSlug }, { vehicle: vehicleId = "", route: routeId = "", date: requestedDate = "", returnDate: requestedReturnDate = "" }, locale, user, browsing] = await Promise.all([params, searchParams, getLocale(), getUser(), currentShop()])
+  // Ship tickets use the unified stnijhumdwipship.com-style direct booking form on /services/saint-martin-ship.
+  if (catSlug === "saint-martin-ship") {
+    const q = new URLSearchParams({ class: offerSlug })
+    if (requestedDate) q.set("date", requestedDate)
+    if (requestedReturnDate) q.set("returnDate", requestedReturnDate)
+    redirect(`/services/saint-martin-ship?${q.toString()}#ship-booking-form`)
+  }
   if (user && user.role !== "CUSTOMER") redirect(homeFor(user.role))
   // Rentals: the marketplace lists every branch's vehicles together, so a picked
   // vehicle decides which branch (areas, payments) this booking belongs to.

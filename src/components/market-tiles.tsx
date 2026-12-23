@@ -35,14 +35,28 @@ export async function MarketTiles({ locale, categories }: { locale: Locale; shop
   const defaultReturn = days[2] ?? defaultGoing
 
   const perPerson = shipOffers.filter((o) => o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
-  const roundTrip = shipOffers.filter((o) => o.slug.includes("round") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
-  const bestFare = roundTrip.length ? min(roundTrip) : min(perPerson)
-  const priceLine = bestFare
-    ? pick(locale, `আসা-যাওয়া ${taka(bestFare, locale)}/জন থেকে · কাউন্টার টিকিট`, `Round trip from ${taka(bestFare, locale)}/person · counter pickup`)
-    : pick(locale, "টিকিট ও দাম দেখুন", "See tickets and prices")
+  const roundTrip = shipOffers.filter((o) => (o.slug.includes("round") || o.slug.includes("standing")) && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+  const oneWay = shipOffers.filter((o) => o.slug.includes("oneway") && o.pricing === "PER_PERSON" && o.price > 0).map((o) => o.price)
+  const bestRound = roundTrip.length ? min(roundTrip) : min(perPerson)
+  const bestOneWay = oneWay.length ? min(oneWay) : 0
+  const roundClassCount = shipOffers.filter((o) => o.slug.includes("round") || o.slug.includes("standing")).length || shipOffers.length
+  const priceLine =
+    bestOneWay && bestRound
+      ? pick(
+          locale,
+          `একমুখী ${taka(bestOneWay, locale)} · আসা-যাওয়া ${taka(bestRound, locale)} থেকে (স্ট্যান্ডিং সহ)`,
+          `One Way from ${taka(bestOneWay, locale)} · Round Trip from ${taka(bestRound, locale)} (incl. Standing)`,
+        )
+      : bestRound
+        ? pick(locale, `আসা-যাওয়া ${taka(bestRound, locale)}/জন থেকে · কাউন্টার টিকিট`, `Round trip from ${taka(bestRound, locale)}/person · counter pickup`)
+        : pick(locale, "টিকিট ও দাম দেখুন", "See tickets and prices")
 
   const title = bn ? "ST Nijhum Dwip Cruise · শিপ টিকিট" : "ST Nijhum Dwip Cruise"
-  const fact = pick(locale, `প্রতি তারিখে ${num(shipLimit, locale)} সিট · ৬ ক্লাস`, `${shipLimit} seats / date · 6 classes`)
+  const fact = pick(
+    locale,
+    `প্রতি তারিখে ${num(shipLimit, locale)} সিট · ${num(roundClassCount, locale)} ক্লাস · আসা-যাওয়া ও একমুখী`,
+    `${shipLimit} seats / date · ${roundClassCount} classes · Round Trip & One Way`,
+  )
 
   return (
     <div data-tiles="1" className="relative overflow-hidden rounded-[2rem] bg-navy text-white shadow-[0_22px_55px_rgba(6,21,46,0.22)]">

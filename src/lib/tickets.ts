@@ -3,6 +3,9 @@ import { db } from "./db"
 import { AppError } from "./errors"
 import { notify, officeIds } from "./notify"
 import type { Role } from "./roles"
+import { isRoundShipSlug, isStandingShipSlug, SHIP_MAX_ROOMS_PER_BOOKING, SHIP_MAX_TICKETS_PER_ID } from "./ship-meta"
+
+export { isRoundShipSlug, isStandingShipSlug, SHIP_MAX_ROOMS_PER_BOOKING, SHIP_MAX_TICKETS_PER_ID }
 
 /**
  * Ticket stock. An agent (partner) tells us how many tickets of each type
@@ -40,6 +43,7 @@ export function classDailyCap(slug: string, dailyLimit: number): number {
   if (slug.includes("vip-lounge")) return Math.min(14, dailyLimit)
   if (slug.includes("royal")) return Math.min(55, dailyLimit)
   if (slug.includes("business")) return Math.min(79, dailyLimit)
+  if (slug.includes("standing")) return dailyLimit
   return dailyLimit
 }
 
@@ -112,6 +116,12 @@ export async function pausedOfferingIds(offeringIds: string[]): Promise<Set<stri
  * return the live approved ship partner stock so the booking assigns directly to them.
  */
 export async function reserveForDate(offering: { id: string; slug: string }, visitDate: string, n: number, dailyLimit: number, returnDate = "") {
+  if (isStandingShipSlug(offering.slug) && (offering.slug.includes("oneway") || !returnDate)) {
+    throw new AppError(
+      "স্ট্যান্ডিং টিকিট শুধুমাত্র আসা-যাওয়া (Round Trip)-এর জন্য; একমুখী স্ট্যান্ডিং টিকিট নেই। অনুগ্রহ করে ফেরার তারিখ বেছে নিন।",
+      "Standing ticket is Round Trip ONLY (not available for One Way). Please select a return date.",
+    )
+  }
   const paused = await pausedOfferingIds([offering.id])
   if (paused.has(offering.id)) {
     throw new AppError("এই টিকিট ক্লাসটা এখন সাময়িকভাবে বন্ধ আছে। অন্য ক্লাস বেছে নিন।", "This ticket class is temporarily paused. Please pick another class.")

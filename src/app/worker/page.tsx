@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Building2, Car, ChevronRight, ClipboardCheck, MapPin, Phone, Store, Users, Wallet } from "lucide-react"
+import { Building2, Car, ChevronRight, ClipboardCheck, MapPin, Phone, Ship, Store, Users, Wallet } from "lucide-react"
 import { requireUser, getLocale } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { flowFor, workerButton, workerNext } from "@/lib/booking-flow"
@@ -63,7 +63,11 @@ export default async function WorkerHome() {
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><CategoryIcon name={j.category.icon} className="size-5" /></span>
           <div className="min-w-0 flex-1">
             <p className="truncate font-extrabold text-ink">{named(locale, j.offering)}{j.store ? <span className="font-semibold text-muted-foreground"> · {named(locale, j.store)}</span> : null}</p>
-            <p className="text-xs text-muted-foreground">{j.code} · {formatDay(j.visitDate, locale)} · <span className="font-bold text-ink">{j.visitSlot}</span> · {taka(j.finalPrice ?? j.estimatedPrice + j.extraCharge, locale)}</p>
+            <p className="text-xs text-muted-foreground">
+              {j.code} · {formatDay(j.visitDate, locale)}
+              {j.category.slug === "saint-martin-ship" && j.checkOut ? ` ⇄ ${formatDay(j.checkOut, locale)}` : ""} ·{" "}
+              <span className="font-bold text-ink">{j.visitSlot}</span> · {taka(j.finalPrice ?? j.estimatedPrice + j.extraCharge, locale)}
+            </p>
             {j.vehicle ? <p className="truncate text-xs text-muted-foreground">{pick(locale, "গাড়ি:", "Vehicle:")} <span className="font-bold text-ink">{vehicleName(j.vehicle, locale)}</span></p> : null}
           </div>
           <StatusPill status={j.status} locale={locale} flow={j.category.flow} />
@@ -101,6 +105,7 @@ export default async function WorkerHome() {
             {stores ? <Link href="/worker/store" className="card flex items-center gap-2 p-3 text-sm font-bold text-ink hover:ring-brand/40"><Store className="size-4 text-brand" /> {pick(locale, `দোকান · ${products} পণ্য`, `Store · ${products} items`)}</Link> : null}
             {vehicles ? <Link href="/worker/vehicles" className="card flex items-center gap-2 p-3 text-sm font-bold text-ink hover:ring-brand/40"><Car className="size-4 text-brand" /> {pick(locale, `${vehicles}টা গাড়ি`, `${vehicles} vehicles`)}</Link> : null}
             {tickets ? <Link href="/worker/tickets" className="card flex items-center gap-2 p-3 text-sm font-bold text-ink hover:ring-brand/40"><ClipboardCheck className="size-4 text-brand" /> {pick(locale, `${tickets} ধরনের টিকিট`, `${tickets} ticket types`)}</Link> : null}
+            {agent ? <Link href="/services/saint-martin-ship#ship-booking-form" className="card flex items-center gap-2 bg-brand-soft p-3 text-sm font-bold text-brand ring-brand/30 hover:ring-brand/60"><Ship className="size-4" /> {pick(locale, "নতুন টিকিট অর্ডার", "Book Ship Ticket")}</Link> : null}
             {properties ? <Link href="/worker/stays" className="card flex items-center gap-2 p-3 text-sm font-bold text-ink hover:ring-brand/40"><Building2 className="size-4 text-brand" /> {pick(locale, `${properties}টা রিসোর্ট`, `${properties} resorts`)}</Link> : null}
             {!stores && !vehicles && !properties && !tickets ? <Link href={firstHref} className="card flex items-center gap-2 bg-brand-soft p-3 text-sm font-bold text-brand ring-brand/30 hover:ring-brand/60"><Store className="size-4" /> {firstLabel}</Link> : null}
             <Link href="/worker/earnings" className="card flex items-center gap-2 p-3 text-sm font-bold text-ink hover:ring-brand/40"><Wallet className="size-4 text-brand" /> {pick(locale, "হিসাব", "Ledger")}</Link>

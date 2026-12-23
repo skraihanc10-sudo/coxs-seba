@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Clock3 } from "lucide-react"
-import { getLocale } from "@/lib/auth"
+import { getLocale, getUser } from "@/lib/auth"
+import { enabledProviders } from "@/lib/payments"
 import { categoryBySlug, fromPrice } from "@/lib/catalog"
 import { currentShop } from "@/lib/shops"
 import { named, pick, words } from "@/lib/i18n"
@@ -23,7 +24,7 @@ import { PageHeader } from "@/components/bits"
 import { breadcrumbs, JsonLd, serviceLd } from "@/components/seo/json-ld"
 
 type Params = Promise<{ slug: string }>
-type Search = Promise<{ date?: string; returnDate?: string }>
+type Search = Promise<{ trip?: string; dir?: string; date?: string; returnDate?: string; class?: string }>
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const [{ slug }, locale, shop] = await Promise.all([params, getLocale(), currentShop()])
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: Search }) {
-  const [{ slug }, { date: initialDate = "", returnDate: initialReturnDate = "" }, locale, shop] = await Promise.all([params, searchParams, getLocale(), currentShop()])
+  const [{ slug }, { trip: initialTrip = "", dir: initialDir = "", date: initialDate = "", returnDate: initialReturnDate = "", class: initialClassSlug = "" }, locale, shop, user] = await Promise.all([params, searchParams, getLocale(), currentShop(), getUser()])
   const category = await categoryBySlug(shop.id, slug)
   if (!category) notFound()
   const t = words(locale)
@@ -239,17 +240,25 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           )}
         </section>
       ) : null}
-      {/* Tickets: official real ship showcase + live 100-seat per-date slot picker & fare tables. */}
+      {/* Tickets: official real ship showcase + live 100-seat per-date slot picker, fare tables & direct booking form. */}
       {ticket ? (
         <ShipTicketSection
           locale={locale}
-          categorySlug={category.slug}
+          categoryId={category.id}
           shipImage={category.image || "/services/st-nijhum-dwip-ship.jpg"}
           dailyLimit={shipDailyLimit}
           days={shipDays}
           slotsByDate={shipSlotsByDate}
+          initialTrip={initialTrip}
+          initialDir={initialDir}
           initialDate={initialDate}
           initialReturnDate={initialReturnDate}
+          initialClassSlug={initialClassSlug}
+          shipCounter={bn ? shipSettings?.shipCounterBn : shipSettings?.shipCounterEn}
+          helpline={shipSettings?.helpline || "01729666003"}
+          whatsapp={shipSettings?.whatsapp || "01729666003"}
+          payments={enabledProviders(shipSettings ?? {}).map((p) => ({ id: p.id, label: p.label, labelBn: p.labelBn, hint: p.hint, hintBn: p.hintBn }))}
+          user={user ? { name: user.name, phone: user.phone ?? "", email: user.email, role: user.role } : null}
           offerings={offerings.map((o) => ({
             id: o.id,
             slug: o.slug,

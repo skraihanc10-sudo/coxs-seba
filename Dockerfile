@@ -45,6 +45,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/seed-if-empty.mjs ./scripts/seed-if-empty.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/sync-st-nijhum-ship.mjs ./scripts/sync-st-nijhum-ship.mjs
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/docker-entrypoint.sh ./scripts/docker-entrypoint.sh
 COPY --from=builder --chown=nextjs:nodejs /prisma-runtime ./node_modules
 

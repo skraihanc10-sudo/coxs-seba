@@ -1,4 +1,5 @@
-import { Pause, Play, Ticket } from "lucide-react"
+import Link from "next/link"
+import { Pause, Play, Ship, Ticket } from "lucide-react"
 import { requireUser, getLocale } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { formatDay, num, taka, upcomingDays } from "@/lib/format"
@@ -34,7 +35,15 @@ export default async function TicketsPage() {
   const open = offerings.filter((o) => !have.has(o.id))
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <PageHeader title={pick(locale, "টিকিট স্টক ও দৈনিক স্লট", "Ticket stock & daily slots")} sub={pick(locale, `ওয়েবসাইটে প্রতি তারিখে ${num(dailyLimit, locale)}টি সিট স্লট চালু আছে; বুক হলে অটোমেটিক কমে।`, `${dailyLimit} live seats/date are active on the website; every booking deducts automatically.`)} />
+      <PageHeader
+        title={pick(locale, "টিকিট স্টক ও দৈনিক স্লট", "Ticket stock & daily slots")}
+        sub={pick(locale, `ওয়েবসাইটে প্রতি তারিখে ${num(dailyLimit, locale)}টি সিট স্লট চালু আছে; বুক হলে অটোমেটিক কমে।`, `${dailyLimit} live seats/date are active on the website; every booking deducts automatically.`)}
+        action={
+          <Link href="/services/saint-martin-ship#ship-booking-form" className="btn-primary h-10 shrink-0 px-4 text-xs font-extrabold">
+            <Ship className="size-4" aria-hidden /> {pick(locale, "নতুন টিকিট অর্ডার", "Book Ticket")}
+          </Link>
+        }
+      />
       <p className="rounded-2xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900">{pick(locale, "কাস্টমার যে টিকিট কাটে, সেই অর্ডার সরাসরি আপনার ড্যাশবোর্ডে আসে। কোনো ক্লাস বন্ধ করতে চাইলে নিচে “স্টক আউট করুন” চাপুন।", "Every ticket a customer books lands straight on your dashboard. Pause any class below whenever needed.")}</p>
 
       <Section title={pick(locale, `আগামী ৭ দিনের সিট স্লট (প্রতি তারিখ ${num(dailyLimit, locale)} সিট)`, `Next 7 days seat slots (${dailyLimit} seats / date)`)}>

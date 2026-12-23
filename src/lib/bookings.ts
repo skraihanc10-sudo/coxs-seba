@@ -8,7 +8,7 @@ import { billFor, estimate, usesQuantity } from "./pricing"
 import { quoteCoupon } from "./coupons"
 import { paymentProvider } from "./payments"
 import type { Role } from "./roles"
-import { isTicketCategory, release, reserveForDate, SHIP_BOOKING_DAYS, SHIP_SLOTS, shipDailyLimitFrom } from "./tickets"
+import { isRoundShipSlug, isStandingShipSlug, isTicketCategory, release, reserveForDate, SHIP_BOOKING_DAYS, SHIP_SLOTS, shipDailyLimitFrom } from "./tickets"
 import { outsideMessage } from "./shops"
 import { staffCanSee } from "./shops-shared"
 import {
@@ -166,10 +166,21 @@ export async function createBooking(customer: { id: string; name: string }, inpu
       ticket ? `Choose a travel date within the next ${SHIP_BOOKING_DAYS} days.` : "Choose a date within the next 14 days.",
     )
   }
-  const isRoundShip = ticket && offering.slug.includes("round")
+  const isStandingShip = ticket && isStandingShipSlug(offering.slug)
+  const isRoundShip = ticket && isRoundShipSlug(offering.slug)
   let returnDate = ""
-  if (isRoundShip && input.returnDate?.trim()) {
-    const rd = input.returnDate.trim()
+  if (isRoundShip) {
+    const rd = input.returnDate?.trim() ?? ""
+    if (!rd) {
+      throw new AppError(
+        isStandingShip
+          ? "স্ট্যান্ডিং টিকিট শুধুমাত্র আসা-যাওয়া (Round Trip)-এর জন্য; ফেরার তারিখ অবশ্যই বেছে নিন।"
+          : "আসা-যাওয়া (Round Trip) টিকিটের জন্য ফেরার তারিখ অবশ্যই বেছে নিন।",
+        isStandingShip
+          ? "Standing ticket is Round Trip ONLY. Please choose a return date."
+          : "Please choose a return date for Round Trip tickets.",
+      )
+    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(rd) || rd < input.visitDate || !allowedDates.includes(rd)) {
       throw new AppError("ফেরার তারিখ যাওয়ার তারিখের সমান বা পরের দিন হতে হবে।", "Return date must be on or after the going date.")
     }
@@ -272,17 +283,30 @@ export async function createBooking(customer: { id: string; name: string }, inpu
     include: bookingInclude,
   })
   if (coupon) await db.coupon.update({ where: { id: coupon.coupon.id }, data: { usedCount: { increment: 1 } } })
-  if (direct) await notify([direct.userId], { kind: "BOOKING", title: "নতুন বুকিং এসেছে", body: `${booking.code} · ${offering.nameBn} · ${area.nameBn} · সরাসরি আপনার কাছে।`, link: `/worker/jobs/${booking.code}` })
+  if (direct) {
+    await notify([direct.userId], {
+      kind: "BOOKING",
+      title: ticket ? "নতুন শিপ টিকিট অর্ডার এসেছে" : "নতুন বুকিং এসেছে",
+      body: ticket
+        ? `${booking.code} · ${offering.nameBn} · ${booking.visitDate}${booking.checkOut ? ` ⇄ ${booking.checkOut}` : ""} · ${booking.quantity}টি · ${booking.contactName || customer.name}`
+        : `${booking.code} · ${offering.nameBn} · ${area.nameBn} · সরাসরি আপনার কাছে।`,
+      link: `/worker/jobs/${booking.code}`,
+    })
+  }
   await notify([customer.id], {
     kind: "BOOKING",
-    title: "বুকিং হয়েছে",
-    body: `${booking.code} · ${offering.nameBn}। আমরা শিগগিরই কর্মী ঠিক করে জানাব।`,
+    title: ticket ? "শিপ টিকিট বুকিং রিকোয়েস্ট জমা হয়েছে" : "বুকিং হয়েছে",
+    body: ticket
+      ? `${booking.code} · ${offering.nameBn}। আমাদের টিম আপনার NID যাচাই করে হোয়াটসঅ্যাপ ও ইমেইলে কনফার্ম করবে।`
+      : `${booking.code} · ${offering.nameBn}। আমরা শিগগিরই কর্মী ঠিক করে জানাব।`,
     link: `/bookings/${booking.code}`,
   })
   await notify(await officeIds(shopId), {
     kind: "BOOKING",
-    title: "নতুন বুকিং",
-    body: `${booking.code} · ${offering.nameBn} · ${area.nameBn}`,
+    title: ticket ? "নতুন শিপ টিকিট অর্ডার" : "নতুন বুকিং",
+    body: ticket
+      ? `${booking.code} · ${offering.nameBn} · ${booking.visitDate}${booking.checkOut ? ` ⇄ ${booking.checkOut}` : ""} · ${booking.quantity}টি`
+      : `${booking.code} · ${offering.nameBn} · ${area.nameBn}`,
     link: `/admin/bookings/${booking.code}`,
   })
   return booking
