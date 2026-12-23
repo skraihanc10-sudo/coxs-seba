@@ -333,13 +333,3 @@
     transition-duration: 0.01ms !important;
   }
 }
-
-/* Phone hero showcase: feather all four edges so the photo melts into the navy hero. */
-@media (max-width: 1023px) {
-  .showcase-fade {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
-}

@@ -75,7 +75,7 @@ export function HeroShowcase({ items, locale }: { items: ShowcaseItem[]; locale:
       aria-roledescription="carousel"
       aria-label={bn ? "ফিচার্ড সেবা" : "Featured services"}
     >
-      <div className="showcase-fade relative aspect-[5/3] overflow-hidden rounded-2xl bg-white/10 shadow-none ring-0 lg:rounded-3xl lg:shadow-[0_24px_60px_rgba(3,12,30,0.5)] lg:ring-1 lg:ring-white/25">
+      <div className="relative aspect-[5/3] overflow-hidden rounded-2xl bg-white/10 shadow-[0_24px_60px_rgba(3,12,30,0.45)] ring-1 ring-white/25 lg:rounded-3xl lg:shadow-[0_24px_60px_rgba(3,12,30,0.5)]">
         <div
           className="flex h-full transition-transform duration-700 ease-[cubic-bezier(.22,.61,.36,1)] motion-reduce:transition-none"
           style={{ transform: `translateX(-${index * 100}%)` }}
