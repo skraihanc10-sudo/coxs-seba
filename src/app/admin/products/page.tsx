@@ -18,7 +18,7 @@ export default async function ProductsPage() {
   const [products, groups, categories] = await Promise.all([
     allProducts(shop.id),
     shopGroups(shop.id, false),
-    db.serviceCategory.findMany({ where: { shopId: shop.id, flow: "SHOP" }, orderBy: { sort: "asc" } }),
+    db.serviceCategory.findMany({ where: { shopId: shop.id, flow: { in: ["SHOP", "LAUNDRY"] } }, orderBy: { sort: "asc" } }),
   ])
   const live = products.filter((p) => p.active).length
   const catName = (id: string | null) => { const c = categories.find((x) => x.id === id); return c ? named(locale, c) : pick(locale, "সব", "All") }

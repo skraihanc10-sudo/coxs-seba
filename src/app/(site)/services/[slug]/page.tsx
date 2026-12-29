@@ -164,7 +164,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
             locale={locale}
             mode="laundry"
             rules={laundryRules(settings)}
-            groups={groups.map((g) => ({ id: g.id, name: named(locale, g) }))}
+            groups={groups.map((g) => ({ id: g.id, slug: g.slug, name: named(locale, g) }))}
             stores={stores.filter((st) => products.some((p) => p.storeId === st.id)).map((st) => ({ id: st.id, slug: st.slug, name: named(locale, st), cover: photosOf(st)[0] ? photoUrl(photosOf(st)[0]) : null }))}
             partnerHref="/partner"
             products={products.map((p) => ({
@@ -188,7 +188,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           <ShopMarket
             locale={locale}
             rules={shopRules(settings)}
-            groups={groups.map((g) => ({ id: g.id, name: named(locale, g) }))}
+            groups={groups.map((g) => ({ id: g.id, slug: g.slug, name: named(locale, g) }))}
             stores={stores.filter((st) => products.some((p) => p.storeId === st.id)).map((st) => ({ id: st.id, slug: st.slug, name: named(locale, st), cover: photosOf(st)[0] ? photoUrl(photosOf(st)[0]) : null }))}
             partnerHref="/partner"
             products={products.map((p) => ({

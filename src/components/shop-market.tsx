@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Search, ShoppingBag, Store, Truck, X } from "lucide-react"
+import { Baby, Building2, LayoutGrid, Search, Shirt, ShoppingBag, Sparkles, Store, Truck, X } from "lucide-react"
 import type { Locale } from "@/lib/format"
-import { taka } from "@/lib/format"
+import { num, taka } from "@/lib/format"
 import { useCart } from "@/lib/cart"
 
 export type MarketVariant = { id: string; label: string; price: number; oldPrice: number; stock: number }
@@ -18,7 +18,7 @@ export type ShopRules = { delivery: number; freeAbove: number; minOrder: number 
  * and add-to-cart, and a sticky cart bar leading to checkout. Prices here are
  * for display; checkout re-prices everything on the server.
  */
-export function ShopMarket({ locale, groups, stores, products, rules, partnerHref, mode = "shop" }: { locale: Locale; groups: Array<{ id: string; name: string }>; stores: MarketStore[]; products: MarketProduct[]; rules: ShopRules; partnerHref: string; mode?: "shop" | "laundry" }) {
+export function ShopMarket({ locale, groups, stores, products, rules, partnerHref, mode = "shop" }: { locale: Locale; groups: Array<{ id: string; slug?: string; name: string }>; stores: MarketStore[]; products: MarketProduct[]; rules: ShopRules; partnerHref: string; mode?: "shop" | "laundry" }) {
   const bn = locale === "bn"
   const laundry = mode === "laundry"
   const T = (b: string, e: string) => (bn ? b : e)
@@ -82,12 +82,77 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
       ) : null}
 
       {used.length > 1 ? (
-        <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("পণ্যের ধরন", "Product group")}>
-          <button type="button" role="tab" aria-selected={!groupId} onClick={() => setGroupId("")} className="chip shrink-0" data-on={!groupId}>{T("সব", "All")}</button>
-          {used.map((g) => (
-            <button key={g.id} type="button" role="tab" aria-selected={groupId === g.id} onClick={() => setGroupId(g.id)} className="chip shrink-0" data-on={groupId === g.id}>{g.name}</button>
-          ))}
-        </div>
+        laundry ? (
+          <section className="mb-4" aria-label={T("লন্ড্রি ক্যাটাগরি", "Laundry categories")}>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-xs font-extrabold tracking-wide text-muted-foreground uppercase">{T("ক্যাটাগরি বেছে নিন", "Choose category")}</p>
+              <button
+                type="button"
+                onClick={() => setGroupId("")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition ${!groupId ? "bg-brand text-white shadow-sm" : "bg-canvas text-ink hover:bg-brand-soft hover:text-brand"}`}
+              >
+                <LayoutGrid className="size-3.5" aria-hidden />
+                {T(`সবগুলো (${num(byStore.length, locale)})`, `All (${byStore.length})`)}
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="tablist" aria-label={T("লন্ড্রি ক্যাটাগরি", "Laundry categories")}>
+              {used.map((g) => {
+                const active = groupId === g.id
+                const cnt = byStore.filter((p) => p.groupId === g.id).length
+                const slug = (g.slug ?? "").toLowerCase()
+                const meta = slug.includes("female")
+                  ? { Icon: Sparkles, subBn: "শাড়ি · থ্রি-পিস · কুর্তি", subEn: "Saree · Three-piece", tint: "bg-rose-50 text-rose-600 ring-rose-200/80" }
+                  : slug.includes("baby")
+                    ? { Icon: Baby, subBn: "বেবি ড্রেস · ইউনিফর্ম", subEn: "Kids · Uniform", tint: "bg-amber-50 text-amber-600 ring-amber-200/80" }
+                    : slug.includes("hotel")
+                      ? { Icon: Building2, subBn: "বেডশিট · টাওয়েল · পর্দা", subEn: "Bedsheet · Towel · Linen", tint: "bg-teal-50 text-teal-700 ring-teal-200/80" }
+                      : { Icon: Shirt, subBn: "শার্ট · প্যান্ট · পাঞ্জাবি", subEn: "Shirt · Pant · Suit", tint: "bg-sky-50 text-brand ring-sky-200/80" }
+                const Icon = meta.Icon
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setGroupId(active ? "" : g.id)}
+                    className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition-all ${
+                      active
+                        ? "border-brand bg-brand text-white shadow-[0_10px_24px_rgba(0,119,204,0.28)]"
+                        : "border-line bg-paper text-ink shadow-xs hover:border-brand/50 hover:bg-brand-soft/40"
+                    }`}
+                  >
+                    <span
+                      className={`grid size-11 shrink-0 place-items-center rounded-xl ring-1 transition ${
+                        active ? "bg-white/18 text-white ring-white/25" : meta.tint
+                      }`}
+                      aria-hidden
+                    >
+                      <Icon className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-1">
+                        <span className="truncate text-[15px] font-extrabold leading-tight">{g.name}</span>
+                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums ${active ? "bg-white/20 text-white" : "bg-canvas text-muted-foreground"}`}>
+                          {num(cnt, locale)}
+                        </span>
+                      </span>
+                      <span className={`mt-0.5 block truncate text-[11.5px] font-medium ${active ? "text-white/85" : "text-muted-foreground"}`}>
+                        {T(meta.subBn, meta.subEn)}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        ) : (
+          <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("পণ্যের ধরন", "Product group")}>
+            <button type="button" role="tab" aria-selected={!groupId} onClick={() => setGroupId("")} className="chip shrink-0" data-on={!groupId}>{T("সব", "All")}</button>
+            {used.map((g) => (
+              <button key={g.id} type="button" role="tab" aria-selected={groupId === g.id} onClick={() => setGroupId(g.id)} className="chip shrink-0" data-on={groupId === g.id}>{g.name}</button>
+            ))}
+          </div>
+        )
       ) : null}
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">

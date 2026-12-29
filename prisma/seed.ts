@@ -12,7 +12,7 @@ import { AREAS, CATEGORIES, DHAKA_AREAS, FAQS, REPLY_TEMPLATES, SHOPS } from "./
 import { demoAccounts, demoShopStaff, demoWorkers, WORKER_PASSWORD } from "../src/theme/demo-accounts"
 import { SETTING_DEFAULTS } from "../src/lib/settings"
 import { GROUP_CATEGORY, SHOP_GROUPS, SHOP_PRODUCTS, SHOP_STORES } from "./shop-demo"
-import { LAUNDRY_GROUP, LAUNDRY_ITEMS, LAUNDRY_STORE, laundryVariants } from "./laundry-demo"
+import { LAUNDRY_GROUPS, LAUNDRY_ITEMS, LAUNDRY_LEGACY_GROUP_SLUG, LAUNDRY_STORE, laundryVariants } from "./laundry-demo"
 
 const db = new PrismaClient()
 
@@ -660,26 +660,65 @@ async function ensureLaundryItems(shop: { id: string }) {
     update: {},
     create: { categoryId: laundry.id, slug: "by-item", name: "Laundry by item", nameBn: "আইটেম হিসেবে লন্ড্রি", detail: "Pick garments and a service each; priced per piece.", detailBn: "কাপড় বেছে প্রতিটার সার্ভিস দিন; পিস প্রতি দাম।", pricing: "FIXED", price: 0, durationMin: 2880, sort: 99, active: true },
   })
-  const group = await db.productGroup.upsert({ where: { shopId_slug: { shopId: shop.id, slug: LAUNDRY_GROUP.slug } }, update: { categoryId: laundry.id }, create: { shopId: shop.id, ...LAUNDRY_GROUP, sort: 50, categoryId: laundry.id } })
+  const groupIds: Record<string, string> = {}
+  for (const g of LAUNDRY_GROUPS) {
+    const row = await db.productGroup.upsert({
+      where: { shopId_slug: { shopId: shop.id, slug: g.slug } },
+      update: { name: g.name, nameBn: g.nameBn, sort: g.sort, categoryId: laundry.id, active: true },
+      create: { shopId: shop.id, slug: g.slug, name: g.name, nameBn: g.nameBn, sort: g.sort, categoryId: laundry.id, active: true },
+    })
+    groupIds[g.slug] = row.id
+  }
+  const legacyGroup = await db.productGroup.findUnique({ where: { shopId_slug: { shopId: shop.id, slug: LAUNDRY_LEGACY_GROUP_SLUG } } })
   const cover = bundled("/services/laundry.jpg")
   const store = await db.store.upsert({ where: { shopId_slug: { shopId: shop.id, slug: LAUNDRY_STORE.slug } }, update: {}, create: { shopId: shop.id, ...LAUNDRY_STORE, photos: cover, status: "APPROVED", sort: 50 } })
   let n = 0
   let refreshed = 0
+  let migrated = 0
   for (const [i, it] of LAUNDRY_ITEMS.entries()) {
     const slug = `laundry-${it.slug}`
-    const photo = bundled(`/demo/laundry/${it.slug}.jpg`)
+    const targetGroupId = groupIds[it.group]
+    const photo = bundled(`/demo/laundry/${it.photo ?? it.slug}.jpg`)
     const have = await db.product.findUnique({ where: { shopId_slug: { shopId: shop.id, slug } } })
     if (have) {
+      const updates: { photos?: string; groupId?: string } = {}
       if (photo && (!have.photos || have.photos.startsWith("/demo/")) && have.photos !== photo) {
-        await db.product.update({ where: { id: have.id }, data: { photos: photo } })
+        updates.photos = photo
         refreshed++
+      }
+      if (legacyGroup && have.groupId === legacyGroup.id && targetGroupId && targetGroupId !== have.groupId) {
+        updates.groupId = targetGroupId
+        migrated++
+      }
+      if (Object.keys(updates).length) {
+        await db.product.update({ where: { id: have.id }, data: updates })
       }
       continue
     }
-    await db.product.create({ data: { shopId: shop.id, groupId: group.id, storeId: store.id, slug, name: it.name, nameBn: it.nameBn, photos: photo, badge: it.badge ?? "", sort: i, variants: { create: laundryVariants(it).map((v, j) => ({ ...v, sort: j })) } } })
+    await db.product.create({
+      data: {
+        shopId: shop.id,
+        groupId: targetGroupId,
+        storeId: store.id,
+        slug,
+        name: it.name,
+        nameBn: it.nameBn,
+        photos: photo,
+        badge: it.badge ?? "",
+        sort: i,
+        variants: { create: laundryVariants(it).map((v, j) => ({ ...v, sort: j })) },
+      },
+    })
     n++
   }
+  if (legacyGroup) {
+    const remaining = await db.product.count({ where: { groupId: legacyGroup.id, active: true } })
+    if (remaining === 0 && legacyGroup.active) {
+      await db.productGroup.update({ where: { id: legacyGroup.id }, data: { active: false } })
+    }
+  }
   if (n) console.log(`Laundry price list added: ${n} items`)
+  if (migrated) console.log(`Laundry price list: migrated ${migrated} items into Male/Female/Baby/Hotel categories`)
   if (refreshed) console.log(`Laundry price list: photos refreshed on ${refreshed} items`)
 }
 

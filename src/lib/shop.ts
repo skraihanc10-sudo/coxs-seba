@@ -183,7 +183,7 @@ export async function toggleProduct(shopId: string, id: string, onlyStore?: stri
 
 export async function saveGroup(shopId: string, id: string | undefined, input: { name: string; nameBn: string; sort: number; categoryId?: string | null }) {
   const slug = slugify(input.name)
-  const categoryId = input.categoryId ? (await db.serviceCategory.findFirst({ where: { id: input.categoryId, shopId, flow: "SHOP" } }))?.id ?? null : null
+  const categoryId = input.categoryId ? (await db.serviceCategory.findFirst({ where: { id: input.categoryId, shopId, flow: { in: ["SHOP", "LAUNDRY"] } } }))?.id ?? null : null
   if (id) {
     const own = await db.productGroup.findFirst({ where: { id, shopId } })
     if (!own) throw new AppError("গ্রুপ পাওয়া যায়নি।", "Group not found.")
