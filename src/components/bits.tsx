@@ -6,15 +6,15 @@ import { flowFor, statusText, statusTone } from "@/lib/booking-flow"
 
 export function PageHeader({ title, sub, back, action }: { title: string; sub?: string; back?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex items-start gap-3">
+    <div className="mb-3.5 flex items-start gap-2.5 md:mb-5 md:gap-3">
       {back ? (
-        <Link href={back} aria-label="Back" className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-paper ring-1 ring-line">
+        <Link href={back} aria-label="Back" className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-paper ring-1 ring-line transition hover:ring-brand/40 md:size-10">
           <ChevronLeft className="size-5" />
         </Link>
       ) : null}
       <div className="min-w-0 flex-1">
-        <h1 className="display text-2xl font-extrabold text-ink md:text-3xl">{title}</h1>
-        {sub ? <p className="mt-1 text-sm text-muted-foreground">{sub}</p> : null}
+        <h1 className="display text-xl font-extrabold leading-snug text-ink md:text-3xl">{title}</h1>
+        {sub ? <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm md:mt-1">{sub}</p> : null}
       </div>
       {action}
     </div>

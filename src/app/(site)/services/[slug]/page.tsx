@@ -129,37 +129,39 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         ]}
       />
       {ticket ? null : category.image ? (
-        <section className="relative mb-5 overflow-hidden rounded-[2rem] bg-ink text-white shadow-[0_20px_50px_rgba(11,31,58,0.2)]" aria-labelledby="cat-title">
+        <section className="relative mb-3 overflow-hidden rounded-2xl bg-ink text-white shadow-[0_14px_34px_rgba(11,31,58,0.18)] md:mb-5 md:rounded-[2rem] md:shadow-[0_20px_50px_rgba(11,31,58,0.2)]" aria-labelledby="cat-title">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={category.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <span className="absolute inset-0 bg-[linear-gradient(to_right,rgba(5,15,35,0.92)_0%,rgba(5,15,35,0.7)_55%,rgba(5,15,35,0.25)_100%)]" aria-hidden />
-          <div className="relative flex min-h-48 flex-col justify-end gap-2 p-5 md:min-h-60 md:p-8">
-            <Link href="/services" className="glass inline-flex w-fit items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold">← {pick(locale, "সব সেবা", "All services")}</Link>
-            <div className="flex items-center gap-3">
-              <span className="glass grid size-11 shrink-0 place-items-center rounded-2xl" aria-hidden><CategoryIcon name={category.icon} className="size-5" /></span>
-              <h1 id="cat-title" className="display text-2xl font-extrabold leading-tight md:text-4xl">
-                {named(locale, category)}
-              </h1>
+          <span className="absolute inset-0 bg-[linear-gradient(to_right,rgba(5,15,35,0.92)_0%,rgba(5,15,35,0.72)_55%,rgba(5,15,35,0.28)_100%)]" aria-hidden />
+          <div className="relative flex min-h-[82px] flex-col justify-end gap-1.5 px-3.5 py-3 md:min-h-56 md:gap-2.5 md:p-8">
+            <div className="flex items-center gap-2 md:flex-col md:items-start md:gap-2.5">
+              <Link href="/services" className="glass inline-flex h-8 w-fit shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-bold transition hover:bg-white hover:text-ink md:h-auto md:px-3 md:py-1.5">
+                ← <span className="hidden sm:inline">{pick(locale, "সব সেবা", "All services")}</span>
+              </Link>
+              <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
+                <span className="glass grid size-8 shrink-0 place-items-center rounded-xl md:size-11 md:rounded-2xl" aria-hidden><CategoryIcon name={category.icon} className="size-4 md:size-5" /></span>
+                <div className="min-w-0">
+                  <h1 id="cat-title" className="display truncate text-xl font-extrabold leading-tight md:text-4xl">
+                    {named(locale, category)}
+                  </h1>
+                  <p className="line-clamp-1 text-xs text-white/80 md:hidden">{bn ? category.blurbBn : category.blurb}</p>
+                </div>
+              </div>
             </div>
-            <p className="max-w-2xl text-sm text-white/85 md:text-base">{bn ? category.blurbBn : category.blurb}</p>
+            <p className="hidden max-w-2xl text-sm text-white/85 md:block md:text-base">{bn ? category.blurbBn : category.blurb}</p>
           </div>
         </section>
       ) : (
-        <PageHeader back="/services" title={named(locale, category)} sub={bn ? category.blurbBn : category.blurb} action={<span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand" aria-hidden><CategoryIcon name={category.icon} /></span>} />
+        <PageHeader back="/services" title={named(locale, category)} sub={bn ? category.blurbBn : category.blurb} action={<span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand md:size-12" aria-hidden><CategoryIcon name={category.icon} /></span>} />
       )}
-      {category.flow === "LAUNDRY" ? (
-        <p className="mb-4 rounded-2xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900">{pick(locale, "আমাদের রাইডার কাপড় নিয়ে যাবে, আমাদের লন্ড্রিতে পরিষ্কার হবে, রাইডারই ফেরত দেবে।", "Our rider collects, our laundry cleans, and the rider brings it back.")}</p>
-      ) : null}
-      {category.flow === "TEAM" ? (
-        <p className="mb-4 rounded-2xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900">{pick(locale, "রুম সংখ্যা, টিমে কতজন আর কত দিন লাগবে বলুন। পুরো টিম পাঠানো হবে।", "Tell us the room count, team size and days. A full crew comes.")}</p>
-      ) : null}
-      {rental ? (
-        <p className="mb-4 rounded-2xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900">{pick(locale, `পিকআপ পয়েন্ট (হোটেল বা বাসা) আর সময় দিন, গাড়ি বা বাইক সেখানেই পৌঁছে যাবে। ${shop.cityBn} এলাকার মধ্যে পিকআপ।`, `Give us a pickup point (hotel or home) and a time; the car or bike comes to you. Pickup inside ${shop.city}.`)}</p>
-      ) : null}
       {laundryFlow && settings && products.length ? (
-        <section className="mb-6">
-          <h2 className="display text-xl font-extrabold text-ink">{pick(locale, "কাপড় বেছে পিস হিসেবে দিন", "Pick garments, priced per piece")}</h2>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">{pick(locale, "প্রতিটা কাপড়ের জন্য সার্ভিস বেছে কার্টে নিন; রাইডার বাসা থেকে নিয়ে যাবে। কেজি হিসেবে দিতে চাইলে নিচের কার্ড থেকে বুক করুন।", "Choose a service per garment and add it to the cart; the rider collects from your door. Prefer by the kilo? Book from the cards below.")}</p>
+        <section className="mb-5 md:mb-6">
+          <div className="mb-2.5 flex items-baseline justify-between gap-2 md:mb-3">
+            <div>
+              <h2 className="display text-lg font-extrabold text-ink md:text-xl">{pick(locale, "কাপড় বেছে পিস হিসেবে দিন", "Pick garments, priced per piece")}</h2>
+              <p className="mt-0.5 hidden text-sm text-muted-foreground md:block">{pick(locale, "প্রতিটা কাপড়ের জন্য সার্ভিস বেছে কার্টে নিন; রাইডার বাসা থেকে নিয়ে যাবে। কেজি হিসেবে দিতে চাইলে নিচের কার্ড থেকে বুক করুন।", "Choose a service per garment and add it to the cart; the rider collects from your door. Prefer by the kilo? Book from the cards below.")}</p>
+            </div>
+          </div>
           <ShopMarket
             locale={locale}
             mode="laundry"
@@ -179,8 +181,9 @@ export default async function CategoryPage({ params, searchParams }: { params: P
               variants: p.variants.filter((v) => v.active).map((v) => ({ id: v.id, label: v.label, price: v.price, oldPrice: v.oldPrice, stock: v.stock })),
             }))}
           />
-          <h2 className="display mt-8 text-xl font-extrabold text-ink">{pick(locale, "অথবা কেজি হিসেবে", "Or by the kilo")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{pick(locale, "অনেক কাপড় একসাথে? কেজি হিসেবে বুক করুন, রাইডার ওজন করে নেবে।", "A big load? Book by the kilo and the rider weighs it at pickup.")}</p>
+          <p className="mt-4 rounded-2xl bg-teal-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-teal-900 sm:px-4 sm:text-sm">{pick(locale, "আমাদের রাইডার কাপড় নিয়ে যাবে, আমাদের লন্ড্রিতে পরিষ্কার হবে, রাইডারই ফেরত দেবে। কেজি হিসেবে দিতে চাইলে নিচের কার্ড থেকে বুক করুন।", "Our rider collects, our laundry cleans, and the rider brings it back. Prefer by the kilo? Book from the cards below.")}</p>
+          <h2 className="display mt-6 text-lg font-extrabold text-ink md:mt-8 md:text-xl">{pick(locale, "অথবা কেজি হিসেবে", "Or by the kilo")}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">{pick(locale, "অনেক কাপড় একসাথে? কেজি হিসেবে বুক করুন, রাইডার ওজন করে নেবে।", "A big load? Book by the kilo and the rider weighs it at pickup.")}</p>
         </section>
       ) : null}
       {shopFlow && settings ? (
@@ -207,15 +210,15 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       ) : null}
       {stay ? (
         <section className="mb-6">
-          <p className="mb-4 rounded-2xl bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-900">{pick(locale, "তারিখ আর রুম বেছে বুক করুন; রিসোর্ট নিশ্চিত করলে নোটিশ পাবেন, চেক-ইনের আগে চ্যাটে সব ঠিক করে নিন। পেমেন্ট চেক-ইনে ক্যাশ / বিকাশ / নগদ।", "Pick dates and a room; you get a notice once the resort confirms, and settle details in chat before check-in. Pay at check-in by cash / bKash / Nagad.")}</p>
-          <h2 className="display text-xl font-extrabold text-ink">{pick(locale, "রিসোর্ট, হোটেল ও কটেজ বেছে নিন", "Pick a resort, hotel or cottage")}</h2>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">{pick(locale, "ছবি, সুবিধা আর রাতপ্রতি দাম দেখে পছন্দেরটা খুলুন।", "See photos, amenities and nightly prices, then open the one you like.")}</p>
+          <h2 className="display mb-2 text-lg font-extrabold text-ink md:mb-1 md:text-xl">{pick(locale, "রিসোর্ট, হোটেল ও কটেজ বেছে নিন", "Pick a resort, hotel or cottage")}</h2>
+          <p className="mb-3 hidden text-sm text-muted-foreground md:block">{pick(locale, "ছবি, সুবিধা আর রাতপ্রতি দাম দেখে পছন্দেরটা খুলুন।", "See photos, amenities and nightly prices, then open the one you like.")}</p>
           {!stays.length ? (
             <p className="rounded-2xl bg-canvas px-4 py-3 text-sm text-muted-foreground">{pick(locale, "এখনো কোনো রিসোর্ট যোগ হয়নি। রিসোর্ট বা হোটেলের মালিক হলে নিচে পার্টনার হোন।", "No properties listed yet. If you own a resort or hotel, become a partner below.")}</p>
           ) : (
             <StayMarket locale={locale} properties={stays} fallback={category.image || null} />
           )}
-          <Link href="/partner" className="card mt-6 flex items-center justify-between gap-3 bg-brand-soft p-4 transition hover:ring-brand/40">
+          <p className="mt-4 rounded-2xl bg-teal-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-teal-900 sm:px-4 sm:text-sm">{pick(locale, "তারিখ আর রুম বেছে বুক করুন; রিসোর্ট নিশ্চিত করলে নোটিশ পাবেন, চেক-ইনের আগে চ্যাটে সব ঠিক করে নিন। পেমেন্ট চেক-ইনে ক্যাশ / বিকাশ / নগদ।", "Pick dates and a room; you get a notice once the resort confirms, and settle details in chat before check-in. Pay at check-in by cash / bKash / Nagad.")}</p>
+          <Link href="/partner" className="card mt-4 flex items-center justify-between gap-3 bg-brand-soft p-4 transition hover:ring-brand/40">
             <div>
               <p className="font-extrabold text-ink">{pick(locale, "আপনার রিসোর্ট বা হোটেল HANDYO-তে লিস্ট করুন", "List your resort or hotel on HANDYO")}</p>
               <p className="text-sm text-muted-foreground">{pick(locale, "রুম আর দাম আপনি ঠিক করেন; বুকিং, চ্যাট আর কাস্টমার আমরা আনি।", "You set rooms and prices; we bring bookings, chat and customers.")}</p>
@@ -226,8 +229,8 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       ) : null}
       {rental ? (
         <section className="mb-6">
-          <h2 className="display text-xl font-extrabold text-ink">{pick(locale, "বাইক, কার, চান্দের গাড়ি ও বাস বেছে নিন", "Pick a bike, car, chander gari or bus")}</h2>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">{pick(locale, "ছবি, স্পেক আর ভাড়া দেখে পছন্দেরটা বুক করুন; বুকিংয়ের পর অফিস গাড়ির মালিকের সাথে মিলিয়ে দেয়।", "See the photo, specs and rate, then book; the office connects you with the owner after booking.")}</p>
+          <h2 className="display mb-2 text-lg font-extrabold text-ink md:mb-1 md:text-xl">{pick(locale, "বাইক, কার, চান্দের গাড়ি ও বাস বেছে নিন", "Pick a bike, car, chander gari or bus")}</h2>
+          <p className="mb-3 hidden text-sm text-muted-foreground md:block">{pick(locale, "ছবি, স্পেক আর ভাড়া দেখে পছন্দেরটা বুক করুন; বুকিংয়ের পর অফিস গাড়ির মালিকের সাথে মিলিয়ে দেয়।", "See the photo, specs and rate, then book; the office connects you with the owner after booking.")}</p>
           {!market.length ? (
             <p className="rounded-2xl bg-canvas px-4 py-3 text-sm text-muted-foreground">{pick(locale, "এখনো কোনো গাড়ি যোগ হয়নি। শিগগিরই আসছে; আপনার গাড়ি থাকলে নিচে পার্টনার হোন।", "No vehicles are listed yet. Coming soon; if you own one, become a partner below.")}</p>
           ) : (
@@ -238,6 +241,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
               vehicles={market}
             />
           )}
+          <p className="mt-4 rounded-2xl bg-teal-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-teal-900 sm:px-4 sm:text-sm">{pick(locale, `পিকআপ পয়েন্ট (হোটেল বা বাসা) আর সময় দিন, গাড়ি বা বাইক সেখানেই পৌঁছে যাবে। ${shop.cityBn} এলাকার মধ্যে পিকআপ।`, `Give us a pickup point (hotel or home) and a time; the car or bike comes to you. Pickup inside ${shop.city}.`)}</p>
         </section>
       ) : null}
       {/* Tickets: official real ship showcase + live 100-seat per-date slot picker, fare tables & direct booking form. */}
@@ -274,29 +278,29 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         />
       ) : null}
       {/* Rentals book a real vehicle from the marketplace above, never a bare type. */}
-      <div className={rental || stay || shopFlow || ticket ? "hidden" : "grid gap-3 md:grid-cols-2"}>
+      <div className={rental || stay || shopFlow || ticket ? "hidden" : "grid gap-2.5 md:grid-cols-2 md:gap-3"}>
         {offerings.map((o) => {
           const n = left && left.has(o.id) ? (left.get(o.id) ?? 0) : null
           const out = n !== null && n <= 0
           return (
-          <Link key={o.id} href={out ? "#" : `/book/${category.slug}/${o.slug}`} aria-disabled={out} className={`card card-lift relative flex gap-3 overflow-hidden p-3 md:gap-4 md:p-4 ${out ? "opacity-70 grayscale-[0.4] pointer-events-none" : ""}`}>
+          <Link key={o.id} href={out ? "#" : `/book/${category.slug}/${o.slug}`} aria-disabled={out} className={`card card-lift relative flex gap-2.5 overflow-hidden p-2.5 md:gap-4 md:p-4 ${out ? "opacity-70 grayscale-[0.4] pointer-events-none" : ""}`}>
 
             {o.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={o.image} alt="" loading="lazy" className="size-24 shrink-0 rounded-2xl object-cover ring-1 ring-line md:size-28" />
+              <img src={o.image} alt="" loading="lazy" className="size-20 shrink-0 rounded-xl object-cover ring-1 ring-line md:size-28 md:rounded-2xl" />
             ) : null}
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-base font-extrabold leading-tight text-ink md:text-lg">{named(locale, o)}</h2>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-[15px] font-extrabold leading-tight text-ink md:text-lg">{named(locale, o)}</h2>
               <span className="shrink-0 text-right">
                 {o.pricing === "QUOTE" ? (
                   <span className="pill bg-brand-soft text-brand">{PRICING_TEXT.QUOTE[locale]}</span>
                 ) : (
-                  <span className="text-lg font-extrabold text-ink">{taka(o.price, locale)}<span className="text-xs font-semibold text-muted-foreground">/{unitLabel(o.pricing, locale)}</span></span>
+                  <span className="text-base font-extrabold text-ink md:text-lg">{taka(o.price, locale)}<span className="text-[11px] font-semibold text-muted-foreground md:text-xs">/{unitLabel(o.pricing, locale)}</span></span>
                 )}
               </span>
             </div>
-            <p className="line-clamp-2 text-[13px] text-muted-foreground md:text-sm">{bn ? o.detailBn : o.detail}</p>
+            <p className="line-clamp-2 text-xs text-muted-foreground md:text-sm">{bn ? o.detailBn : o.detail}</p>
             <div className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs font-bold text-muted-foreground">
               <span className="inline-flex items-center gap-1"><Clock3 className="size-3.5" aria-hidden /> {minutes(o.durationMin)}</span>
               {n !== null ? <span className={`pill ${out ? "bg-rose-100 text-rose-700" : n <= 10 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>{out ? pick(locale, "স্টক আউট", "Stock out") : pick(locale, `${num(n, locale)}টা টিকিট আছে`, `${n} tickets left`)}</span> : null}
@@ -308,6 +312,12 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           )
         })}
       </div>
+      {category.flow === "TEAM" ? (
+        <p className="mt-4 rounded-2xl bg-teal-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-teal-900 sm:px-4 sm:text-sm">{pick(locale, "রুম সংখ্যা, টিমে কতজন আর কত দিন লাগবে বলুন। পুরো টিম পাঠানো হবে।", "Tell us the room count, team size and days. A full crew comes.")}</p>
+      ) : null}
+      {category.flow === "LAUNDRY" && !products.length ? (
+        <p className="mt-4 rounded-2xl bg-teal-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-teal-900 sm:px-4 sm:text-sm">{pick(locale, "আমাদের রাইডার কাপড় নিয়ে যাবে, আমাদের লন্ড্রিতে পরিষ্কার হবে, রাইডারই ফেরত দেবে।", "Our rider collects, our laundry cleans, and the rider brings it back.")}</p>
+      ) : null}
       {ticket ? (
         <Link href="/partner" className="card mt-6 flex items-center justify-between gap-3 bg-brand-soft p-4 transition hover:ring-brand/40">
           <div>

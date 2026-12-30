@@ -75,7 +75,7 @@ export function HeroShowcase({ items, locale }: { items: ShowcaseItem[]; locale:
       aria-roledescription="carousel"
       aria-label={bn ? "ফিচার্ড সেবা" : "Featured services"}
     >
-      <div className="relative aspect-[5/3] overflow-hidden rounded-2xl bg-white/10 shadow-[0_24px_60px_rgba(3,12,30,0.45)] ring-1 ring-white/25 lg:rounded-3xl lg:shadow-[0_24px_60px_rgba(3,12,30,0.5)]">
+      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-white/10 shadow-[0_24px_60px_rgba(3,12,30,0.45)] ring-1 ring-white/25 sm:aspect-[5/3] lg:rounded-3xl lg:shadow-[0_24px_60px_rgba(3,12,30,0.5)]">
         <div
           className="flex h-full transition-transform duration-700 ease-[cubic-bezier(.22,.61,.36,1)] motion-reduce:transition-none"
           style={{ transform: `translateX(-${index * 100}%)` }}
@@ -145,7 +145,7 @@ export function HeroShowcase({ items, locale }: { items: ShowcaseItem[]; locale:
         ) : null}
       </div>
       {items.length > 1 ? (
-        <div className="mt-3 flex items-center justify-center gap-1.5" role="tablist" aria-label={bn ? "স্লাইড" : "Slides"}>
+        <div className="mt-2 flex items-center justify-center gap-1.5 sm:mt-3" role="tablist" aria-label={bn ? "স্লাইড" : "Slides"}>
           {items.map((c, i) => {
             const active = i === index
             return (

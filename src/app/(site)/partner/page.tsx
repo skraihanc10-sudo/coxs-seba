@@ -49,26 +49,16 @@ export default async function PartnerPage() {
       <JsonLd data={breadcrumbs([{ name: "HANDYO", path: "/" }, { name: pick(locale, "পার্টনার হোন", "Become a partner"), path: "/partner" }])} />
       <PageHeader back="/" title={pick(locale, "HANDYO পার্টনার হোন", "Become a HANDYO partner")} sub={pick(locale, `আপনার দোকান, গাড়ি, রিসোর্ট, লন্ড্রি বা শিপ টিকিটের এজেন্সি HANDYO-তে। সাইন-আপ ফ্রি; আপনি দাম ও স্টক ঠিক করেন।`, `Your store, vehicle, resort, laundry or ship-ticket agency on HANDYO. Free to sign up; you set the prices and stock.`)} />
 
-      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {steps.map((s) => (
-          <li key={s.title} className="card p-4">
-            <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden><s.icon className="size-5" /></span>
-            <h2 className="mt-3 font-extrabold text-ink">{s.title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
-          </li>
-        ))}
-      </ol>
-
-      <section className="mt-6">
-        <h2 className="display text-xl font-extrabold text-ink">{pick(locale, "অ্যাকাউন্ট খুলুন", "Open your account")}</h2>
-        <p className="mt-1 mb-3 text-sm text-muted-foreground">{pick(locale, "গাড়ি, পণ্য বা রুমের তথ্য এখন লাগবে না; অনুমোদনের পর প্যানেল থেকে দেবেন।", "No vehicle, product or room details now; you add those from the panel after approval.")}</p>
+      <section>
+        <h2 className="display text-lg font-extrabold text-ink md:text-xl">{pick(locale, "অ্যাকাউন্ট খুলুন", "Open your account")}</h2>
+        <p className="mt-0.5 mb-3 text-xs text-muted-foreground sm:text-sm">{pick(locale, "গাড়ি, পণ্য বা রুমের তথ্য এখন লাগবে না; অনুমোদনের পর প্যানেল থেকে দেবেন।", "No vehicle, product or room details now; you add those from the panel after approval.")}</p>
         {!categories.length ? (
           <div className="card px-6 py-10 text-center">
             <p className="font-extrabold text-ink">{pick(locale, `${shop.nameBn} শাখায় এখনো পার্টনার নেওয়া হচ্ছে না`, `${shop.name} branch is not taking partners yet`)}</p>
             <Link href="/branches" className="btn-soft mt-4 inline-flex">{pick(locale, "শাখা দেখুন", "See branches")}</Link>
           </div>
         ) : (
-          <ActionForm action={partnerSignupAction} resetOnSuccess={false} className="card space-y-3 p-4 md:p-5">
+          <ActionForm action={partnerSignupAction} resetOnSuccess={false} className="card space-y-3 p-3.5 sm:p-4 md:p-5">
             <h3 className="text-xs font-extrabold text-muted-foreground uppercase">{pick(locale, "কী দেবেন", "What you will offer")}</h3>
             <PartnerCategoryPicker
               direct={categories.filter((c) => c.flow !== "SHOP" && c.flow !== "LAUNDRY").map((c) => ({ id: c.id, label: named(locale, c), icon: c.icon }))}
@@ -123,6 +113,19 @@ export default async function PartnerPage() {
             </p>
           </ActionForm>
         )}
+      </section>
+
+      <section className="mt-6">
+        <h2 className="display mb-3 text-lg font-extrabold text-ink md:text-xl">{pick(locale, "কীভাবে পার্টনার হিসেবে কাজ করবেন", "How partnering works")}</h2>
+        <ol className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+          {steps.map((s) => (
+            <li key={s.title} className="card p-3.5 sm:p-4">
+              <span className="grid size-9 place-items-center rounded-xl bg-brand-soft text-brand sm:size-10" aria-hidden><s.icon className="size-4 sm:size-5" /></span>
+              <h3 className="mt-2.5 font-extrabold text-ink sm:mt-3">{s.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{s.body}</p>
+            </li>
+          ))}
+        </ol>
       </section>
     </div>
   )

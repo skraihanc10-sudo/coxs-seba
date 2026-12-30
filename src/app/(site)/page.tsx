@@ -118,21 +118,21 @@ export default async function HomePage() {
   const shipLimit = shipDailyLimitFrom(settings)
 
   return (
-    <div className="space-y-10 md:space-y-14">
+    <div className="space-y-6 md:space-y-12">
       <JsonLd data={[organization([settings.facebook, settings.instagram, settings.tiktok, settings.youtube, settings.googleMaps]), localBusiness(shop, settings, areas), ...(faqs.length ? [faqLd(faqs.map((f) => ({ question: bn ? f.questionBn : f.question, answer: bn ? f.answerBn : f.answer })))] : [])]} />
 
       {/* Hero + search */}
-      <section aria-labelledby="hero-title" className="navy-glow flex flex-col rounded-[1.6rem] px-4 py-5 shadow-[0_28px_70px_rgba(6,21,46,0.32)] ring-1 ring-white/15 md:rounded-[2rem] md:px-10 md:py-12 lg:grid lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-x-10">
+      <section aria-labelledby="hero-title" className="navy-glow flex flex-col rounded-2xl px-3.5 py-4 shadow-[0_20px_50px_rgba(6,21,46,0.28)] ring-1 ring-white/15 md:rounded-[2rem] md:px-10 md:py-11 lg:grid lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-x-10">
         <div className="pointer-events-none absolute inset-0 opacity-[0.09] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
         <div className="pointer-events-none absolute top-1/2 left-1/2 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan/10 blur-3xl" aria-hidden />
         <div className="relative">
           <p className="pill glass inline-flex items-center gap-1.5 text-[11px] text-white md:text-xs"><MapPin className="size-3.5 text-amber-300" aria-hidden /> {coverageText(shop, locale)}</p>
-          <h1 id="hero-title" className="display mt-3 max-w-2xl text-[1.75rem] leading-tight md:mt-4 md:text-[3.05rem]">
+          <h1 id="hero-title" className="display mt-2 max-w-2xl text-[1.5rem] leading-tight sm:text-[1.85rem] md:mt-4 md:text-[3.05rem]">
             {bn ? settings.heroBn : settings.heroEn}
           </h1>
-          <p className="mt-2.5 max-w-xl text-[13px] leading-relaxed text-white/82 md:mt-3.5 md:text-base">{bn ? settings.bannerBn : settings.bannerEn}</p>
-          <div className="mt-4 md:mt-6"><SearchBox locale={locale} variant="hero" buttonText={t.search} /></div>
-          <div className="mt-3 -mx-4 scroll-x px-4 md:mx-0 md:mt-5 md:flex-wrap md:px-0" aria-label={pick(locale, "জনপ্রিয় সেবা", "Popular services")}>
+          <p className="mt-2 hidden max-w-xl text-[13px] leading-relaxed text-white/82 sm:block md:mt-3.5 md:text-base">{bn ? settings.bannerBn : settings.bannerEn}</p>
+          <div className="mt-3 md:mt-6"><SearchBox locale={locale} variant="hero" buttonText={t.search} /></div>
+          <div className="mt-2.5 -mx-3.5 scroll-x px-3.5 md:mx-0 md:mt-5 md:flex-wrap md:px-0" aria-label={pick(locale, "জনপ্রিয় সেবা", "Popular services")}>
             {quick.map((c) => (
               <Link key={c.key} href={c.href} className="glass inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-ink md:h-9 md:px-3.5 md:text-[13px]">
                 {c.icon === "store" ? <Store className="size-3.5" aria-hidden /> : <CategoryIcon name={c.icon} className="size-3.5" />} {c.label}
@@ -144,7 +144,7 @@ export default async function HomePage() {
           </div>
         </div>
         {/* Featured-services board: rotating illustrated cards, one per category. On phones it is the first thing on screen, above the search. */}
-        <div className="relative order-first mb-4 lg:order-none lg:row-span-2 lg:mb-0">
+        <div className="relative order-first mb-3 lg:order-none lg:row-span-2 lg:mb-0">
           <HeroShowcase
             locale={locale}
             items={categories
@@ -180,7 +180,7 @@ export default async function HomePage() {
               })}
           />
         </div>
-        <ul className="relative mt-4 grid max-w-xl grid-cols-3 gap-1.5 text-left md:mt-6 md:gap-2.5" aria-label={pick(locale, "আমাদের প্রতিশ্রুতি", "Our promises")}>
+        <ul className="relative mt-3 hidden max-w-xl grid-cols-3 gap-2 text-left sm:grid md:mt-6 md:gap-2.5" aria-label={pick(locale, "আমাদের প্রতিশ্রুতি", "Our promises")}>
           {[
             [ShieldCheck, pick(locale, "যাচাই করা", "Verified"), pick(locale, "কর্মী ও পার্টনার", "team & partners")],
             [BadgeCheck, pick(locale, "দাম আগেই", "Price up front"), pick(locale, "লুকানো চার্জ নেই", "no hidden charges")],
@@ -200,7 +200,56 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Live platform metrics ribbon */}
+      {/* Our Services — front and center right after Hero so mobile users immediately tap services */}
+      {homeList.length ? (
+        <section aria-labelledby="services-title">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">{pick(locale, "আমাদের সেবাসমূহ", "Our services")}</p>
+              <h2 id="services-title" className="display mt-0.5 text-xl text-ink md:mt-1 md:text-3xl">{pick(locale, "আপনার সব দরকারি সেবা এক জায়গায়", "Our Services")}</h2>
+            </div>
+            <Link href="/services" className="shrink-0 text-xs font-bold text-brand hover:underline sm:text-sm">{t.seeAll} →</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+            {homeList.map((c) => (
+              <Link key={c.key} href={c.href} className="card card-lift group flex flex-col overflow-hidden">
+                {c.image ? (
+                  <span className="relative block aspect-[5/3] w-full overflow-hidden bg-brand-soft">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={c.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <span className="absolute top-2 left-2 grid size-7 place-items-center rounded-lg bg-white/95 text-brand shadow-sm sm:size-8 sm:rounded-xl" aria-hidden>{c.key === "cleaning" ? <Sparkles className="size-3.5 sm:size-4" /> : c.icon === "store" ? <Store className="size-3.5 sm:size-4" /> : <CategoryIcon name={c.icon} className="size-3.5 sm:size-4" />}</span>
+                  </span>
+                ) : null}
+                <span className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3.5">
+                  <span className="text-[14px] font-extrabold leading-snug text-ink transition-colors group-hover:text-brand sm:text-[15px]">{c.name}</span>
+                  <span className="mt-auto flex items-center justify-between gap-1 pt-0.5 text-[11.5px] font-bold text-brand sm:pt-1 sm:text-xs">
+                    <span className="truncate">{c.price}</span>
+                    <ArrowRight className="size-3.5 shrink-0 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Featured Ship Ticket Banner */}
+      {shipCat ? (
+        <Reveal>
+          <section aria-labelledby="markets-title">
+            <div className="section-head">
+              <div>
+                <p className="eyebrow">{pick(locale, "অফিশিয়াল শিপ টিকিট", "Official ship tickets")}</p>
+                <h2 id="markets-title" className="display mt-0.5 text-xl text-ink md:mt-1 md:text-3xl">{pick(locale, "সেন্ট মার্টিন শিপ বুকিং", "Saint Martin ship booking")}</h2>
+              </div>
+              <Link href="/services/saint-martin-ship" className="shrink-0 text-xs font-bold text-brand hover:underline sm:text-sm">{pick(locale, "সব টিকিট", "All tickets")} →</Link>
+            </div>
+            <MarketTiles locale={locale} shopId={shop.id} categories={categories} />
+          </section>
+        </Reveal>
+      ) : null}
+
+      {/* Live platform metrics ribbon — placed cleanly below actionable services & ship booking */}
       <Reveal>
         <section aria-label={pick(locale, "এক নজরে HANDYO", "HANDYO at a glance")} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:gap-3.5">
           {[
@@ -212,11 +261,11 @@ export default async function HomePage() {
             const I = Icon as typeof Layers
             return (
               <div key={label as string} className="stat-tile flex items-center gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden>
-                  <I className="size-5" />
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand sm:size-10" aria-hidden>
+                  <I className="size-4 sm:size-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-lg font-extrabold leading-none text-ink tabular-nums md:text-xl">{val as string}</p>
+                  <p className="text-base font-extrabold leading-none text-ink tabular-nums md:text-xl">{val as string}</p>
                   <p className="mt-1 truncate text-xs font-bold text-ink">{label as string}</p>
                   <p className="hidden truncate text-[11px] text-muted-foreground sm:block">{hint as string}</p>
                 </div>
@@ -225,57 +274,6 @@ export default async function HomePage() {
           })}
         </section>
       </Reveal>
-
-      {/* Featured Ship Ticket Banner */}
-      {shipCat ? (
-        <Reveal>
-          <section aria-labelledby="markets-title">
-            <div className="section-head">
-              <div>
-                <p className="eyebrow">{pick(locale, "অফিশিয়াল শিপ টিকিট", "Official ship tickets")}</p>
-                <h2 id="markets-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "সেন্ট মার্টিন শিপ বুকিং", "Saint Martin ship booking")}</h2>
-              </div>
-              <Link href="/services/saint-martin-ship" className="hidden text-sm font-bold text-brand hover:underline sm:inline">{pick(locale, "সব টিকিট", "All tickets")} →</Link>
-            </div>
-            <MarketTiles locale={locale} shopId={shop.id} categories={categories} />
-          </section>
-        </Reveal>
-      ) : null}
-
-      {/* Our Services (Car & bike rental, Resort & hotel booking, Shop + all home services) */}
-      {homeList.length ? (
-        <Reveal>
-          <section aria-labelledby="services-title">
-            <div className="section-head">
-              <div>
-                <p className="eyebrow">{pick(locale, "আমাদের সেবাসমূহ", "Our services")}</p>
-                <h2 id="services-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "আপনার সব দরকারি সেবা এক জায়গায়", "Our Services")}</h2>
-              </div>
-              <Link href="/services" className="text-sm font-bold text-brand hover:underline">{t.seeAll} →</Link>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {homeList.map((c) => (
-                <Link key={c.key} href={c.href} className="card card-lift group flex flex-col overflow-hidden">
-                  {c.image ? (
-                    <span className="relative block aspect-[5/3] w-full overflow-hidden bg-brand-soft">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={c.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                      <span className="absolute top-2 left-2 grid size-8 place-items-center rounded-xl bg-white/95 text-brand shadow-sm" aria-hidden>{c.key === "cleaning" ? <Sparkles className="size-4" /> : c.icon === "store" ? <Store className="size-4" /> : <CategoryIcon name={c.icon} className="size-4" />}</span>
-                    </span>
-                  ) : null}
-                  <span className="flex flex-1 flex-col gap-1 p-3.5">
-                    <span className="text-[15px] font-extrabold leading-snug text-ink group-hover:text-brand transition-colors">{c.name}</span>
-                    <span className="mt-auto flex items-center justify-between gap-1 pt-1 text-xs font-bold text-brand">
-                      <span className="truncate">{c.price}</span>
-                      <ArrowRight className="size-3.5 shrink-0 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-      ) : null}
 
       {/* Three promo panels */}
       <Reveal>

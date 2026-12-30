@@ -66,8 +66,8 @@ export function TopNav({ items }: { items: Array<{ href: string; label: string }
 /** Phone bottom tabs. Up to five items. */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const path = usePathname()
-  // The booking wizard has its own sticky bar, so the tabs step aside there.
-  if (path.startsWith("/book/")) return null
+  // Focused booking and checkout flows have their own bottom action bar, so the mobile tabs step aside there.
+  if (path.startsWith("/book/") || path.startsWith("/book-stay/") || path.startsWith("/shop/checkout")) return null
   return (
     <nav className="nav-bottom" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
       {items.map((item) => {

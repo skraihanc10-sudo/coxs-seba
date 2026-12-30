@@ -113,6 +113,7 @@
   }
   input, select, textarea, button {
     font: inherit;
+    touch-action: manipulation;
   }
 }
 
@@ -160,7 +161,7 @@
     @apply absolute inset-0 -z-10 bg-[linear-gradient(120deg,rgba(7,26,58,0.94)_0%,rgba(11,42,92,0.82)_55%,rgba(29,78,216,0.35)_100%)];
   }
   .section-head {
-    @apply mb-4 flex items-end justify-between gap-3;
+    @apply mb-3 flex items-end justify-between gap-3 md:mb-4;
   }
   .scroll-x {
     @apply flex gap-2 overflow-x-auto pb-1;
@@ -213,7 +214,7 @@
     @apply bg-[var(--danger-soft)] text-danger hover:bg-rose-200;
   }
   .field {
-    @apply h-12 w-full rounded-xl border border-line bg-paper px-3.5 text-[15px] text-ink outline-none transition placeholder:text-muted-foreground focus:border-brand focus:ring-3 focus:ring-cyan/30;
+    @apply h-11 w-full rounded-xl border border-line bg-paper px-3.5 text-[16px] text-ink outline-none transition placeholder:text-muted-foreground focus:border-brand focus:ring-3 focus:ring-cyan/30 md:h-12 md:text-[15px];
   }
   textarea.field {
     @apply h-auto min-h-24 py-3;

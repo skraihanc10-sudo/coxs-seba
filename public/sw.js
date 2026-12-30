@@ -1,6 +1,7 @@
-// HANDYO lightweight PWA Service Worker (Play Store TWA installability + clean offline screen + fast static caching)
-const CACHE = "handyo-pwa-v4"
+// HANDYO lightweight PWA Service Worker (Play Store TWA installability + clean offline screen + fast static asset caching)
+const CACHE = "handyo-pwa-v5"
 const PRECACHE = ["/offline", "/brand/icon-192.png", "/brand/icon-512.png", "/brand/icon-maskable-512.png", "/brand/logo-white.png"]
+const STATIC_ASSET_RE = /\.(?:png|jpe?g|webp|svg|ico|avif|woff2?)$/i
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -31,7 +32,12 @@ self.addEventListener("fetch", (event) => {
     return
   }
 
-  if (url.pathname.startsWith("/brand/") || url.pathname.startsWith("/services/") || url.pathname.startsWith("/demo/")) {
+  // Only cache immutable static media files — NEVER Next.js HTML or ?_rsc= route payloads (such as /services/laundry).
+  if (
+    !url.search &&
+    STATIC_ASSET_RE.test(url.pathname) &&
+    (url.pathname.startsWith("/brand/") || url.pathname.startsWith("/services/") || url.pathname.startsWith("/demo/"))
+  ) {
     event.respondWith(
       caches.match(req).then((hit) => {
         const net = fetch(req)

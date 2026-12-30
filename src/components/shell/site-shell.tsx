@@ -63,7 +63,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="site-header">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4 md:gap-4 md:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-16 md:gap-4 md:px-6">
           <Link href="/" aria-label={`${brand.name} ${pick(locale, "হোম", "home")}`}>
             <Logo bn={bn} short light />
           </Link>
@@ -101,10 +101,10 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-10 md:px-6 md:pt-8 md:pb-16">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-3 pt-3 pb-10 sm:px-4 md:px-6 md:pt-7 md:pb-16">{children}</main>
 
-      <footer className="navy-glow mt-12 rounded-none" aria-label={pick(locale, "ফুটার", "Footer")}>
-        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.9fr_1.05fr_1.2fr] md:px-6 md:py-14">
+      <footer className="navy-glow mt-8 rounded-none md:mt-12" aria-label={pick(locale, "ফুটার", "Footer")}>
+        <div className="relative mx-auto grid max-w-6xl gap-7 px-4 py-8 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.9fr_1.05fr_1.2fr] md:gap-8 md:px-6 md:py-14">
           <div>
             <Logo bn={bn} light />
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/75">{bn ? brand.taglineBn : brand.tagline}</p>

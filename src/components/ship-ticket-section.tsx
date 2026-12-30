@@ -540,11 +540,11 @@ export function ShipTicketSection({
   const displayError = clientError || (!actionState.ok ? actionState.error : "")
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 md:space-y-8">
       {/* 1. Flagship Hero + YOUR JOURNEY Boarding-Pass Card (1:1 stnijhumdwipship.com inside HANDYO theme) */}
       <section
         aria-labelledby="cat-title"
-        className="relative overflow-hidden rounded-[2rem] bg-navy text-white shadow-[0_24px_60px_rgba(6,21,46,0.28)] ring-1 ring-white/15"
+        className="relative overflow-hidden rounded-2xl bg-navy text-white shadow-[0_20px_50px_rgba(6,21,46,0.26)] ring-1 ring-white/15 md:rounded-[2rem] md:shadow-[0_24px_60px_rgba(6,21,46,0.28)]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={shipImage} alt="ST. Nijhum Dwip Cruise" className="absolute inset-0 h-full w-full object-cover" />
@@ -553,30 +553,30 @@ export function ShipTicketSection({
           aria-hidden
         />
 
-        <div className="relative grid gap-6 p-5 md:grid-cols-[1.08fr_0.92fr] md:items-center md:p-8 lg:p-10">
+        <div className="relative grid gap-4 p-3.5 sm:p-5 md:grid-cols-[1.08fr_0.92fr] md:items-center md:gap-6 md:p-8 lg:p-10">
           {/* Left: Official Season & Headline */}
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/services"
-                className="glass inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-white transition hover:bg-white hover:text-ink"
+                className="glass inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white hover:text-ink sm:px-3"
               >
                 <ArrowLeft className="size-3.5" aria-hidden /> {T("সব সেবা", "All services")}
               </Link>
-              <span className="pill inline-flex items-center gap-1.5 bg-cyan/20 text-cyan ring-1 ring-cyan/40 backdrop-blur-md">
+              <span className="pill inline-flex items-center gap-1.5 bg-cyan/20 text-[11px] text-cyan ring-1 ring-cyan/40 backdrop-blur-md">
                 <BadgeCheck className="size-3.5" aria-hidden />
                 {T("ট্যুরিস্ট সিজন ২০২৬–২০২৭", "TOURIST SEASON 2026–2027")}
               </span>
             </div>
 
             <div>
-              <h1 id="cat-title" className="display text-3xl leading-[1.1] text-white md:text-5xl">
+              <h1 id="cat-title" className="display text-2xl leading-[1.12] text-white sm:text-3xl md:text-5xl">
                 {T("ST. Nijhum Dwip Cruise", "ST. Nijhum Dwip Cruise")}
               </h1>
-              <p className="mt-2 text-lg font-bold text-cyan md:text-xl">
+              <p className="mt-1 text-sm font-bold text-cyan sm:mt-2 sm:text-lg md:text-xl">
                 {T("সেন্ট মার্টিন দ্বীপে দ্রুত ও আরামদায়ক সমুদ্রযাত্রা।", "Your fast track to the island.")}
               </p>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85">
+              <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-white/85 sm:block">
                 {T(
                   "কক্সবাজার – সেন্ট মার্টিন – কক্সবাজার। অফিসিয়াল পার্টনার এসটি নিঝুম দ্বীপ ক্রুজের আসা-যাওয়া (Round Trip), একমুখী (One Way) এবং এক্সট্রা স্ট্যান্ডিং টিকিট (শুধুমাত্র আসা-যাওয়া) বুক করুন কোনো অগ্রিম অনলাইন পেমেন্ট ছাড়াই।",
                   "Cox's Bazar – Saint Martin – Cox's Bazar. Book official ST. Nijhum Dwip Cruise Round Trip, One Way, or Standing tickets (Round Trip ONLY) online with zero upfront payment.",
@@ -584,20 +584,20 @@ export function ShipTicketSection({
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="flex flex-wrap gap-2 pt-0.5 sm:gap-2.5 sm:pt-1">
               <button
                 type="button"
                 onClick={scrollToWizard}
-                className="btn-cyan inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-extrabold"
+                className="btn-cyan inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-extrabold sm:h-12 sm:flex-none sm:px-6"
               >
                 <Ticket className="size-4" aria-hidden /> {T("টিকিট বুক করুন", "Book a ticket")}{" "}
                 <ArrowRight className="size-4" aria-hidden />
               </button>
               <a
                 href={telHref(helpline)}
-                className="glass inline-flex h-12 items-center gap-2 rounded-xl px-4 text-sm font-extrabold text-white transition hover:bg-white hover:text-ink"
+                className="glass inline-flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold text-white transition hover:bg-white hover:text-ink sm:h-12 sm:gap-2 sm:px-4 sm:text-sm"
               >
-                <Phone className="size-4 text-cyan" aria-hidden /> {helpline}
+                <Phone className="size-4 text-cyan" aria-hidden /> <span className="hidden sm:inline">{helpline}</span><span className="sm:hidden">{T("কল", "Call")}</span>
               </a>
               <a
                 href={whatsappHref(
@@ -609,7 +609,7 @@ export function ShipTicketSection({
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="glass inline-flex h-12 items-center gap-2 rounded-xl px-4 text-sm font-extrabold text-white transition hover:bg-emerald-500 hover:text-white"
+                className="glass inline-flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold text-white transition hover:bg-emerald-500 hover:text-white sm:h-12 sm:gap-2 sm:px-4 sm:text-sm"
               >
                 <MessageCircle className="size-4 text-emerald-300" aria-hidden /> {T("হোয়াটসঅ্যাপ", "WhatsApp")}
               </a>
@@ -617,47 +617,47 @@ export function ShipTicketSection({
           </div>
 
           {/* Right: Crisp White YOUR JOURNEY Boarding-Pass Card (Exact stnijhumdwipship.com layout) */}
-          <div className="relative overflow-hidden rounded-[1.6rem] bg-white text-ink shadow-[0_22px_50px_rgba(6,21,46,0.3)] ring-1 ring-white/40">
-            <div className="p-5 sm:p-6">
+          <div className="relative overflow-hidden rounded-2xl bg-white text-ink shadow-[0_18px_40px_rgba(6,21,46,0.28)] ring-1 ring-white/40 sm:rounded-[1.6rem]">
+            <div className="p-3.5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-extrabold tracking-[0.14em] text-brand uppercase">
+                <span className="text-[10.5px] font-extrabold tracking-[0.12em] text-brand uppercase sm:text-[11px]">
                   {T("আপনার যাত্রা · YOUR JOURNEY", "YOUR JOURNEY")}
                 </span>
-                <span className="pill bg-emerald-100 text-[11px] font-extrabold text-emerald-800">
+                <span className="pill bg-emerald-100 text-[10.5px] font-extrabold text-emerald-800 sm:text-[11px]">
                   <Users className="size-3" aria-hidden />{" "}
                   {T(`দৈনিক ${num(dailyLimit, locale)} সিট`, `${dailyLimit} seats / date`)}
                 </span>
               </div>
 
               {/* FROM -> TO */}
-              <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+              <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:mt-4 sm:gap-3">
                 <div>
-                  <p className="text-[10px] font-extrabold tracking-[0.12em] text-muted-foreground uppercase">
+                  <p className="text-[10px] font-extrabold tracking-[0.1em] text-muted-foreground uppercase">
                     {T("যাত্রা শুরু · FROM", "FROM")}
                   </p>
-                  <p className="mt-0.5 text-lg font-extrabold leading-tight text-ink sm:text-xl">
+                  <p className="mt-0.5 text-base font-extrabold leading-tight text-ink sm:text-xl">
                     {T("কক্সবাজার", "Cox's Bazar")}
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                  <p className="mt-0.5 text-[11px] font-medium text-muted-foreground sm:text-xs">
                     {T("নুনিয়ারছড়া (BIWTA) ঘাট", "Nuniachora (BIWTA) Ghat")}
                   </p>
                 </div>
 
-                <div className="flex flex-col items-center gap-1 px-1">
-                  <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-brand ring-1 ring-brand/20">
+                <div className="flex flex-col items-center gap-0.5 px-1 sm:gap-1">
+                  <span className="grid size-8 place-items-center rounded-full bg-brand-soft text-brand ring-1 ring-brand/20 sm:size-9">
                     <Ship className="size-4" aria-hidden />
                   </span>
                   <span className="text-[10px] font-extrabold text-brand">~4.5h</span>
                 </div>
 
                 <div className="text-right">
-                  <p className="text-[10px] font-extrabold tracking-[0.12em] text-muted-foreground uppercase">
+                  <p className="text-[10px] font-extrabold tracking-[0.1em] text-muted-foreground uppercase">
                     {T("গন্তব্য · TO", "TO")}
                   </p>
-                  <p className="mt-0.5 text-lg font-extrabold leading-tight text-ink sm:text-xl">
+                  <p className="mt-0.5 text-base font-extrabold leading-tight text-ink sm:text-xl">
                     {T("সেন্ট মার্টিন", "Saint Martin")}
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                  <p className="mt-0.5 text-[11px] font-medium text-muted-foreground sm:text-xs">
                     {T("সেন্ট মার্টিন জেটি ঘাট", "Saint Martin Jetty")}
                   </p>
                 </div>
@@ -671,36 +671,36 @@ export function ShipTicketSection({
               <span className="size-5 translate-x-2.5 rounded-full bg-[#0a2352]" aria-hidden />
             </div>
 
-            <div className="space-y-3.5 p-5 sm:p-6">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-canvas px-3 py-2.5">
-                  <p className="text-[10px] font-extrabold tracking-[0.1em] text-muted-foreground uppercase">
-                    {T("ছাড়ার সময় · DEPARTURE", "DEPARTURE")}
+            <div className="space-y-2.5 p-3.5 sm:space-y-3.5 sm:p-6">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                <div className="rounded-xl bg-canvas px-2.5 py-2 sm:px-3 sm:py-2.5">
+                  <p className="text-[10px] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">
+                    {T("ছাড়ার সময়", "DEPARTURE")}
                   </p>
                   <p className="mt-0.5 text-sm font-extrabold text-ink sm:text-base">
                     {T("সকাল ৭:০০", "7:00 AM")}
                   </p>
                 </div>
-                <div className="rounded-xl bg-canvas px-3 py-2.5">
-                  <p className="text-[10px] font-extrabold tracking-[0.1em] text-muted-foreground uppercase">
+                <div className="rounded-xl bg-canvas px-2.5 py-2 sm:px-3 sm:py-2.5">
+                  <p className="text-[10px] font-extrabold tracking-[0.08em] text-muted-foreground uppercase">
                     {T("জাহাজ · SHIP", "SHIP")}
                   </p>
                   <p className="mt-0.5 text-sm font-extrabold text-ink sm:text-base">
-                    {T("এসি (Air-conditioned)", "Air-conditioned (AC)")}
+                    {T("এসি (AC)", "Air-conditioned (AC)")}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-brand-soft/75 px-3.5 py-2.5 ring-1 ring-brand/15">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-brand-soft/75 px-3 py-2 ring-1 ring-brand/15 sm:px-3.5 sm:py-2.5">
                 <div>
-                  <p className="text-[10px] font-extrabold tracking-[0.1em] text-brand uppercase">
-                    {T("রিপোর্টিং সময় · REPORTING TIME", "REPORTING TIME")}
+                  <p className="text-[10px] font-extrabold tracking-[0.08em] text-brand uppercase">
+                    {T("রিপোর্টিং সময়", "REPORTING TIME")}
                   </p>
                   <p className="mt-0.5 text-xs font-bold text-ink sm:text-sm">
                     {T("জাহাজ ছাড়ার কমপক্ষে ১ ঘণ্টা আগে", "At least 1 hour before departure")}
                   </p>
                 </div>
-                <Clock3 className="size-5 shrink-0 text-brand" aria-hidden />
+                <Clock3 className="size-4 shrink-0 text-brand sm:size-5" aria-hidden />
               </div>
 
               {/* Live selected-date availability preview */}
@@ -729,17 +729,17 @@ export function ShipTicketSection({
       </section>
 
       {/* 2. Perforated Ticket-Stub Seating Classes & Fares (3-Column Grid matching stnijhumdwipship.com) */}
-      <section aria-labelledby="fares-heading" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section aria-labelledby="fares-heading" className="space-y-3 md:space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
           <div>
             <p className="eyebrow">{T("অফিশিয়াল ভাড়া তালিকা", "OFFICIAL FARES")}</p>
-            <h2 id="fares-heading" className="display mt-1 text-2xl text-ink md:text-3xl">
-              {T("সিট ক্লাস ও ভাড়া (Seating classes & fares)", "Seating classes & fares")}
+            <h2 id="fares-heading" className="display mt-0.5 text-xl text-ink md:mt-1 md:text-3xl">
+              {T("সিট ক্লাস ও ভাড়া", "Seating classes & fares")}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
               {T(
-                "সবগুলো ক্লাসেই সরাসরি অফিশিয়াল রেট। স্ট্যান্ডিং টিকিট শুধুমাত্র আসা-যাওয়া (Round Trip)-এর জন্য — একমুখী স্ট্যান্ডিং নেই।",
-                "Official fares across all 7 classes. Standing ticket (৳2,200) is strictly Round Trip ONLY — not available for One Way.",
+                "সবগুলো ক্লাসেই সরাসরি অফিশিয়াল রেট। স্ট্যান্ডিং টিকিট শুধুমাত্র আসা-যাওয়া (Round Trip)-এর জন্য।",
+                "Official fares across all 7 classes. Standing ticket (৳2,200) is strictly Round Trip ONLY.",
               )}
             </p>
           </div>
@@ -988,17 +988,17 @@ export function ShipTicketSection({
             className="card overflow-hidden shadow-[0_20px_50px_rgba(6,21,46,0.1)]"
           >
             {/* Wizard Top Header + Dynamic 3-Step / 4-Step Progress Bar */}
-            <div className="border-b border-line bg-[linear-gradient(135deg,#06152e_0%,#0b2e7a_60%,#1259e8_120%)] px-5 py-5 text-white md:px-7">
+            <div className="border-b border-line bg-[linear-gradient(135deg,#06152e_0%,#0b2e7a_60%,#1259e8_120%)] px-4 py-3.5 text-white sm:px-5 sm:py-5 md:px-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-extrabold tracking-[0.14em] text-cyan uppercase">
+                  <p className="text-[10.5px] font-extrabold tracking-[0.12em] text-cyan uppercase sm:text-[11px]">
                     {T("ST. NIJHUM DWIP CRUISE · অনলাইন বুকিং", "ST. NIJHUM DWIP CRUISE · BOOK A TICKET")}
                   </p>
-                  <h2 className="display mt-0.5 text-xl text-white md:text-2xl">
+                  <h2 className="display mt-0.5 text-lg text-white sm:text-xl md:text-2xl">
                     {T("ধাপে ধাপে টিকিট বুক করুন", "Book a ticket")}
                   </h2>
                 </div>
-                <span className="pill bg-white/15 text-white ring-1 ring-white/25">
+                <span className="pill bg-white/15 text-[11px] text-white ring-1 ring-white/25 sm:text-xs">
                   {T(
                     `ধাপ ${num(currentStepIdx + 1, locale)} / ${num(steps.length, locale)} · ${steps[currentStepIdx]?.label ?? ""}`,
                     `Step ${currentStepIdx + 1} of ${steps.length} · ${steps[currentStepIdx]?.label ?? ""}`,

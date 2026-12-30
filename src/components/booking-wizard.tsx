@@ -174,7 +174,7 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
     : [T("সেবা ও অপশন", "Service & options"), T("ঠিকানা ও সময়", "Address & time"), T("নিশ্চিত করুন", "Confirm")]
 
   return (
-    <ActionForm action={createBookingAction} resetOnSuccess={false} className="pb-6">
+    <ActionForm action={createBookingAction} resetOnSuccess={false} className="pb-24 md:pb-6">
       <input type="hidden" name="offeringId" value={offering.id} />
       <input type="hidden" name="areaId" value={areaId} />
       <input type="hidden" name="visitDate" value={visitDate} />
@@ -190,15 +190,15 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
       {vehicle && route ? <input type="hidden" name="routeId" value={route.id} /> : null}
 
       {/* Stepper */}
-      <ol className="mb-5 grid grid-cols-3 gap-2">
+      <ol className="mb-3.5 grid grid-cols-3 gap-1.5 md:mb-5 md:gap-2">
         {stepTitles.map((label, i) => {
           const n = i + 1
           return (
-            <li key={label} className="flex items-center gap-2 text-xs font-bold">
-              <span className={`grid size-7 shrink-0 place-items-center rounded-full ${n < step ? "bg-ok text-white" : n === step ? "bg-brand text-white" : "bg-line text-muted-foreground"}`}>
-                {n < step ? <Check className="size-4" /> : n}
+            <li key={label} className="flex items-center gap-1.5 text-[11px] font-bold sm:gap-2 sm:text-xs">
+              <span className={`grid size-6 shrink-0 place-items-center rounded-full sm:size-7 ${n < step ? "bg-ok text-white" : n === step ? "bg-brand text-white" : "bg-line text-muted-foreground"}`}>
+                {n < step ? <Check className="size-3.5 sm:size-4" /> : num(n, locale)}
               </span>
-              <span className={n === step ? "text-ink" : "text-muted-foreground"}>{label}</span>
+              <span className={`truncate ${n === step ? "text-ink" : "text-muted-foreground"}`}>{label}</span>
             </li>
           )
         })}
@@ -490,32 +490,34 @@ export function BookingWizard({ locale, shop, category, offering, areas, slots, 
 
       {problem ? <p role="alert" className="mt-3 rounded-xl bg-[var(--danger-soft)] px-3.5 py-2.5 text-sm font-semibold text-danger">{problem}</p> : null}
 
-      {/* Inline price summary + step action card (sits cleanly right below the form, never detached at bottom edge) */}
-      <div className="card mt-4 flex flex-wrap items-center justify-between gap-3 bg-[linear-gradient(135deg,#ffffff,#f4f8ff)] p-4 shadow-[0_12px_30px_rgba(6,21,46,0.08)] ring-1 ring-brand/15">
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-            {shipTicket ? T("মোট ভাড়া", "Total fare") : quote ? T("আনুমানিক", "Estimate") : T("আনুমানিক দাম", "Estimated price")}
-          </p>
-          <p className="text-xl font-extrabold text-ink">
-            {quote && !offering.price ? T("দেখে জানাব", "Quoted on site") : discount ? <><span className="mr-2 text-sm font-semibold text-muted-foreground line-through">{taka(price.total, locale)}</span>{taka(payable, locale)}</> : taka(price.total, locale)}
-            {!shipTicket && area?.charge ? <span className="ml-1.5 text-xs font-semibold text-muted-foreground">({rental ? T("পিকআপ চার্জসহ", "incl. pickup charge") : T("ভিজিট চার্জসহ", "incl. visit charge")})</span> : null}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {step > 1 ? (
-            <button type="button" onClick={() => { setProblem(""); setStep((s) => s - 1) }} className="btn-ghost h-11 px-4 text-sm" aria-label="Back">
-              <ChevronLeft className="size-4" /> {T("পেছনে", "Back")}
-            </button>
-          ) : null}
-          {step < 3 ? (
-            <button type="button" onClick={next} className="btn-primary h-11 px-6 text-sm font-extrabold">
-              {shipTicket && step === 1 ? T("যাত্রীর তথ্য দিন →", "Continue →") : T("পরের ধাপ →", "Next →")}
-            </button>
-          ) : (
-            <SubmitButton className="btn-primary h-11 px-6 text-sm font-extrabold" pendingText={T("বুক হচ্ছে…", "Booking…")}>
-              {T("বুকিং নিশ্চিত করুন", "Confirm booking")}
-            </SubmitButton>
-          )}
+      {/* Sticky thumb-friendly bar on mobile (BottomNav steps aside on /book/*); clean inline card on desktop */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-3.5 pt-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))] shadow-[0_-10px_28px_rgba(6,21,46,0.1)] backdrop-blur md:static md:mt-4 md:rounded-2xl md:border-0 md:bg-[linear-gradient(135deg,#ffffff,#f4f8ff)] md:p-4 md:shadow-[0_12px_30px_rgba(6,21,46,0.08)] md:ring-1 md:ring-brand/15">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <p className="text-[10.5px] font-bold tracking-wide text-muted-foreground uppercase sm:text-[11px]">
+              {shipTicket ? T("মোট ভাড়া", "Total fare") : quote ? T("আনুমানিক", "Estimate") : T("আনুমানিক দাম", "Estimated price")}
+            </p>
+            <p className="truncate text-lg font-extrabold text-ink sm:text-xl">
+              {quote && !offering.price ? T("দেখে জানাব", "Quoted on site") : discount ? <><span className="mr-1.5 text-xs font-semibold text-muted-foreground line-through sm:mr-2 sm:text-sm">{taka(price.total, locale)}</span>{taka(payable, locale)}</> : taka(price.total, locale)}
+              {!shipTicket && area?.charge ? <span className="ml-1 hidden text-xs font-semibold text-muted-foreground sm:inline">({rental ? T("পিকআপ চার্জসহ", "incl. pickup charge") : T("ভিজিট চার্জসহ", "incl. visit charge")})</span> : null}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {step > 1 ? (
+              <button type="button" onClick={() => { setProblem(""); setStep((s) => s - 1) }} className="btn-ghost h-11 px-3 text-sm sm:px-4" aria-label="Back">
+                <ChevronLeft className="size-4" /> <span className="hidden sm:inline">{T("পেছনে", "Back")}</span>
+              </button>
+            ) : null}
+            {step < 3 ? (
+              <button type="button" onClick={next} className="btn-primary h-11 px-5 text-sm font-extrabold sm:px-6">
+                {shipTicket && step === 1 ? T("যাত্রীর তথ্য দিন →", "Continue →") : T("পরের ধাপ →", "Next →")}
+              </button>
+            ) : (
+              <SubmitButton className="btn-primary h-11 px-5 text-sm font-extrabold sm:px-6" pendingText={T("বুক হচ্ছে…", "Booking…")}>
+                {T("বুকিং নিশ্চিত করুন", "Confirm booking")}
+              </SubmitButton>
+            )}
+          </div>
         </div>
       </div>
     </ActionForm>

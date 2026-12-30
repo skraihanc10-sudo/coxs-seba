@@ -52,20 +52,11 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
   const current = stores.find((s) => s.id === storeId)
 
   return (
-    <div className="pb-20">
-      <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
-        <Truck className="size-4" aria-hidden />
-        {laundry ? (
-          <span>{T(`কাপড় বেছে প্রতিটার সার্ভিস দিন (ওয়াশ ও আয়রন / শুধু আয়রন / ড্রাই ক্লিন) · রাইডার পিকআপ ও ফেরত ${rules.delivery ? taka(rules.delivery, locale) : "ফ্রি"}${rules.freeAbove && rules.delivery ? ` (${taka(rules.freeAbove, locale)}-এর ওপরে ফ্রি)` : ""}${rules.minOrder ? ` · ন্যূনতম অর্ডার ${taka(rules.minOrder, locale)}` : ""} · কাপড় ফেরত পেয়ে টাকা দিন`, `Pick garments and a service for each (wash & iron / iron only / dry clean) · rider pickup & return ${rules.delivery ? taka(rules.delivery, locale) : "free"}${rules.freeAbove && rules.delivery ? ` (free above ${taka(rules.freeAbove, locale)})` : ""}${rules.minOrder ? ` · minimum order ${taka(rules.minOrder, locale)}` : ""} · pay when your clothes come back`)}</span>
-        ) : (
-        <span>{T(`সরাসরি কক্সবাজার থেকে সারা দেশে কুরিয়ার · ডেলিভারি চার্জ ${taka(rules.delivery, locale)} প্রতি পার্সেল${rules.freeAbove ? ` (${taka(rules.freeAbove, locale)}-এর ওপরে ফ্রি)` : ""} · ন্যূনতম অর্ডার ${taka(rules.minOrder, locale)} · পণ্য হাতে পেয়ে টাকা দিন`, `Courier from Cox's Bazar to anywhere in Bangladesh · delivery ${taka(rules.delivery, locale)} per parcel${rules.freeAbove ? ` (free above ${taka(rules.freeAbove, locale)})` : ""} · minimum order ${taka(rules.minOrder, locale)} · pay on delivery`)}</span>
-        )}
-      </div>
-
+    <div className={count > 0 ? "pb-20" : "pb-4"}>
       {stores.length > 1 ? (
-        <section className="mb-4">
-          <p className="mb-2 text-xs font-extrabold text-muted-foreground uppercase">{T(laundry ? "লন্ড্রি বেছে নিন" : "দোকান বেছে নিন", laundry ? "Pick a laundry" : "Pick a store")}</p>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("দোকান", "Stores")}>
+        <section className="mb-3">
+          <p className="mb-1.5 text-[11px] font-extrabold text-muted-foreground uppercase">{T(laundry ? "লন্ড্রি বেছে নিন" : "দোকান বেছে নিন", laundry ? "Pick a laundry" : "Pick a store")}</p>
+          <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("দোকান", "Stores")}>
             <button type="button" role="tab" aria-selected={!storeId} onClick={() => { setStoreId(""); setGroupId("") }} className="chip shrink-0" data-on={!storeId}><Store className="mr-1 size-3.5" aria-hidden /> {T("সব দোকান", "All stores")}</button>
             {stores.map((s) => (
               <button key={s.id} type="button" role="tab" aria-selected={storeId === s.id} onClick={() => { setStoreId(s.id); setGroupId("") }} className="chip shrink-0" data-on={storeId === s.id}>
@@ -77,25 +68,25 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
               </button>
             ))}
           </div>
-          {current ? <p className="mt-2 text-sm text-muted-foreground">{T(`${current.name}-এর সব পণ্য দেখছেন। এক দোকানের সব পণ্য এক পার্সেলে আসে।`, `Showing everything from ${current.name}. Items from one store ship as one parcel.`)}</p> : null}
+          {current ? <p className="mt-1.5 text-xs text-muted-foreground sm:text-sm">{T(`${current.name}-এর সব পণ্য দেখছেন। এক দোকানের সব পণ্য এক পার্সেলে আসে।`, `Showing everything from ${current.name}. Items from one store ship as one parcel.`)}</p> : null}
         </section>
       ) : null}
 
       {used.length > 1 ? (
         laundry ? (
-          <section className="mb-4" aria-label={T("লন্ড্রি ক্যাটাগরি", "Laundry categories")}>
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-xs font-extrabold tracking-wide text-muted-foreground uppercase">{T("ক্যাটাগরি বেছে নিন", "Choose category")}</p>
+          <section className="mb-3" aria-label={T("লন্ড্রি ক্যাটাগরি", "Laundry categories")}>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-[11px] font-extrabold tracking-wide text-muted-foreground uppercase sm:text-xs">{T("ক্যাটাগরি বেছে নিন", "Choose category")}</p>
               <button
                 type="button"
                 onClick={() => setGroupId("")}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition ${!groupId ? "bg-brand text-white shadow-sm" : "bg-canvas text-ink hover:bg-brand-soft hover:text-brand"}`}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold transition sm:gap-1.5 sm:px-3 sm:text-xs ${!groupId ? "bg-brand text-white shadow-sm" : "bg-canvas text-ink hover:bg-brand-soft hover:text-brand"}`}
               >
                 <LayoutGrid className="size-3.5" aria-hidden />
                 {T(`সবগুলো (${num(byStore.length, locale)})`, `All (${byStore.length})`)}
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="tablist" aria-label={T("লন্ড্রি ক্যাটাগরি", "Laundry categories")}>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5" role="tablist" aria-label={T("লন্ড্রি ক্যাটাগরি", "Laundry categories")}>
               {used.map((g) => {
                 const active = groupId === g.id
                 const cnt = byStore.filter((p) => p.groupId === g.id).length
@@ -115,28 +106,28 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
                     role="tab"
                     aria-selected={active}
                     onClick={() => setGroupId(active ? "" : g.id)}
-                    className={`group flex items-center gap-3 rounded-2xl border p-3 text-left transition-all ${
+                    className={`group flex items-center gap-2 rounded-xl border p-2.5 text-left transition-all sm:gap-3 sm:rounded-2xl sm:p-3 ${
                       active
                         ? "border-brand bg-brand text-white shadow-[0_10px_24px_rgba(0,119,204,0.28)]"
                         : "border-line bg-paper text-ink shadow-xs hover:border-brand/50 hover:bg-brand-soft/40"
                     }`}
                   >
                     <span
-                      className={`grid size-11 shrink-0 place-items-center rounded-xl ring-1 transition ${
+                      className={`grid size-9 shrink-0 place-items-center rounded-xl ring-1 transition sm:size-11 ${
                         active ? "bg-white/18 text-white ring-white/25" : meta.tint
                       }`}
                       aria-hidden
                     >
-                      <Icon className="size-5" />
+                      <Icon className="size-4 sm:size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-1">
-                        <span className="truncate text-[15px] font-extrabold leading-tight">{g.name}</span>
-                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums ${active ? "bg-white/20 text-white" : "bg-canvas text-muted-foreground"}`}>
+                        <span className="truncate text-[14px] font-extrabold leading-tight sm:text-[15px]">{g.name}</span>
+                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums sm:text-[11px] ${active ? "bg-white/20 text-white" : "bg-canvas text-muted-foreground"}`}>
                           {num(cnt, locale)}
                         </span>
                       </span>
-                      <span className={`mt-0.5 block truncate text-[11.5px] font-medium ${active ? "text-white/85" : "text-muted-foreground"}`}>
+                      <span className={`mt-0.5 block truncate text-[11px] font-medium sm:text-[11.5px] ${active ? "text-white/85" : "text-muted-foreground"}`}>
                         {T(meta.subBn, meta.subEn)}
                       </span>
                     </span>
@@ -146,7 +137,7 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
             </div>
           </section>
         ) : (
-          <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("পণ্যের ধরন", "Product group")}>
+          <div className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("পণ্যের ধরন", "Product group")}>
             <button type="button" role="tab" aria-selected={!groupId} onClick={() => setGroupId("")} className="chip shrink-0" data-on={!groupId}>{T("সব", "All")}</button>
             {used.map((g) => (
               <button key={g.id} type="button" role="tab" aria-selected={groupId === g.id} onClick={() => setGroupId(g.id)} className="chip shrink-0" data-on={groupId === g.id}>{g.name}</button>
@@ -155,7 +146,7 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
         )
       ) : null}
 
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input
@@ -163,7 +154,7 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={T(laundry ? "কাপড় খুঁজুন (যেমন: শার্ট, শাড়ি, কম্বল)..." : "পণ্য খুঁজুন (যেমন: লইট্টা, বালাচাও, আচার, কম্বো)...", laundry ? "Search garments (shirt, saree, blanket)..." : "Search products (shutki, balachao, achar, combo)...")}
-            className="field h-10 pr-9 pl-10 text-sm"
+            className="field h-10 pr-9 pl-10 text-[16px] sm:text-sm"
             aria-label={T("পণ্য খুঁজুন", "Search products")}
           />
           {query ? (
@@ -173,7 +164,7 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
           ) : null}
         </div>
         {!laundry ? (
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "default" | "low" | "high")} className="field h-10 w-full text-sm sm:w-48" aria-label={T("সাজান", "Sort by")}>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "default" | "low" | "high")} className="field h-10 w-full text-[16px] sm:w-48 sm:text-sm" aria-label={T("সাজান", "Sort by")}>
             <option value="default">{T("জনপ্রিয় অনুযায়ী", "Featured")}</option>
             <option value="low">{T("কম দাম → বেশি দাম", "Price: Low to High")}</option>
             <option value="high">{T("বেশি দাম → কম দাম", "Price: High to Low")}</option>
@@ -186,13 +177,23 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
           {list.map((p) => <LaundryLine key={p.id} p={p} locale={locale} inCart={(id) => cart.find((c) => c.variantId === id)?.qty ?? 0} onAdd={(v) => add(v.id, p.id, 1)} onQty={(v, q) => setQty(v.id, q)} />)}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
           {list.map((p) => <ProductCard key={p.id} p={p} locale={locale} laundry={laundry} onAdd={(v) => add(v.id, p.id, 1)} onStore={() => { setStoreId(p.storeId ?? ""); setGroupId("") }} />)}
         </div>
       )}
 
+      {/* Delivery / Pickup policy banner placed cleanly BELOW the items so mobile users see categories & products first */}
+      <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-amber-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-amber-900 sm:items-center sm:px-4 sm:text-sm">
+        <Truck className="mt-0.5 size-4 shrink-0 sm:mt-0" aria-hidden />
+        {laundry ? (
+          <span>{T(`কাপড় বেছে প্রতিটার সার্ভিস দিন (ওয়াশ ও আয়রন / শুধু আয়রন / ড্রাই ক্লিন) · রাইডার পিকআপ ও ফেরত ${rules.delivery ? taka(rules.delivery, locale) : "ফ্রি"}${rules.freeAbove && rules.delivery ? ` (${taka(rules.freeAbove, locale)}-এর ওপরে ফ্রি)` : ""}${rules.minOrder ? ` · ন্যূনতম অর্ডার ${taka(rules.minOrder, locale)}` : ""} · কাপড় ফেরত পেয়ে টাকা দিন`, `Pick garments and a service for each (wash & iron / iron only / dry clean) · rider pickup & return ${rules.delivery ? taka(rules.delivery, locale) : "free"}${rules.freeAbove && rules.delivery ? ` (free above ${taka(rules.freeAbove, locale)})` : ""}${rules.minOrder ? ` · minimum order ${taka(rules.minOrder, locale)}` : ""} · pay when your clothes come back`)}</span>
+        ) : (
+          <span>{T(`সরাসরি কক্সবাজার থেকে সারা দেশে কুরিয়ার · ডেলিভারি চার্জ ${taka(rules.delivery, locale)} প্রতি পার্সেল${rules.freeAbove ? ` (${taka(rules.freeAbove, locale)}-এর ওপরে ফ্রি)` : ""} · ন্যূনতম অর্ডার ${taka(rules.minOrder, locale)} · পণ্য হাতে পেয়ে টাকা দিন`, `Courier from Cox's Bazar to anywhere in Bangladesh · delivery ${taka(rules.delivery, locale)} per parcel${rules.freeAbove ? ` (free above ${taka(rules.freeAbove, locale)})` : ""} · minimum order ${taka(rules.minOrder, locale)} · pay on delivery`)}</span>
+        )}
+      </div>
+
       {laundry ? null : (
-        <Link href={partnerHref} className="card mt-6 flex items-center justify-between gap-3 bg-brand-soft p-4 transition hover:ring-brand/40">
+        <Link href={partnerHref} className="card mt-4 flex items-center justify-between gap-3 bg-brand-soft p-4 transition hover:ring-brand/40">
           <div>
             <p className="font-extrabold text-ink">{T("আপনার শুঁটকি বা আচারের দোকান HANDYO-তে আনুন", "Bring your dried-fish or pickle store to HANDYO")}</p>
             <p className="text-sm text-muted-foreground">{T("নিজের দোকানের নামে পণ্য দিন, সারা দেশের অর্ডার পান; সাইন-আপ ফ্রি।", "List under your own store name, get orders nationwide; free to sign up.")}</p>
@@ -205,7 +206,7 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
         <div className="fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-40 border-t border-line bg-paper/95 px-4 py-2.5 shadow-[0_-8px_24px_rgba(7,26,58,0.08)] backdrop-blur md:bottom-0 md:pt-3 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <div className="mx-auto flex max-w-6xl items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold text-muted-foreground uppercase">{T(`কার্টে ${count}টা পণ্য`, `${count} item${count > 1 ? "s" : ""} in cart`)}</p>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase">{T(`কার্টে ${num(count, locale)}টা পণ্য`, `${count} item${count > 1 ? "s" : ""} in cart`)}</p>
               <p className="text-lg font-extrabold text-ink">{taka(subtotal, locale)}{subtotal < rules.minOrder ? <span className="ml-2 text-xs font-semibold text-amber-700">{T(`ন্যূনতম ${taka(rules.minOrder, locale)}`, `min ${taka(rules.minOrder, locale)}`)}</span> : null}</p>
             </div>
             <Link href="/shop/checkout" className="btn-primary h-11 px-5 md:h-12 md:px-6"><ShoppingBag className="size-4" /> {T("অর্ডার করুন", "Checkout")}</Link>
@@ -266,18 +267,18 @@ function ProductCard({ p, locale, onAdd, onStore, laundry = false }: { p: Market
   const off = v && v.oldPrice > v.price ? Math.round(((v.oldPrice - v.price) / v.oldPrice) * 100) : 0
   const soldOut = !v || v.stock === 0
   return (
-    <article className="card card-lift flex flex-col overflow-hidden p-2.5">
+    <article className="card card-lift flex flex-col overflow-hidden p-2 sm:p-2.5">
       <Link href={`/shop/${p.slug}`} className="relative block aspect-square w-full overflow-hidden rounded-xl bg-canvas" aria-label={p.name}>
         {p.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.cover} alt={p.name} className="h-full w-full object-cover transition duration-500 hover:scale-105" loading="lazy" decoding="async" />
         ) : null}
-        {p.badge ? <span className="absolute top-2 left-2 rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white">{p.badge}</span> : null}
-        {off ? <span className="absolute top-2 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">−{off}%</span> : null}
+        {p.badge ? <span className="absolute top-1.5 left-1.5 rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white sm:top-2 sm:left-2 sm:text-[11px]">{p.badge}</span> : null}
+        {off ? <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white sm:top-2 sm:right-2 sm:text-[11px]">−{num(off, locale)}%</span> : null}
       </Link>
-      <div className="flex flex-1 flex-col gap-1.5 px-0.5 pt-2.5">
+      <div className="flex flex-1 flex-col gap-1.5 px-0.5 pt-2 sm:pt-2.5">
         {p.storeName ? <button type="button" onClick={onStore} className="inline-flex items-center gap-1 self-start text-[11px] font-bold text-brand hover:underline"><Store className="size-3" aria-hidden /> {p.storeName}</button> : null}
-        <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug text-ink"><Link href={`/shop/${p.slug}`} className="hover:text-brand">{p.name}</Link></h3>
+        <h3 className="line-clamp-2 text-[14px] font-extrabold leading-snug text-ink sm:text-[15px]"><Link href={`/shop/${p.slug}`} className="hover:text-brand">{p.name}</Link></h3>
         {p.variants.length > 1 ? (
           <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="field h-9 text-xs" aria-label={T(laundry ? "সার্ভিস" : "সাইজ / ওজন", laundry ? "Service" : "Size / weight")}>
             {p.variants.map((x) => <option key={x.id} value={x.id}>{x.label} · {taka(x.price, locale)}</option>)}

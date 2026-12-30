@@ -7,7 +7,7 @@ import { checkStayAction, createStayBookingAction } from "@/actions/stays"
 import { checkCouponAction } from "@/actions/booking"
 import { sendOtpAction } from "@/actions/auth"
 import { ActionForm, SubmitButton } from "./forms"
-import { formatDay, localToday, shiftDays, taka, type Locale } from "@/lib/format"
+import { formatDay, localToday, num, shiftDays, taka, type Locale } from "@/lib/format"
 import { photoUrl } from "@/lib/vehicles"
 
 export type StayRoom = { id: string; name: string; sleeps: number; pricePerNight: number; totalRooms: number; amenities: string }
@@ -145,12 +145,11 @@ export function StayWizard({ locale, property, rooms, initialRoomId, payments, u
       <input type="hidden" name="phone" value={phone} />
       <input type="hidden" name="contactName" value={contactName} />
 
-      <ol className="mb-5 flex items-center gap-2 text-xs font-bold" aria-label={T("ধাপ", "Steps")}>
+      <ol className="mb-3.5 grid grid-cols-3 gap-1.5 text-[11px] font-bold sm:mb-5 sm:gap-2 sm:text-xs" aria-label={T("ধাপ", "Steps")}>
         {stepTitles.map((t, i) => (
-          <li key={t} className="flex items-center gap-2">
-            <span className={`grid size-7 place-items-center rounded-full ${step > i + 1 ? "bg-ok text-white" : step === i + 1 ? "bg-brand text-white" : "bg-canvas text-muted-foreground"}`}>{step > i + 1 ? <Check className="size-4" /> : i + 1}</span>
-            <span className={step === i + 1 ? "text-ink" : "text-muted-foreground"}>{t}</span>
-            {i < 2 ? <span className="mx-1 h-px w-5 bg-line" aria-hidden /> : null}
+          <li key={t} className="flex items-center gap-1.5 sm:gap-2">
+            <span className={`grid size-6 shrink-0 place-items-center rounded-full sm:size-7 ${step > i + 1 ? "bg-ok text-white" : step === i + 1 ? "bg-brand text-white" : "bg-canvas text-muted-foreground"}`}>{step > i + 1 ? <Check className="size-3.5 sm:size-4" /> : num(i + 1, locale)}</span>
+            <span className={`truncate ${step === i + 1 ? "text-ink" : "text-muted-foreground"}`}>{t}</span>
           </li>
         ))}
       </ol>

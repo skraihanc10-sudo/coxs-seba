@@ -73,7 +73,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
     <div>
       <JsonLd data={breadcrumbs([{ name: "HANDYO", path: "/" }, { name: pick(locale, "সব সেবা", "All services"), path: "/services" }])} />
       <PageHeader title={pick(locale, "সব সেবা", "All services")} sub={pick(locale, `${ofBn(shop.cityBn)} যেকোনো এলাকায় – যাচাই করা টিম ও পার্টনার, দাম আগেই লেখা।`, `Anywhere in ${shop.city}: verified team and partners, prices up front.`)} />
-      <div className="mb-5"><SearchBox locale={locale} initial={q} buttonText={t.search} /></div>
+      <div className="mb-3 md:mb-5"><SearchBox locale={locale} initial={q} buttonText={t.search} /></div>
       {needle && hits.length ? (
         <SearchResults locale={locale} q={needle} hits={hits} />
       ) : needle ? (

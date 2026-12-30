@@ -50,16 +50,16 @@ export function VehicleMarket({ locale, vehicles, types, fallback }: { locale: L
   return (
     <div>
       {used.length > 1 ? (
-        <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("গাড়ির ধরন", "Vehicle type")}>
+        <div className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:mb-4 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("গাড়ির ধরন", "Vehicle type")}>
           <button type="button" role="tab" aria-selected={!typeId} onClick={() => setTypeId("")} className="chip shrink-0" data-on={!typeId}>{T("সব", "All")}</button>
           {used.map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={typeId === t.id} onClick={() => setTypeId(t.id)} className="chip shrink-0" data-on={typeId === t.id}>{t.name}</button>
           ))}
         </div>
       ) : null}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {list.map((v) => (
-          <article key={v.id} className="card card-lift flex flex-col overflow-hidden p-3">
+          <article key={v.id} className="card card-lift flex flex-col overflow-hidden p-2.5 sm:p-3">
             <Link href={v.detailHref} className="relative block aspect-[16/10] w-full overflow-hidden rounded-2xl bg-canvas" aria-label={v.name}>
               {v.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element

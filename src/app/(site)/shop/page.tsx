@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/settings"
 import { liveProducts, liveStores, shopGroups, shopRules } from "@/lib/shop"
 import { photosOf, photoUrl } from "@/lib/vehicles"
 import { named, pick } from "@/lib/i18n"
+import { num } from "@/lib/format"
 import { pageMeta } from "@/lib/seo"
 import { PageHeader, TrustStrip } from "@/components/bits"
 import { ShopMarket } from "@/components/shop-market"
@@ -41,7 +42,7 @@ export default async function ShopIndexPage() {
       <PageHeader
         back="/"
         title={pick(locale, "দোকান: শুঁটকি, আচার ও আরও", "Shop: dried fish, pickles and more")}
-        sub={pick(locale, `${liveStoreList.length}টা পার্টনার দোকান · ${products.length}টা পণ্য · দোকান বেছে দেখুন কে কী বিক্রি করে · সারা দেশে কুরিয়ার`, `${liveStoreList.length} partner stores · ${products.length} products · pick a store to see what it sells · courier nationwide`)}
+        sub={pick(locale, `${num(liveStoreList.length, locale)}টা পার্টনার দোকান · ${num(products.length, locale)}টা পণ্য · সারা দেশে কুরিয়ার`, `${liveStoreList.length} partner stores · ${products.length} products · courier nationwide`)}
       />
       <ShopMarket
         locale={locale}

@@ -9,14 +9,15 @@ export function digits(value: string | number, locale: Locale = "bn") {
 }
 
 export function num(value: number, locale: Locale = "bn") {
-  return new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD", { maximumFractionDigits: 1 }).format(value)
+  const formatted = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD", { maximumFractionDigits: 1 }).format(value)
+  return digits(formatted, locale)
 }
 
 export function taka(amount: number, locale: Locale = "bn") {
   const formatted = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD", {
     maximumFractionDigits: 0,
   }).format(Math.round(amount))
-  return `৳${formatted}`
+  return `৳${digits(formatted, locale)}`
 }
 
 /** Today's date in Cox's Bazar (Asia/Dhaka), as YYYY-MM-DD. */

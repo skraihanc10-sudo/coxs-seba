@@ -40,9 +40,9 @@ export function StayMarket({ locale, properties, fallback }: { locale: Locale; p
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-3 flex flex-col gap-2 sm:mb-4 sm:flex-row sm:items-center sm:justify-between">
         {kinds.length > 1 ? (
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("ধরন", "Kind")}>
+          <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={T("ধরন", "Kind")}>
             <button type="button" role="tab" aria-selected={!kind} onClick={() => setKind("")} className="chip shrink-0" data-on={!kind}>{T("সব", "All")}</button>
             {kinds.map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)} className="chip shrink-0" data-on={kind === k}>{label}</button>
@@ -51,8 +51,8 @@ export function StayMarket({ locale, properties, fallback }: { locale: Locale; p
         ) : <span />}
         {areas.length > 1 ? (
           <label className="flex items-center gap-2 text-sm font-bold text-ink">
-            <MapPin className="size-4 text-brand" aria-hidden />
-            <select value={areaId} onChange={(e) => setAreaId(e.target.value)} className="field h-10 w-auto min-w-40" aria-label={T("এলাকা", "Area")}>
+            <MapPin className="size-4 shrink-0 text-brand" aria-hidden />
+            <select value={areaId} onChange={(e) => setAreaId(e.target.value)} className="field h-10 w-full sm:w-auto sm:min-w-40" aria-label={T("এলাকা", "Area")}>
               <option value="">{T("সব এলাকা", "All areas")}</option>
               {areas.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
             </select>
@@ -60,9 +60,9 @@ export function StayMarket({ locale, properties, fallback }: { locale: Locale; p
         ) : null}
       </div>
       {!list.length ? <p className="rounded-2xl bg-canvas px-4 py-3 text-sm text-muted-foreground">{T("এই ফিল্টারে কিছু নেই।", "Nothing matches this filter.")}</p> : null}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {list.map((p) => (
-          <article key={p.id} className="card card-lift group flex flex-col overflow-hidden p-3">
+          <article key={p.id} className="card card-lift group flex flex-col overflow-hidden p-2.5 sm:p-3">
             <Link href={p.href} className="relative block aspect-[16/10] w-full overflow-hidden rounded-2xl bg-canvas" aria-label={p.name}>
               {p.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
