@@ -157,7 +157,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="relative border-t border-white/10">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-white/60 md:flex-row md:items-center md:justify-between md:px-6">
-            <p>© {new Date().getFullYear()} {brand.name} · {shops.map((s) => (bn ? s.cityBn : s.city)).join(" · ")}</p>
+            <p>© {new Date().getFullYear()} {brand.name} · {shops.map((s) => (bn ? s.cityBn : s.city)).join(" · ")} · {pick(locale, "ডেভেলপ: Content Hunt", "Developed by Content Hunt")}</p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Link href="/privacy" className="hover:text-white">{pick(locale, "গোপনীয়তা নীতি", "Privacy Policy")}</Link>
               <span>·</span>

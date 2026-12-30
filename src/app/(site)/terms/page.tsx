@@ -33,7 +33,7 @@ export default async function TermsPage() {
       <Section title={pick(locale, "মূল শর্তাবলী", "Core Terms")}>
         {bn ? (
           <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-            <p><strong className="text-ink">১. সেবা ও বুকিং:</strong> HANDYO-তে প্রদর্শিত ঘরের সেবা, গাড়ি/বাইক ভাড়া, রিসোর্ট বুকিং, সেন্ট মার্টিন শিপ টিকিট এবং শুঁটকি-আচার অর্ডার আমাদের নিজস্ব টিম অথবা যাচাইকৃত পার্টনারদের মাধ্যমে সরবরাহ করা হয়।</p>
+            <p><strong className="text-ink">১. সেবা ও বুকিং:</strong> HANDYO (<strong>Content Hunt</strong> কর্তৃক ডেভেলপকৃত এবং <strong>MK Roofing LLC</strong> কর্তৃক পরিচালিত) প্ল্যাটফর্মে প্রদর্শিত ঘরের সেবা, গাড়ি/বাইক ভাড়া, রিসোর্ট বুকিং, সেন্ট মার্টিন শিপ টিকিট এবং শুঁটকি-আচার অর্ডার আমাদের নিজস্ব টিম অথবা যাচাইকৃত পার্টনারদের মাধ্যমে সরবরাহ করা হয়।</p>
             <p><strong className="text-ink">২. মূল্য ও পেমেন্ট:</strong> বুকিং কনফার্ম করার আগেই মূল্য স্পষ্টভাবে দেখানো হয়। পেমেন্ট ক্যাশ, বিকাশ বা নগদে পরিশোধযোগ্য। কোনো লুকানো চার্জ নেই।</p>
             <p><strong className="text-ink">৩. বাতিল ও রিফান্ড:</strong> কর্মী রওনা হওয়ার আগে অথবা হোটেল/শিপ টিকিট ইস্যু হওয়ার আগে বাতিল করলে সম্পূর্ণ রিফান্ড বা পুনঃনির্ধারণ করা যাবে। শিপ টিকিট ও রিসোর্ট বুকিংয়ে সংশ্লিষ্ট অপারেটরের সময়সীমা প্রযোজ্য।</p>
             <p><strong className="text-ink">৪. ব্যবহারকারীর দায়িত্ব:</strong> সঠিক মোবাইল নম্বর, ঠিকানা এবং ভদ্র আচরণ বজায় রাখা আবশ্যক। ভুয়া বুকিং বা অপব্যবহারের ক্ষেত্রে অ্যাকাউন্ট স্থগিত করা হতে পারে।</p>
@@ -42,7 +42,7 @@ export default async function TermsPage() {
           </div>
         ) : (
           <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-            <p><strong className="text-ink">1. Services &amp; Bookings:</strong> Home services, vehicle rentals, resort stays, Saint Martin ship tickets, and shop orders listed on HANDYO are fulfilled by our verified staff or approved local partners.</p>
+            <p><strong className="text-ink">1. Services &amp; Bookings:</strong> Home services, vehicle rentals, resort stays, Saint Martin ship tickets, and shop orders listed on HANDYO (developed by <strong>Content Hunt</strong> and operated by <strong>MK Roofing LLC</strong>) are fulfilled by our verified staff or approved local partners.</p>
             <p><strong className="text-ink">2. Pricing &amp; Payments:</strong> Up-front pricing is shown before confirmation. Payments may be settled via Cash, bKash, or Nagad with no hidden charges.</p>
             <p><strong className="text-ink">3. Cancellations &amp; Refunds:</strong> Bookings canceled prior to dispatch or ticket/room issuance qualify for cancellation or rescheduling. Operator cutoff rules apply to ship tickets and resort bookings.</p>
             <p><strong className="text-ink">4. User Conduct:</strong> Customers agree to provide accurate contact/address information and treat staff and partners respectfully. Fraudulent bookings may result in account suspension.</p>

@@ -36,7 +36,7 @@ export default async function PrivacyPage() {
       {bn ? (
         <Section title="সংক্ষিপ্ত বিবরণ">
           <div className="space-y-4 text-sm leading-relaxed text-ink">
-            <p><strong>HANDYO</strong> কক্সবাজার থেকে পরিচালিত একটি সেবা ও বুকিং প্ল্যাটফর্ম। এখানে ঘরের সেবা (ইলেকট্রিশিয়ান, প্লাম্বার, এসি-ফ্রিজ, ক্লিনিং, লন্ড্রি, শিফটিং), গাড়ি-বাইক ভাড়া, রিসোর্ট-হোটেল বুকিং, সেন্ট মার্টিন শিপ টিকিট এবং শুঁটকি-আচারের দোকান এক জায়গায় পাওয়া যায়। ওয়েবসাইট বা অ্যান্ড্রয়েড অ্যাপ ব্যবহার করলে আপনি এই গোপনীয়তা নীতিতে সম্মত হচ্ছেন।</p>
+            <p><strong>HANDYO</strong> (<code>https://handyo.bd</code>) — <strong>Content Hunt</strong> কর্তৃক ডেভেলপকৃত এবং <strong>MK Roofing LLC</strong> কর্তৃক পরিচালিত কক্সবাজার-ভিত্তিক একটি সেবা ও বুকিং প্ল্যাটফর্ম। এখানে ঘরের সেবা (ইলেকট্রিশিয়ান, প্লাম্বার, এসি-ফ্রিজ, ক্লিনিং, লন্ড্রি, শিফটিং), গাড়ি-বাইক ভাড়া, রিসোর্ট-হোটেল বুকিং, সেন্ট মার্টিন শিপ টিকিট এবং শুঁটকি-আচারের দোকান এক জায়গায় পাওয়া যায়। ওয়েবসাইট বা অ্যান্ড্রয়েড অ্যাপ ব্যবহার করলে আপনি এই গোপনীয়তা নীতিতে সম্মত হচ্ছেন।</p>
             <div>
               <h3 className="font-extrabold text-brand">১. আমরা কী তথ্য সংগ্রহ করি</h3>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-muted-foreground">
@@ -68,15 +68,16 @@ export default async function PrivacyPage() {
               <p className="mt-1 text-muted-foreground">HANDYO-তে বুকিং করতে কমপক্ষে ১৮ বছর বয়স হতে হয়। জেনেশুনে ১৩ বা ১৮ বছরের নিচের কারো অ্যাকাউন্ট রাখা হয় না।</p>
             </div>
             <div>
-              <h3 className="font-extrabold text-brand">৬. যোগাযোগ</h3>
+              <h3 className="font-extrabold text-brand">৬. যোগাযোগ ও প্রতিষ্ঠান</h3>
               <p className="mt-1 text-muted-foreground">{shop.nameBn} · ঠিকানা: {address} · ফোন: {phone} · ইমেইল: <a href={`mailto:${email}`} className="font-bold text-brand underline">{email}</a></p>
+              <p className="mt-1 text-xs text-muted-foreground">ডেভেলপার: <strong>Content Hunt</strong> · পরিচালনাকারী প্রতিষ্ঠান: <strong>MK Roofing LLC</strong>, 1209 Mountain Road Pl NE, STE R, Albuquerque, NM 87110, USA</p>
             </div>
           </div>
         </Section>
       ) : (
         <Section title="Overview & Data Protection">
           <div className="space-y-4 text-sm leading-relaxed text-ink">
-            <p><strong>HANDYO</strong> is a services and booking platform operating from Cox&apos;s Bazar, Bangladesh, offering home services, car/bike/jeep rentals, resort &amp; hotel bookings, Saint Martin ship tickets, and dried fish &amp; pickle stores. By using our website or Android app, you agree to this Privacy Policy.</p>
+            <p><strong>HANDYO</strong> (<code>https://handyo.bd</code>) is developed by <strong>Content Hunt</strong> and operated by <strong>MK Roofing LLC</strong>, offering home services, car/bike/jeep rentals, resort &amp; hotel bookings, Saint Martin ship tickets, and dried fish &amp; pickle stores from Cox&apos;s Bazar, Bangladesh. By using our website or Android app, you agree to this Privacy Policy.</p>
             <div>
               <h3 className="font-extrabold text-brand">1. Data We Collect</h3>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-muted-foreground">
@@ -104,8 +105,9 @@ export default async function PrivacyPage() {
               <p className="mt-1 text-muted-foreground">HANDYO is intended for adults (18+) and does not knowingly collect personal information from children under 13.</p>
             </div>
             <div>
-              <h3 className="font-extrabold text-brand">6. Contact</h3>
+              <h3 className="font-extrabold text-brand">6. Contact &amp; Organization</h3>
               <p className="mt-1 text-muted-foreground">{shop.name} · Address: {address} · Phone: {phone} · Email: <a href={`mailto:${email}`} className="font-bold text-brand underline">{email}</a></p>
+              <p className="mt-1 text-xs text-muted-foreground">Developed by: <strong>Content Hunt</strong> · Legal Operator: <strong>MK Roofing LLC</strong>, 1209 Mountain Road Pl NE, STE R, Albuquerque, NM 87110, USA</p>
             </div>
           </div>
         </Section>
