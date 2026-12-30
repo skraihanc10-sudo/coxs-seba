@@ -110,8 +110,8 @@ export function HeroShowcase({ items, locale }: { items: ShowcaseItem[]; locale:
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-amber-300 uppercase sm:text-[10.5px]">
                     {c.badge ?? (bn ? "ফিচার্ড সেবা" : "Featured service")}
                   </span>
-                  <span className="display mt-0.5 block truncate text-[17px] leading-snug sm:text-2xl">{bn ? c.nameBn : c.name}</span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] font-bold text-white/90 sm:mt-1 sm:text-xs">
+                  <span className="display mt-0.5 block truncate text-base leading-snug sm:text-2xl">{bn ? c.nameBn : c.name}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[0.75rem] font-bold text-white/90 sm:mt-1 sm:text-xs">
                     <span className="truncate">{c.priceLine ?? (bn ? "দেখে দাম জানাই" : "Quote after a visit")}</span>
                     <span className="text-white/50">·</span>
                     <span className="inline-flex shrink-0 items-center gap-0.5 text-cyan transition-transform group-hover:translate-x-0.5">

@@ -122,12 +122,12 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-1">
-                        <span className="truncate text-[14px] font-extrabold leading-tight sm:text-[15px]">{g.name}</span>
-                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums sm:text-[11px] ${active ? "bg-white/20 text-white" : "bg-canvas text-muted-foreground"}`}>
+                        <span className="truncate text-[0.88rem] font-extrabold leading-tight sm:text-[15px]">{g.name}</span>
+                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[0.68rem] font-extrabold tabular-nums sm:text-[11px] ${active ? "bg-white/20 text-white" : "bg-canvas text-muted-foreground"}`}>
                           {num(cnt, locale)}
                         </span>
                       </span>
-                      <span className={`mt-0.5 block truncate text-[11px] font-medium sm:text-[11.5px] ${active ? "text-white/85" : "text-muted-foreground"}`}>
+                      <span className={`mt-0.5 block truncate text-[0.72rem] font-medium sm:text-[11.5px] ${active ? "text-white/85" : "text-muted-foreground"}`}>
                         {T(meta.subBn, meta.subEn)}
                       </span>
                     </span>
@@ -148,13 +148,13 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
 
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground sm:left-3.5" aria-hidden />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={T(laundry ? "কাপড় খুঁজুন (যেমন: শার্ট, শাড়ি, কম্বল)..." : "পণ্য খুঁজুন (যেমন: লইট্টা, বালাচাও, আচার, কম্বো)...", laundry ? "Search garments (shirt, saree, blanket)..." : "Search products (shutki, balachao, achar, combo)...")}
-            className="field h-10 pr-9 pl-10 text-[16px] sm:text-sm"
+            className="field h-9 pr-9 pl-9 text-sm sm:h-10 sm:pl-10"
             aria-label={T("পণ্য খুঁজুন", "Search products")}
           />
           {query ? (
@@ -164,7 +164,7 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
           ) : null}
         </div>
         {!laundry ? (
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "default" | "low" | "high")} className="field h-10 w-full text-[16px] sm:w-48 sm:text-sm" aria-label={T("সাজান", "Sort by")}>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "default" | "low" | "high")} className="field h-9 w-full text-sm sm:h-10 sm:w-48" aria-label={T("সাজান", "Sort by")}>
             <option value="default">{T("জনপ্রিয় অনুযায়ী", "Featured")}</option>
             <option value="low">{T("কম দাম → বেশি দাম", "Price: Low to High")}</option>
             <option value="high">{T("বেশি দাম → কম দাম", "Price: High to Low")}</option>
@@ -231,7 +231,7 @@ function LaundryLine({ p, locale, inCart, onAdd, onQty }: { p: MarketProduct; lo
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {p.cover ? <img src={p.cover} alt={p.name} className="h-full w-full object-cover" loading="lazy" /> : null}
       </span>
-      <p className="min-w-0 truncate text-[15px] font-extrabold text-ink">{p.name}{p.badge ? <span className="ml-1.5 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">{p.badge}</span> : null}</p>
+      <p className="min-w-0 truncate text-[0.9rem] font-extrabold text-ink sm:text-[15px]">{p.name}{p.badge ? <span className="ml-1.5 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">{p.badge}</span> : null}</p>
       <p className="text-right text-base font-extrabold text-brand sm:order-4">{v ? taka(v.price, locale) : "—"}</p>
       {p.variants.length > 1 ? (
         <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="field col-start-2 h-9 text-xs sm:order-3 sm:col-start-auto" aria-label={T("সার্ভিস", "Service")}>
@@ -278,7 +278,7 @@ function ProductCard({ p, locale, onAdd, onStore, laundry = false }: { p: Market
       </Link>
       <div className="flex flex-1 flex-col gap-1.5 px-0.5 pt-2 sm:pt-2.5">
         {p.storeName ? <button type="button" onClick={onStore} className="inline-flex items-center gap-1 self-start text-[11px] font-bold text-brand hover:underline"><Store className="size-3" aria-hidden /> {p.storeName}</button> : null}
-        <h3 className="line-clamp-2 text-[14px] font-extrabold leading-snug text-ink sm:text-[15px]"><Link href={`/shop/${p.slug}`} className="hover:text-brand">{p.name}</Link></h3>
+        <h3 className="line-clamp-2 text-[0.875rem] font-extrabold leading-snug text-ink sm:text-[15px]"><Link href={`/shop/${p.slug}`} className="hover:text-brand">{p.name}</Link></h3>
         {p.variants.length > 1 ? (
           <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="field h-9 text-xs" aria-label={T(laundry ? "সার্ভিস" : "সাইজ / ওজন", laundry ? "Service" : "Size / weight")}>
             {p.variants.map((x) => <option key={x.id} value={x.id}>{x.label} · {taka(x.price, locale)}</option>)}

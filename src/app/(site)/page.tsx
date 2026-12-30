@@ -221,8 +221,8 @@ export default async function HomePage() {
                   </span>
                 ) : null}
                 <span className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3.5">
-                  <span className="text-[14px] font-extrabold leading-snug text-ink transition-colors group-hover:text-brand sm:text-[15px]">{c.name}</span>
-                  <span className="mt-auto flex items-center justify-between gap-1 pt-0.5 text-[11.5px] font-bold text-brand sm:pt-1 sm:text-xs">
+                  <span className="text-[0.875rem] font-extrabold leading-snug text-ink transition-colors group-hover:text-brand sm:text-[15px]">{c.name}</span>
+                  <span className="mt-auto flex items-center justify-between gap-1 pt-0.5 text-[0.75rem] font-bold text-brand sm:pt-1 sm:text-xs">
                     <span className="truncate">{c.price}</span>
                     <ArrowRight className="size-3.5 shrink-0 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
                   </span>
@@ -409,7 +409,7 @@ export default async function HomePage() {
           <div className="mt-4 flex gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible">
             {reviews.map((r) => (
               <figure key={r.id} className="card card-lift flex w-72 shrink-0 flex-col p-5 md:w-auto">
-                <blockquote className="text-[15px] text-ink">“{r.comment}”</blockquote>
+                <blockquote className="text-sm text-ink md:text-[15px]">“{r.comment}”</blockquote>
                 <figcaption className="mt-3 text-xs text-muted-foreground">
                   <span className="font-bold text-ink">{r.customer.name}</span> · {named(locale, r.booking.offering)} · {named(locale, r.booking.area)}
                 </figcaption>

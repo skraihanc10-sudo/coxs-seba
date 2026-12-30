@@ -136,7 +136,7 @@ export function SearchBox({ locale, initial = "", variant = "plain", buttonText 
           aria-autocomplete="list"
           aria-label={bn ? "সেবা খুঁজুন" : "Search services"}
           placeholder={bn ? "কী লাগবে? যেমন: চান্দের গাড়ি, রিসোর্ট, শুঁটকি, এসি" : "What do you need? e.g. chander gari, resort, dried fish, AC"}
-          className={`h-10 min-w-0 flex-1 bg-transparent text-[16px] outline-none md:h-11 md:text-[15px] ${hero ? "text-ink placeholder:text-muted-foreground" : ""}`}
+          className={`h-9 min-w-0 flex-1 bg-transparent text-[0.92rem] outline-none md:h-11 md:text-[15px] ${hero ? "text-ink placeholder:text-muted-foreground" : ""}`}
         />
         {q ? (
           <button
@@ -152,7 +152,7 @@ export function SearchBox({ locale, initial = "", variant = "plain", buttonText 
             <X className="size-4" />
           </button>
         ) : null}
-        <button className={`${hero ? "btn-primary" : "btn-soft"} h-10 shrink-0 px-3.5 text-sm md:h-11 md:px-4`}>{buttonText}</button>
+        <button className={`${hero ? "btn-primary" : "btn-soft"} h-9 shrink-0 px-3.5 text-xs md:h-11 md:px-4 md:text-sm`}>{buttonText}</button>
       </form>
 
       {showPopular ? (
