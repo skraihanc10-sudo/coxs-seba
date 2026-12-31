@@ -74,7 +74,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
         const Icon = ICONS[item.icon]
         return (
           <Link key={item.href} href={item.href} data-on={isOn(path, item)}>
-            <Icon className="size-[19px]" />
+            <Icon className="size-[18px]" />
             <Badge count={item.badge} />
             {item.label}
           </Link>

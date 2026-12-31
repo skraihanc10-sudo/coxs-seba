@@ -584,20 +584,20 @@ export function ShipTicketSection({
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-0.5 sm:gap-2.5 sm:pt-1">
+            <div className="flex flex-wrap gap-1.5 pt-0.5 sm:gap-2.5 sm:pt-1">
               <button
                 type="button"
                 onClick={scrollToWizard}
-                className="btn-cyan inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-extrabold sm:h-12 sm:flex-none sm:px-6"
+                className="btn-cyan inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-extrabold whitespace-nowrap sm:h-12 sm:flex-none sm:gap-2 sm:px-6 sm:text-sm"
               >
-                <Ticket className="size-4" aria-hidden /> {T("টিকিট বুক করুন", "Book a ticket")}{" "}
-                <ArrowRight className="size-4" aria-hidden />
+                <Ticket className="size-3.5 shrink-0 sm:size-4" aria-hidden /> {T("টিকিট বুক করুন", "Book a ticket")}{" "}
+                <ArrowRight className="size-3.5 shrink-0 sm:size-4" aria-hidden />
               </button>
               <a
                 href={telHref(helpline)}
-                className="glass inline-flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold text-white transition hover:bg-white hover:text-ink sm:h-12 sm:gap-2 sm:px-4 sm:text-sm"
+                className="glass inline-flex h-10 items-center gap-1 rounded-xl px-2.5 text-xs font-extrabold whitespace-nowrap text-white transition hover:bg-white hover:text-ink sm:h-12 sm:gap-2 sm:px-4 sm:text-sm"
               >
-                <Phone className="size-4 text-cyan" aria-hidden /> <span className="hidden sm:inline">{helpline}</span><span className="sm:hidden">{T("কল", "Call")}</span>
+                <Phone className="size-3.5 shrink-0 text-cyan sm:size-4" aria-hidden /> <span className="hidden sm:inline">{helpline}</span><span className="sm:hidden">{T("কল", "Call")}</span>
               </a>
               <a
                 href={whatsappHref(
@@ -609,9 +609,9 @@ export function ShipTicketSection({
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="glass inline-flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold text-white transition hover:bg-emerald-500 hover:text-white sm:h-12 sm:gap-2 sm:px-4 sm:text-sm"
+                className="glass inline-flex h-10 items-center gap-1 rounded-xl px-2.5 text-xs font-extrabold whitespace-nowrap text-white transition hover:bg-emerald-500 hover:text-white sm:h-12 sm:gap-2 sm:px-4 sm:text-sm"
               >
-                <MessageCircle className="size-4 text-emerald-300" aria-hidden /> {T("হোয়াটসঅ্যাপ", "WhatsApp")}
+                <MessageCircle className="size-3.5 shrink-0 text-emerald-300 sm:size-4" aria-hidden /> {T("হোয়াটসঅ্যাপ", "WhatsApp")}
               </a>
             </div>
           </div>

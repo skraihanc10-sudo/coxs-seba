@@ -2,7 +2,6 @@ import Link from "next/link"
 import { Phone, MessageCircle, UserRound, MapPin, Handshake, Mail, ShieldCheck } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { LocaleSwitch } from "@/components/locale-switch"
-import { ShopSwitch } from "@/components/shop-switch"
 import { BottomNav, TopNav, type NavItem } from "./nav"
 import { ScrollTop } from "@/components/scroll-top"
 import { getLocale, getUser } from "@/lib/auth"
@@ -59,11 +58,10 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     { href: "/help", label: t.help, icon: "help" },
     { href: "/profile", label: t.profile, icon: "user", badge: notices },
   ]
-  const shopOptions = shops.map((s) => ({ slug: s.slug, name: s.name, nameBn: s.nameBn, city: s.city, cityBn: s.cityBn }))
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="site-header">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-16 md:gap-4 md:px-6">
+        <div className="mx-auto flex h-12 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-16 md:gap-4 md:px-6">
           <Link href="/" aria-label={`${brand.name} ${pick(locale, "হোম", "home")}`}>
             <Logo bn={bn} short light />
           </Link>
@@ -78,9 +76,8 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
             />
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <ShopSwitch shops={shopOptions} current={shop.slug} locale={locale} light />
-            <Link href="/partner" className="btn-cyan inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] sm:h-9 sm:gap-1.5 sm:px-3.5 sm:text-xs">
-              <Handshake className="size-3.5 shrink-0" aria-hidden />
+            <Link href="/partner" className="btn-cyan inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[10.5px] font-extrabold sm:h-9 sm:gap-1.5 sm:px-3.5 sm:text-xs">
+              <Handshake className="size-3 shrink-0 sm:size-3.5" aria-hidden />
               <span className="sm:hidden">{pick(locale, "পার্টনার হোন", "Partner")}</span>
               <span className="hidden sm:inline">{pick(locale, "পার্টনার হোন", "Become a partner")}</span>
             </Link>

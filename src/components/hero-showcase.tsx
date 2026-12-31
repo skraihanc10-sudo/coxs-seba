@@ -106,16 +106,16 @@ export function HeroShowcase({ items, locale }: { items: ShowcaseItem[]; locale:
                     <Sparkles className="size-3 shrink-0" aria-hidden /> <span className="truncate">{c.priceLine}</span>
                   </span>
                 ) : null}
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#051024]/95 via-[#051024]/65 to-transparent px-3.5 pt-10 pb-3 text-white sm:px-4 sm:pt-12 sm:pb-3.5">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-amber-300 uppercase sm:text-[10.5px]">
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#051024]/95 via-[#051024]/65 to-transparent px-3 pt-9 pb-2.5 text-white sm:px-4 sm:pt-12 sm:pb-3.5">
+                  <span className="inline-flex items-center gap-1 text-[9.5px] font-bold tracking-wider text-amber-300 uppercase sm:text-[10.5px]">
                     {c.badge ?? (bn ? "ফিচার্ড সেবা" : "Featured service")}
                   </span>
-                  <span className="display mt-0.5 block truncate text-base leading-snug sm:text-2xl">{bn ? c.nameBn : c.name}</span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[0.75rem] font-bold text-white/90 sm:mt-1 sm:text-xs">
+                  <span className="display mt-0.5 block truncate text-[1.05rem] leading-snug sm:text-2xl">{bn ? c.nameBn : c.name}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[0.84rem] font-bold text-white/90 sm:mt-1 sm:text-xs">
                     <span className="truncate">{c.priceLine ?? (bn ? "দেখে দাম জানাই" : "Quote after a visit")}</span>
                     <span className="text-white/50">·</span>
                     <span className="inline-flex shrink-0 items-center gap-0.5 text-cyan transition-transform group-hover:translate-x-0.5">
-                      {bn ? "বুক করুন" : "Book now"} <ArrowRight className="size-3.5" aria-hidden />
+                      {bn ? "বুক করুন" : "Book now"} <ArrowRight className="size-3 sm:size-3.5" aria-hidden />
                     </span>
                   </span>
                 </span>

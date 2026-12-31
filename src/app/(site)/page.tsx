@@ -126,20 +126,20 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute inset-0 opacity-[0.09] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
         <div className="pointer-events-none absolute top-1/2 left-1/2 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan/10 blur-3xl" aria-hidden />
         <div className="relative">
-          <p className="pill glass inline-flex items-center gap-1.5 text-[11px] text-white md:text-xs"><MapPin className="size-3.5 text-amber-300" aria-hidden /> {coverageText(shop, locale)}</p>
-          <h1 id="hero-title" className="display mt-2 max-w-2xl text-[1.5rem] leading-tight sm:text-[1.85rem] md:mt-4 md:text-[3.05rem]">
+          <p className="pill glass inline-flex items-center gap-1 text-[10px] text-white md:gap-1.5 md:text-xs"><MapPin className="size-3 text-amber-300 md:size-3.5" aria-hidden /> {coverageText(shop, locale)}</p>
+          <h1 id="hero-title" className="display mt-1.5 max-w-2xl text-[1.32rem] leading-snug sm:text-[1.7rem] md:mt-4 md:text-[3.05rem] md:leading-tight">
             {bn ? settings.heroBn : settings.heroEn}
           </h1>
-          <p className="mt-2 hidden max-w-xl text-[13px] leading-relaxed text-white/82 sm:block md:mt-3.5 md:text-base">{bn ? settings.bannerBn : settings.bannerEn}</p>
-          <div className="mt-3 md:mt-6"><SearchBox locale={locale} variant="hero" buttonText={t.search} /></div>
-          <div className="mt-2.5 -mx-3.5 scroll-x px-3.5 md:mx-0 md:mt-5 md:flex-wrap md:px-0" aria-label={pick(locale, "জনপ্রিয় সেবা", "Popular services")}>
+          <p className="mt-2 hidden max-w-xl text-[12.5px] leading-relaxed text-white/82 sm:block md:mt-3.5 md:text-base">{bn ? settings.bannerBn : settings.bannerEn}</p>
+          <div className="mt-2.5 md:mt-6"><SearchBox locale={locale} variant="hero" buttonText={t.search} /></div>
+          <div className="mt-2 -mx-3.5 scroll-x px-3.5 md:mx-0 md:mt-5 md:flex-wrap md:px-0" aria-label={pick(locale, "জনপ্রিয় সেবা", "Popular services")}>
             {quick.map((c) => (
-              <Link key={c.key} href={c.href} className="glass inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-ink md:h-9 md:px-3.5 md:text-[13px]">
-                {c.icon === "store" ? <Store className="size-3.5" aria-hidden /> : <CategoryIcon name={c.icon} className="size-3.5" />} {c.label}
+              <Link key={c.key} href={c.href} className="glass inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-ink md:h-9 md:gap-1.5 md:px-3.5 md:text-[13px]">
+                {c.icon === "store" ? <Store className="size-3 md:size-3.5" aria-hidden /> : <CategoryIcon name={c.icon} className="size-3 md:size-3.5" />} {c.label}
               </Link>
             ))}
-            <Link href="/partner" className="btn-cyan inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-extrabold md:h-9 md:px-3.5 md:text-[13px]">
-              <Handshake className="size-3.5" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}
+            <Link href="/partner" className="btn-cyan inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-extrabold md:h-9 md:gap-1.5 md:px-3.5 md:text-[13px]">
+              <Handshake className="size-3 md:size-3.5" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}
             </Link>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default async function HomePage() {
           <div className="section-head">
             <div>
               <p className="eyebrow">{pick(locale, "আমাদের সেবাসমূহ", "Our services")}</p>
-              <h2 id="services-title" className="display mt-0.5 text-xl text-ink md:mt-1 md:text-3xl">{pick(locale, "আপনার সব দরকারি সেবা এক জায়গায়", "Our Services")}</h2>
+              <h2 id="services-title" className="display mt-0.5 text-lg text-ink md:mt-1 md:text-3xl">{pick(locale, "আপনার সব দরকারি সেবা এক জায়গায়", "Our Services")}</h2>
             </div>
             <Link href="/services" className="shrink-0 text-xs font-bold text-brand hover:underline sm:text-sm">{t.seeAll} →</Link>
           </div>
@@ -240,7 +240,7 @@ export default async function HomePage() {
             <div className="section-head">
               <div>
                 <p className="eyebrow">{pick(locale, "অফিশিয়াল শিপ টিকিট", "Official ship tickets")}</p>
-                <h2 id="markets-title" className="display mt-0.5 text-xl text-ink md:mt-1 md:text-3xl">{pick(locale, "সেন্ট মার্টিন শিপ বুকিং", "Saint Martin ship booking")}</h2>
+                <h2 id="markets-title" className="display mt-0.5 text-lg text-ink md:mt-1 md:text-3xl">{pick(locale, "সেন্ট মার্টিন শিপ বুকিং", "Saint Martin ship booking")}</h2>
               </div>
               <Link href="/services/saint-martin-ship" className="shrink-0 text-xs font-bold text-brand hover:underline sm:text-sm">{pick(locale, "সব টিকিট", "All tickets")} →</Link>
             </div>

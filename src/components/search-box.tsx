@@ -115,9 +115,9 @@ export function SearchBox({ locale, initial = "", variant = "plain", buttonText 
         onSubmit={() => setOpen(false)}
       >
         {loading && trimmed.length >= 2 ? (
-          <Loader2 className="ml-3 size-5 shrink-0 animate-spin text-brand" aria-hidden />
+          <Loader2 className="ml-2.5 size-4 shrink-0 animate-spin text-brand md:ml-3 md:size-5" aria-hidden />
         ) : (
-          <Search className="ml-3 size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <Search className="ml-2.5 size-4 shrink-0 text-muted-foreground md:ml-3 md:size-5" aria-hidden />
         )}
         <input
           ref={inputRef}
@@ -136,7 +136,7 @@ export function SearchBox({ locale, initial = "", variant = "plain", buttonText 
           aria-autocomplete="list"
           aria-label={bn ? "সেবা খুঁজুন" : "Search services"}
           placeholder={bn ? "কী লাগবে? যেমন: চান্দের গাড়ি, রিসোর্ট, শুঁটকি, এসি" : "What do you need? e.g. chander gari, resort, dried fish, AC"}
-          className={`h-9 min-w-0 flex-1 bg-transparent text-[0.92rem] outline-none md:h-11 md:text-[15px] ${hero ? "text-ink placeholder:text-muted-foreground" : ""}`}
+          className={`h-8 min-w-0 flex-1 bg-transparent text-[0.92rem] outline-none md:h-11 md:text-[15px] ${hero ? "text-ink placeholder:text-muted-foreground" : ""}`}
         />
         {q ? (
           <button
@@ -147,12 +147,12 @@ export function SearchBox({ locale, initial = "", variant = "plain", buttonText 
               inputRef.current?.focus()
             }}
             aria-label={bn ? "মুছুন" : "Clear"}
-            className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-canvas hover:text-ink"
+            className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-canvas hover:text-ink md:size-8"
           >
-            <X className="size-4" />
+            <X className="size-3.5 md:size-4" />
           </button>
         ) : null}
-        <button className={`${hero ? "btn-primary" : "btn-soft"} h-9 shrink-0 px-3.5 text-xs md:h-11 md:px-4 md:text-sm`}>{buttonText}</button>
+        <button className={`${hero ? "btn-primary" : "btn-soft"} h-8 shrink-0 px-3 text-[11.5px] md:h-11 md:px-4 md:text-sm`}>{buttonText}</button>
       </form>
 
       {showPopular ? (
