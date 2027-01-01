@@ -28,16 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-/** Marketplace categories list real things (vehicles, rooms, products) on their own page, not price rows here. */
-const MARKET: Record<string, { bn: string; en: string }> = {
-  RENTAL: { bn: "গাড়ি, বাইক, চান্দের গাড়ি ও বাস – ছবি ও ভাড়া দেখে বুক করুন", en: "Cars, bikes, chander gari and buses: see photos and rates, then book" },
-  STAY: { bn: "রিসোর্ট, হোটেল ও কটেজ – রুম ও রাতপ্রতি দাম দেখে বুক করুন", en: "Resorts, hotels and cottages: see rooms and nightly prices, then book" },
-  SHOP: { bn: "পার্টনার দোকানের পণ্য – কার্টে নিয়ে সারা দেশে ডেলিভারি", en: "Partner stores' products: add to cart, delivered nationwide" },
-}
-
-/** The services list shows one door per group, like the home page: every SHOP-flow category is one shop, and home + resort cleaning is one cleaning door. */
+/** The services list shows one clean door per group, like the home page; tapping opens all options inside. */
 type Cat = Awaited<ReturnType<typeof activeCategories>>[number]
-type Door = Cat & { href?: string; priceOverride?: { bn: string; en: string }; pills?: boolean }
+type Door = Cat & { href?: string; priceOverride?: { bn: string; en: string } }
 function mergeDoors(categories: Cat[]): Door[] {
   const out: Door[] = []
   let shopDone = false
@@ -52,7 +45,7 @@ function mergeDoors(categories: Cat[]): Door[] {
     if (CLEANING_SLUGS.includes(c.slug)) {
       if (cleaningDone) continue
       cleaningDone = true
-      out.push({ ...c, slug: "cleaning", name: "Cleaning: home and resort/hotel", nameBn: "ক্লিনিং: বাসা ও রিসোর্ট-হোটেল", blurb: "Home deep cleans, kitchen and bathroom; full crews for resorts and hotels. We look at the job and agree the price with you.", blurbBn: "বাসার ডিপ ক্লিন, কিচেন-বাথরুম; রিসোর্ট-হোটেলের জন্য পুরো টিম। কাজ দেখে কথা বলে দাম ঠিক হয়।", href: "/services/cleaning", priceOverride: { bn: "কথা বলে দাম ঠিক হয়", en: "Price agreed after a look" }, pills: false })
+      out.push({ ...c, slug: "cleaning", name: "Cleaning: home and resort/hotel", nameBn: "ক্লিনিং: বাসা ও রিসোর্ট-হোটেল", blurb: "Home deep cleans, kitchen and bathroom; full crews for resorts and hotels. We look at the job and agree the price with you.", blurbBn: "বাসার ডিপ ক্লিন, কিচেন-বাথরুম; রিসোর্ট-হোটেলের জন্য পুরো টিম। কাজ দেখে কথা বলে দাম ঠিক হয়।", href: "/services/cleaning", priceOverride: { bn: "কথা বলে দাম ঠিক হয়", en: "Price agreed after a look" } })
       continue
     }
     out.push(c)
@@ -97,10 +90,8 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
         <ServicesBrowser
           locale={locale}
           items={list.map((c): ServiceCardItem => {
-            const market = MARKET[c.flow]
             const priceLine = c.priceOverride ? (bn ? c.priceOverride.bn : c.priceOverride.en) : categoryPriceLine(c, locale, taka, unitLabel)
             const href = c.href ?? `/services/${c.slug}`
-            const pillsAll = c.pills === false ? [] : c.offerings.filter((o) => o.slug !== "by-item")
             const group: ServiceCardItem["group"] =
               c.flow === "SHOP"
                 ? "shop"
@@ -115,16 +106,8 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
               name: named(locale, c),
               blurb: bn ? c.blurbBn : c.blurb,
               priceLine,
-              marketNote: market ? (bn ? market.bn : market.en) : null,
               href,
               group,
-              pills: pillsAll.slice(0, 3).map((o) => ({
-                id: o.id,
-                href: `/book/${c.slug}/${o.slug}`,
-                name: named(locale, o),
-                priceText: o.pricing === "QUOTE" ? pick(locale, "· দেখে দাম", "· quote") : `· ${taka(o.price, locale)}/${unitLabel(o.pricing, locale)}`,
-              })),
-              moreCount: Math.max(0, pillsAll.length - 3),
             }
           })}
         />

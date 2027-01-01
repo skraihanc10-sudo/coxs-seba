@@ -46,30 +46,30 @@ export default async function HelpPage() {
       />
       <PageHeader title={t.help} sub={pick(locale, `${shop.nameBn} · আমরা সমাধান না হওয়া পর্যন্ত পাশে আছি।`, `${shop.name} · We stay with it until it's fixed.`)} />
 
-      <a href={telHref(settings.emergency)} className="card mb-4 flex items-center gap-4 border-l-4 border-l-danger p-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--danger-soft)] text-danger" aria-hidden><AlertTriangle className="size-5" /></span>
+      <a href={telHref(settings.emergency)} className="card mb-3 flex items-center gap-3 border-l-4 border-l-danger p-3 md:mb-4 md:gap-4 md:p-4">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--danger-soft)] text-danger md:size-11" aria-hidden><AlertTriangle className="size-4 md:size-5" /></span>
         <span>
-          <span className="block font-extrabold text-ink">{pick(locale, "ইমার্জেন্সি? এখনই কল দিন", "Emergency? Call now")}</span>
-          <span className="block text-sm text-muted-foreground">{settings.emergency} · {pick(locale, "পানি, বিদ্যুৎ বা গ্যাসের বিপদে ২৪ ঘণ্টা", "24h for water, electrical or gas danger")}</span>
+          <span className="block text-sm font-extrabold text-ink md:text-base">{pick(locale, "ইমার্জেন্সি? এখনই কল দিন", "Emergency? Call now")}</span>
+          <span className="block text-xs text-muted-foreground md:text-sm">{settings.emergency} · {pick(locale, "পানি, বিদ্যুৎ বা গ্যাসের বিপদে ২৪ ঘণ্টা", "24h for water, electrical or gas danger")}</span>
         </span>
       </a>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <a href={telHref(helpline)} className="card flex items-center gap-3 p-4">
-          <Phone className="size-5 text-brand" aria-hidden />
-          <span><span className="block font-extrabold text-ink">{pick(locale, "হেল্পলাইন", "Helpline")}</span><span className="block text-sm text-muted-foreground">{helpline}</span></span>
+      <div className="grid gap-2 sm:grid-cols-2 md:gap-3">
+        <a href={telHref(helpline)} className="card flex items-center gap-2.5 p-3 md:gap-3 md:p-4">
+          <Phone className="size-4 text-brand md:size-5" aria-hidden />
+          <span><span className="block text-sm font-extrabold text-ink md:text-base">{pick(locale, "হেল্পলাইন", "Helpline")}</span><span className="block text-xs text-muted-foreground md:text-sm">{helpline}</span></span>
         </a>
-        <a href={whatsappHref(whatsapp)} className="card flex items-center gap-3 p-4">
-          <MessageCircle className="size-5 text-ok" aria-hidden />
-          <span><span className="block font-extrabold text-ink">{t.whatsapp}</span><span className="block text-sm text-muted-foreground">{whatsapp}</span></span>
+        <a href={whatsappHref(whatsapp)} className="card flex items-center gap-2.5 p-3 md:gap-3 md:p-4">
+          <MessageCircle className="size-4 text-ok md:size-5" aria-hidden />
+          <span><span className="block text-sm font-extrabold text-ink md:text-base">{t.whatsapp}</span><span className="block text-xs text-muted-foreground md:text-sm">{whatsapp}</span></span>
         </a>
-        <Link href="/care" className="card flex items-center gap-3 p-4">
-          <MessageSquareText className="size-5 text-brand" aria-hidden />
-          <span><span className="block font-extrabold text-ink">{t.care}</span><span className="block text-sm text-muted-foreground">{pick(locale, "অ্যাপের ভেতরে চ্যাট করুন", "Chat with us in the app")}</span></span>
+        <Link href="/care" className="card flex items-center gap-2.5 p-3 md:gap-3 md:p-4">
+          <MessageSquareText className="size-4 text-brand md:size-5" aria-hidden />
+          <span><span className="block text-sm font-extrabold text-ink md:text-base">{t.care}</span><span className="block text-xs text-muted-foreground md:text-sm">{pick(locale, "অ্যাপের ভেতরে চ্যাট করুন", "Chat with us in the app")}</span></span>
         </Link>
-        <Link href="/help/tickets/new" className="card flex items-center gap-3 p-4">
-          <TicketCheck className="size-5 text-amber" aria-hidden />
-          <span><span className="block font-extrabold text-ink">{pick(locale, "অভিযোগ বা রিফান্ড", "Complaint or refund")}</span><span className="block text-sm text-muted-foreground">{pick(locale, "একটা টিকেট খুলুন", "Open a ticket")}</span></span>
+        <Link href="/help/tickets/new" className="card flex items-center gap-2.5 p-3 md:gap-3 md:p-4">
+          <TicketCheck className="size-4 text-amber md:size-5" aria-hidden />
+          <span><span className="block text-sm font-extrabold text-ink md:text-base">{pick(locale, "অভিযোগ বা রিফান্ড", "Complaint or refund")}</span><span className="block text-xs text-muted-foreground md:text-sm">{pick(locale, "একটা টিকেট খুলুন", "Open a ticket")}</span></span>
         </Link>
       </div>
 

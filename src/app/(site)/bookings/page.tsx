@@ -30,18 +30,18 @@ export default async function BookingsPage() {
   const manyShops = new Set(bookings.map((b) => b.shop.id)).size > 1
 
   const Item = ({ b }: { b: (typeof bookings)[number] }) => (
-    <Link href={`/bookings/${b.code}`} className="card flex items-center gap-3 p-4 transition hover:ring-brand/40">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden><CategoryIcon name={b.category.icon} className="size-5" /></span>
+    <Link href={`/bookings/${b.code}`} className="card flex items-center gap-2.5 p-3 transition hover:ring-brand/40 md:gap-3 md:p-4">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand md:size-11" aria-hidden><CategoryIcon name={b.category.icon} className="size-4 md:size-5" /></span>
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-extrabold leading-tight text-ink">{named(locale, b.offering)}</span>
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 md:gap-x-2">
+          <span className="text-sm font-extrabold leading-tight text-ink md:text-base">{named(locale, b.offering)}</span>
           <StatusPill status={b.status} locale={locale} flow={b.category.flow} />
         </span>
-        <span className="line-clamp-2 block text-xs text-muted-foreground">
+        <span className="line-clamp-1 block text-xs text-muted-foreground md:line-clamp-2">
           {b.code} · {formatDay(b.visitDate, locale)} {b.visitSlot} · {named(locale, b.area)}{manyShops ? ` · ${locale === "bn" ? b.shop.cityBn : b.shop.city}` : ""}{b.worker ? ` · ${b.worker.user.name}` : ""}
         </span>
       </span>
-      <span className="shrink-0 text-right text-sm font-extrabold text-ink">{taka(b.finalPrice ?? billFor(b), locale)}</span>
+      <span className="shrink-0 text-right text-xs font-extrabold text-ink md:text-sm">{taka(b.finalPrice ?? billFor(b), locale)}</span>
       <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
   )

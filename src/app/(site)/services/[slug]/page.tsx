@@ -133,18 +133,18 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={category.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <span className="absolute inset-0 bg-[linear-gradient(to_right,rgba(5,15,35,0.92)_0%,rgba(5,15,35,0.72)_55%,rgba(5,15,35,0.28)_100%)]" aria-hidden />
-          <div className="relative flex min-h-[82px] flex-col justify-end gap-1.5 px-3.5 py-3 md:min-h-56 md:gap-2.5 md:p-8">
+          <div className="relative flex min-h-[68px] flex-col justify-end gap-1 px-3 py-2.5 md:min-h-56 md:gap-2.5 md:p-8">
             <div className="flex items-center gap-2 md:flex-col md:items-start md:gap-2.5">
-              <Link href="/services" className="glass inline-flex h-8 w-fit shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-bold transition hover:bg-white hover:text-ink md:h-auto md:px-3 md:py-1.5">
+              <Link href="/services" className="glass inline-flex h-7 w-fit shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold transition hover:bg-white hover:text-ink md:h-auto md:px-3 md:py-1.5">
                 ← <span className="hidden sm:inline">{pick(locale, "সব সেবা", "All services")}</span>
               </Link>
-              <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
-                <span className="glass grid size-8 shrink-0 place-items-center rounded-xl md:size-11 md:rounded-2xl" aria-hidden><CategoryIcon name={category.icon} className="size-4 md:size-5" /></span>
+              <div className="flex min-w-0 items-center gap-2 md:gap-3">
+                <span className="glass grid size-7 shrink-0 place-items-center rounded-lg md:size-11 md:rounded-2xl" aria-hidden><CategoryIcon name={category.icon} className="size-3.5 md:size-5" /></span>
                 <div className="min-w-0">
-                  <h1 id="cat-title" className="display truncate text-xl font-extrabold leading-tight md:text-4xl">
+                  <h1 id="cat-title" className="display truncate text-lg font-extrabold leading-tight md:text-4xl">
                     {named(locale, category)}
                   </h1>
-                  <p className="line-clamp-1 text-xs text-white/80 md:hidden">{bn ? category.blurbBn : category.blurb}</p>
+                  <p className="line-clamp-1 text-[0.78rem] text-white/80 md:hidden">{bn ? category.blurbBn : category.blurb}</p>
                 </div>
               </div>
             </div>
@@ -278,31 +278,31 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         />
       ) : null}
       {/* Rentals book a real vehicle from the marketplace above, never a bare type. */}
-      <div className={rental || stay || shopFlow || ticket ? "hidden" : "grid gap-2.5 md:grid-cols-2 md:gap-3"}>
+      <div className={rental || stay || shopFlow || ticket ? "hidden" : "grid gap-2 md:grid-cols-2 md:gap-3"}>
         {offerings.map((o) => {
           const n = left && left.has(o.id) ? (left.get(o.id) ?? 0) : null
           const out = n !== null && n <= 0
           return (
-          <Link key={o.id} href={out ? "#" : `/book/${category.slug}/${o.slug}`} aria-disabled={out} className={`card card-lift relative flex gap-2.5 overflow-hidden p-2.5 md:gap-4 md:p-4 ${out ? "opacity-70 grayscale-[0.4] pointer-events-none" : ""}`}>
+          <Link key={o.id} href={out ? "#" : `/book/${category.slug}/${o.slug}`} aria-disabled={out} className={`card card-lift relative flex items-center gap-2.5 overflow-hidden p-2 md:items-stretch md:gap-4 md:p-4 ${out ? "opacity-70 grayscale-[0.4] pointer-events-none" : ""}`}>
 
             {o.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={o.image} alt="" loading="lazy" className="size-20 shrink-0 rounded-xl object-cover ring-1 ring-line md:size-28 md:rounded-2xl" />
+              <img src={o.image} alt="" loading="lazy" className="size-16 shrink-0 rounded-xl object-cover ring-1 ring-line md:size-28 md:rounded-2xl" />
             ) : null}
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-1">
             <div className="flex items-start justify-between gap-2">
-              <h2 className="text-[15px] font-extrabold leading-tight text-ink md:text-lg">{named(locale, o)}</h2>
+              <h2 className="text-[0.94rem] font-extrabold leading-tight text-ink md:text-lg">{named(locale, o)}</h2>
               <span className="shrink-0 text-right">
                 {o.pricing === "QUOTE" ? (
                   <span className="pill bg-brand-soft text-brand">{PRICING_TEXT.QUOTE[locale]}</span>
                 ) : (
-                  <span className="text-base font-extrabold text-ink md:text-lg">{taka(o.price, locale)}<span className="text-[11px] font-semibold text-muted-foreground md:text-xs">/{unitLabel(o.pricing, locale)}</span></span>
+                  <span className="text-sm font-extrabold text-ink md:text-lg">{taka(o.price, locale)}<span className="text-[10px] font-semibold text-muted-foreground md:text-xs">/{unitLabel(o.pricing, locale)}</span></span>
                 )}
               </span>
             </div>
-            <p className="line-clamp-2 text-xs text-muted-foreground md:text-sm">{bn ? o.detailBn : o.detail}</p>
-            <div className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs font-bold text-muted-foreground">
-              <span className="inline-flex items-center gap-1"><Clock3 className="size-3.5" aria-hidden /> {minutes(o.durationMin)}</span>
+            <p className="line-clamp-1 text-[0.8rem] text-muted-foreground md:line-clamp-2 md:text-sm">{bn ? o.detailBn : o.detail}</p>
+            <div className="mt-auto flex items-center justify-between gap-2 pt-0.5 text-[0.78rem] font-bold text-muted-foreground md:pt-1 md:text-xs">
+              <span className="inline-flex items-center gap-1"><Clock3 className="size-3 md:size-3.5" aria-hidden /> {minutes(o.durationMin)}</span>
               {n !== null ? <span className={`pill ${out ? "bg-rose-100 text-rose-700" : n <= 10 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>{out ? pick(locale, "স্টক আউট", "Stock out") : pick(locale, `${num(n, locale)}টা টিকিট আছে`, `${n} tickets left`)}</span> : null}
               {o.pricing === "QUOTE" && o.price > 0 ? <span>{pick(locale, `পরিদর্শন ফি ${taka(o.price, locale)}`, `Inspection ${taka(o.price, locale)}`)}</span> : null}
               <span className="text-brand">{out ? pick(locale, "শিগগির আবার", "Back soon") : `${t.bookNow} →`}</span>

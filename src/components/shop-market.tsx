@@ -183,7 +183,7 @@ export function ShopMarket({ locale, groups, stores, products, rules, partnerHre
       )}
 
       {/* Delivery / Pickup policy banner placed cleanly BELOW the items so mobile users see categories & products first */}
-      <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-amber-50 px-3.5 py-3 text-xs font-semibold leading-relaxed text-amber-900 sm:items-center sm:px-4 sm:text-sm">
+      <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[0.8rem] font-semibold leading-snug text-amber-900 sm:mt-4 sm:items-center sm:gap-2.5 sm:rounded-2xl sm:px-4 sm:py-3 sm:text-sm">
         <Truck className="mt-0.5 size-4 shrink-0 sm:mt-0" aria-hidden />
         {laundry ? (
           <span>{T(`কাপড় বেছে প্রতিটার সার্ভিস দিন (ওয়াশ ও আয়রন / শুধু আয়রন / ড্রাই ক্লিন) · রাইডার পিকআপ ও ফেরত ${rules.delivery ? taka(rules.delivery, locale) : "ফ্রি"}${rules.freeAbove && rules.delivery ? ` (${taka(rules.freeAbove, locale)}-এর ওপরে ফ্রি)` : ""}${rules.minOrder ? ` · ন্যূনতম অর্ডার ${taka(rules.minOrder, locale)}` : ""} · কাপড় ফেরত পেয়ে টাকা দিন`, `Pick garments and a service for each (wash & iron / iron only / dry clean) · rider pickup & return ${rules.delivery ? taka(rules.delivery, locale) : "free"}${rules.freeAbove && rules.delivery ? ` (free above ${taka(rules.freeAbove, locale)})` : ""}${rules.minOrder ? ` · minimum order ${taka(rules.minOrder, locale)}` : ""} · pay when your clothes come back`)}</span>
@@ -226,30 +226,30 @@ function LaundryLine({ p, locale, inCart, onAdd, onQty }: { p: MarketProduct; lo
   const soldOut = !v || v.stock === 0
   const qty = v ? inCart(v.id) : 0
   return (
-    <div className="grid grid-cols-[52px_1fr_auto] items-center gap-x-3 gap-y-1.5 px-3 py-2.5 sm:grid-cols-[56px_1fr_12rem_5rem_auto] sm:px-4">
-      <span className="row-span-2 block size-13 overflow-hidden rounded-xl bg-canvas ring-1 ring-line sm:row-span-1 sm:size-14">
+    <div className="grid grid-cols-[44px_1fr_auto] items-center gap-x-2.5 gap-y-1 px-2.5 py-2 sm:grid-cols-[56px_1fr_12rem_5rem_auto] sm:gap-x-3 sm:gap-y-1.5 sm:px-4 sm:py-2.5">
+      <span className="row-span-2 block size-11 overflow-hidden rounded-lg bg-canvas ring-1 ring-line sm:row-span-1 sm:size-14 sm:rounded-xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {p.cover ? <img src={p.cover} alt={p.name} className="h-full w-full object-cover" loading="lazy" /> : null}
       </span>
-      <p className="min-w-0 truncate text-[0.9rem] font-extrabold text-ink sm:text-[15px]">{p.name}{p.badge ? <span className="ml-1.5 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">{p.badge}</span> : null}</p>
-      <p className="text-right text-base font-extrabold text-brand sm:order-4">{v ? taka(v.price, locale) : "—"}</p>
+      <p className="min-w-0 truncate text-[0.94rem] font-extrabold text-ink sm:text-[15px]">{p.name}{p.badge ? <span className="ml-1.5 rounded-full bg-rose-100 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-700 sm:text-[10px]">{p.badge}</span> : null}</p>
+      <p className="text-right text-[0.96rem] font-extrabold text-brand sm:order-4 sm:text-base">{v ? taka(v.price, locale) : "—"}</p>
       {p.variants.length > 1 ? (
-        <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="field col-start-2 h-9 text-xs sm:order-3 sm:col-start-auto" aria-label={T("সার্ভিস", "Service")}>
+        <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="field col-start-2 h-8 text-[0.82rem] sm:order-3 sm:col-start-auto sm:h-9 sm:text-xs" aria-label={T("সার্ভিস", "Service")}>
           {p.variants.map((x) => <option key={x.id} value={x.id}>{x.label} · {taka(x.price, locale)}</option>)}
         </select>
       ) : <p className="col-start-2 text-xs font-semibold text-muted-foreground sm:order-3 sm:col-start-auto">{v?.label}</p>}
       {qty > 0 && v ? (
-        <div className="col-start-3 inline-flex h-9 items-center overflow-hidden rounded-xl bg-brand text-white sm:order-5 sm:col-start-auto" aria-label={T("পরিমাণ", "Quantity")}>
-          <button type="button" onClick={() => onQty(v, qty - 1)} className="h-9 w-9 text-lg font-extrabold hover:bg-white/15" aria-label={T("একটা কমান", "Remove one")}>−</button>
-          <span className="min-w-7 text-center text-sm font-extrabold tabular-nums">{qty}</span>
-          <button type="button" onClick={() => onQty(v, qty + 1)} className="h-9 w-9 text-lg font-extrabold hover:bg-white/15" aria-label={T("একটা বাড়ান", "Add one")}>+</button>
+        <div className="col-start-3 inline-flex h-8 items-center overflow-hidden rounded-lg bg-brand text-white sm:order-5 sm:col-start-auto sm:h-9 sm:rounded-xl" aria-label={T("পরিমাণ", "Quantity")}>
+          <button type="button" onClick={() => onQty(v, qty - 1)} className="h-8 w-8 text-base font-extrabold hover:bg-white/15 sm:h-9 sm:w-9 sm:text-lg" aria-label={T("একটা কমান", "Remove one")}>−</button>
+          <span className="min-w-6 text-center text-xs font-extrabold tabular-nums sm:min-w-7 sm:text-sm">{qty}</span>
+          <button type="button" onClick={() => onQty(v, qty + 1)} className="h-8 w-8 text-base font-extrabold hover:bg-white/15 sm:h-9 sm:w-9 sm:text-lg" aria-label={T("একটা বাড়ান", "Add one")}>+</button>
         </div>
       ) : (
         <button
           type="button"
           disabled={soldOut}
           onClick={() => { if (v) onAdd(v) }}
-          className={`col-start-3 h-9 justify-center rounded-xl px-3 text-xs font-extrabold transition sm:order-5 sm:col-start-auto ${soldOut ? "bg-canvas text-muted-foreground" : "btn-soft ring-1 ring-brand/30"}`}
+          className={`col-start-3 h-8 justify-center rounded-lg px-2.5 text-[0.8rem] font-extrabold transition sm:order-5 sm:col-start-auto sm:h-9 sm:rounded-xl sm:px-3 sm:text-xs ${soldOut ? "bg-canvas text-muted-foreground" : "btn-soft ring-1 ring-brand/30"}`}
         >
           {soldOut ? T("নেই", "Out") : T("+ কার্টে", "+ Add")}
         </button>
@@ -267,32 +267,32 @@ function ProductCard({ p, locale, onAdd, onStore, laundry = false }: { p: Market
   const off = v && v.oldPrice > v.price ? Math.round(((v.oldPrice - v.price) / v.oldPrice) * 100) : 0
   const soldOut = !v || v.stock === 0
   return (
-    <article className="card card-lift flex flex-col overflow-hidden p-2 sm:p-2.5">
-      <Link href={`/shop/${p.slug}`} className="relative block aspect-square w-full overflow-hidden rounded-xl bg-canvas" aria-label={p.name}>
+    <article className="card card-lift flex flex-col overflow-hidden p-1.5 sm:p-2.5">
+      <Link href={`/shop/${p.slug}`} className="relative block aspect-square w-full overflow-hidden rounded-lg bg-canvas sm:rounded-xl" aria-label={p.name}>
         {p.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.cover} alt={p.name} className="h-full w-full object-cover transition duration-500 hover:scale-105" loading="lazy" decoding="async" />
         ) : null}
-        {p.badge ? <span className="absolute top-1.5 left-1.5 rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white sm:top-2 sm:left-2 sm:text-[11px]">{p.badge}</span> : null}
-        {off ? <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white sm:top-2 sm:right-2 sm:text-[11px]">−{num(off, locale)}%</span> : null}
+        {p.badge ? <span className="absolute top-1.5 left-1.5 rounded-full bg-rose-600 px-1.5 py-0.5 text-[9.5px] font-bold text-white sm:top-2 sm:left-2 sm:px-2 sm:text-[11px]">{p.badge}</span> : null}
+        {off ? <span className="absolute top-1.5 right-1.5 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9.5px] font-bold text-white sm:top-2 sm:right-2 sm:px-2 sm:text-[11px]">−{num(off, locale)}%</span> : null}
       </Link>
-      <div className="flex flex-1 flex-col gap-1.5 px-0.5 pt-2 sm:pt-2.5">
-        {p.storeName ? <button type="button" onClick={onStore} className="inline-flex items-center gap-1 self-start text-[11px] font-bold text-brand hover:underline"><Store className="size-3" aria-hidden /> {p.storeName}</button> : null}
-        <h3 className="line-clamp-2 text-[0.875rem] font-extrabold leading-snug text-ink sm:text-[15px]"><Link href={`/shop/${p.slug}`} className="hover:text-brand">{p.name}</Link></h3>
+      <div className="flex flex-1 flex-col gap-1 px-0.5 pt-1.5 sm:gap-1.5 sm:pt-2.5">
+        {p.storeName ? <button type="button" onClick={onStore} className="inline-flex items-center gap-1 self-start text-[10px] font-bold text-brand hover:underline sm:text-[11px]"><Store className="size-3" aria-hidden /> {p.storeName}</button> : null}
+        <h3 className="line-clamp-2 text-[0.9rem] font-extrabold leading-snug text-ink sm:text-[15px]"><Link href={`/shop/${p.slug}`} className="hover:text-brand">{p.name}</Link></h3>
         {p.variants.length > 1 ? (
-          <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="field h-9 text-xs" aria-label={T(laundry ? "সার্ভিস" : "সাইজ / ওজন", laundry ? "Service" : "Size / weight")}>
+          <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="field h-8 text-[0.8rem] sm:h-9 sm:text-xs" aria-label={T(laundry ? "সার্ভিস" : "সাইজ / ওজন", laundry ? "Service" : "Size / weight")}>
             {p.variants.map((x) => <option key={x.id} value={x.id}>{x.label} · {taka(x.price, locale)}</option>)}
           </select>
         ) : v ? <p className="text-xs font-semibold text-muted-foreground">{v.label}</p> : null}
-        <p className="mt-auto flex items-baseline gap-2">
-          <span className="text-lg font-extrabold text-brand">{v ? taka(v.price, locale) : "—"}</span>
+        <p className="mt-auto flex items-baseline gap-1.5 sm:gap-2">
+          <span className="text-base font-extrabold text-brand sm:text-lg">{v ? taka(v.price, locale) : "—"}</span>
           {v && v.oldPrice > v.price ? <span className="text-xs font-semibold text-muted-foreground line-through">{taka(v.oldPrice, locale)}</span> : null}
         </p>
         <button
           type="button"
           disabled={soldOut}
           onClick={() => { if (v) { onAdd(v); setAdded(true); window.setTimeout(() => setAdded(false), 1200) } }}
-          className={`h-10 w-full justify-center rounded-xl text-sm font-extrabold transition ${soldOut ? "bg-canvas text-muted-foreground" : added ? "bg-ok text-white" : "btn-soft ring-1 ring-brand/30"}`}
+          className={`h-8 w-full justify-center rounded-lg text-xs font-extrabold transition sm:h-10 sm:rounded-xl sm:text-sm ${soldOut ? "bg-canvas text-muted-foreground" : added ? "bg-ok text-white" : "btn-soft ring-1 ring-brand/30"}`}
         >
           {soldOut ? T("স্টক নেই", "Sold out") : added ? T("✓ কার্টে যোগ হয়েছে", "✓ Added") : T("কার্টে যোগ করুন", "Add to cart")}
         </button>

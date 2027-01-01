@@ -570,10 +570,10 @@ export function ShipTicketSection({
             </div>
 
             <div>
-              <h1 id="cat-title" className="display text-2xl leading-[1.12] text-white sm:text-3xl md:text-5xl">
+              <h1 id="cat-title" className="display text-xl leading-[1.12] text-white sm:text-3xl md:text-5xl">
                 {T("ST. Nijhum Dwip Cruise", "ST. Nijhum Dwip Cruise")}
               </h1>
-              <p className="mt-1 text-sm font-bold text-cyan sm:mt-2 sm:text-lg md:text-xl">
+              <p className="mt-0.5 text-xs font-bold text-cyan sm:mt-2 sm:text-lg md:text-xl">
                 {T("সেন্ট মার্টিন দ্বীপে দ্রুত ও আরামদায়ক সমুদ্রযাত্রা।", "Your fast track to the island.")}
               </p>
               <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-white/85 sm:block">
@@ -729,11 +729,11 @@ export function ShipTicketSection({
       </section>
 
       {/* 2. Perforated Ticket-Stub Seating Classes & Fares (3-Column Grid matching stnijhumdwipship.com) */}
-      <section aria-labelledby="fares-heading" className="space-y-3 md:space-y-4">
+      <section aria-labelledby="fares-heading" className="space-y-2.5 md:space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
           <div>
             <p className="eyebrow">{T("অফিশিয়াল ভাড়া তালিকা", "OFFICIAL FARES")}</p>
-            <h2 id="fares-heading" className="display mt-0.5 text-xl text-ink md:mt-1 md:text-3xl">
+            <h2 id="fares-heading" className="display mt-0.5 text-lg text-ink md:mt-1 md:text-3xl">
               {T("সিট ক্লাস ও ভাড়া", "Seating classes & fares")}
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
@@ -748,7 +748,7 @@ export function ShipTicketSection({
           </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {fareCards.map((card) => {
             const label = shortClassName(card.round, bn)
             const activeForCard = activeOffering ? classFamilyKey(activeOffering.slug) === card.key : false

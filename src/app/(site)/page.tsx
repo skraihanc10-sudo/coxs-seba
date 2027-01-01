@@ -122,23 +122,23 @@ export default async function HomePage() {
       <JsonLd data={[organization([settings.facebook, settings.instagram, settings.tiktok, settings.youtube, settings.googleMaps]), localBusiness(shop, settings, areas), ...(faqs.length ? [faqLd(faqs.map((f) => ({ question: bn ? f.questionBn : f.question, answer: bn ? f.answerBn : f.answer })))] : [])]} />
 
       {/* Hero + search */}
-      <section aria-labelledby="hero-title" className="navy-glow flex flex-col rounded-2xl px-3.5 py-4 shadow-[0_20px_50px_rgba(6,21,46,0.28)] ring-1 ring-white/15 md:rounded-[2rem] md:px-10 md:py-11 lg:grid lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-x-10">
+      <section aria-labelledby="hero-title" className="navy-glow flex flex-col rounded-2xl px-3 py-3 shadow-[0_20px_50px_rgba(6,21,46,0.28)] ring-1 ring-white/15 md:rounded-[2rem] md:px-10 md:py-11 lg:grid lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-x-10">
         <div className="pointer-events-none absolute inset-0 opacity-[0.09] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
         <div className="pointer-events-none absolute top-1/2 left-1/2 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan/10 blur-3xl" aria-hidden />
         <div className="relative">
-          <p className="pill glass inline-flex items-center gap-1 text-[10px] text-white md:gap-1.5 md:text-xs"><MapPin className="size-3 text-amber-300 md:size-3.5" aria-hidden /> {coverageText(shop, locale)}</p>
-          <h1 id="hero-title" className="display mt-1.5 max-w-2xl text-[1.32rem] leading-snug sm:text-[1.7rem] md:mt-4 md:text-[3.05rem] md:leading-tight">
+          <p className="pill glass inline-flex items-center gap-1 text-[9.5px] text-white md:gap-1.5 md:text-xs"><MapPin className="size-3 text-amber-300 md:size-3.5" aria-hidden /> {coverageText(shop, locale)}</p>
+          <h1 id="hero-title" className="display mt-1.5 max-w-2xl text-[1.22rem] leading-snug sm:text-[1.7rem] md:mt-4 md:text-[3.05rem] md:leading-tight">
             {bn ? settings.heroBn : settings.heroEn}
           </h1>
           <p className="mt-2 hidden max-w-xl text-[12.5px] leading-relaxed text-white/82 sm:block md:mt-3.5 md:text-base">{bn ? settings.bannerBn : settings.bannerEn}</p>
-          <div className="mt-2.5 md:mt-6"><SearchBox locale={locale} variant="hero" buttonText={t.search} /></div>
-          <div className="mt-2 -mx-3.5 scroll-x px-3.5 md:mx-0 md:mt-5 md:flex-wrap md:px-0" aria-label={pick(locale, "জনপ্রিয় সেবা", "Popular services")}>
+          <div className="mt-2 md:mt-6"><SearchBox locale={locale} variant="hero" buttonText={t.search} /></div>
+          <div className="mt-2 -mx-3 scroll-x px-3 md:mx-0 md:mt-5 md:flex-wrap md:px-0" aria-label={pick(locale, "জনপ্রিয় সেবা", "Popular services")}>
             {quick.map((c) => (
-              <Link key={c.key} href={c.href} className="glass inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-ink md:h-9 md:gap-1.5 md:px-3.5 md:text-[13px]">
+              <Link key={c.key} href={c.href} className="glass inline-flex h-6.5 shrink-0 items-center gap-1 rounded-full px-2.5 text-[10.5px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-ink md:h-9 md:gap-1.5 md:px-3.5 md:text-[13px]">
                 {c.icon === "store" ? <Store className="size-3 md:size-3.5" aria-hidden /> : <CategoryIcon name={c.icon} className="size-3 md:size-3.5" />} {c.label}
               </Link>
             ))}
-            <Link href="/partner" className="btn-cyan inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-extrabold md:h-9 md:gap-1.5 md:px-3.5 md:text-[13px]">
+            <Link href="/partner" className="btn-cyan inline-flex h-6.5 shrink-0 items-center gap-1 rounded-full px-2.5 text-[10.5px] font-extrabold md:h-9 md:gap-1.5 md:px-3.5 md:text-[13px]">
               <Handshake className="size-3 md:size-3.5" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}
             </Link>
           </div>
@@ -210,21 +210,21 @@ export default async function HomePage() {
             </div>
             <Link href="/services" className="shrink-0 text-xs font-bold text-brand hover:underline sm:text-sm">{t.seeAll} →</Link>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
             {homeList.map((c) => (
               <Link key={c.key} href={c.href} className="card card-lift group flex flex-col overflow-hidden">
                 {c.image ? (
                   <span className="relative block aspect-[5/3] w-full overflow-hidden bg-brand-soft">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={c.image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                    <span className="absolute top-2 left-2 grid size-7 place-items-center rounded-lg bg-white/95 text-brand shadow-sm sm:size-8 sm:rounded-xl" aria-hidden>{c.key === "cleaning" ? <Sparkles className="size-3.5 sm:size-4" /> : c.icon === "store" ? <Store className="size-3.5 sm:size-4" /> : <CategoryIcon name={c.icon} className="size-3.5 sm:size-4" />}</span>
+                    <span className="absolute top-1.5 left-1.5 grid size-6 place-items-center rounded-lg bg-white/95 text-brand shadow-sm sm:top-2 sm:left-2 sm:size-8 sm:rounded-xl" aria-hidden>{c.key === "cleaning" ? <Sparkles className="size-3 sm:size-4" /> : c.icon === "store" ? <Store className="size-3 sm:size-4" /> : <CategoryIcon name={c.icon} className="size-3 sm:size-4" />}</span>
                   </span>
                 ) : null}
-                <span className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3.5">
-                  <span className="text-[0.875rem] font-extrabold leading-snug text-ink transition-colors group-hover:text-brand sm:text-[15px]">{c.name}</span>
-                  <span className="mt-auto flex items-center justify-between gap-1 pt-0.5 text-[0.75rem] font-bold text-brand sm:pt-1 sm:text-xs">
+                <span className="flex flex-1 flex-col gap-0.5 p-2 sm:gap-1 sm:p-3.5">
+                  <span className="text-[0.9rem] font-extrabold leading-snug text-ink transition-colors group-hover:text-brand sm:text-[15px]">{c.name}</span>
+                  <span className="mt-auto flex items-center justify-between gap-1 pt-0.5 text-[0.78rem] font-bold text-brand sm:pt-1 sm:text-xs">
                     <span className="truncate">{c.price}</span>
-                    <ArrowRight className="size-3.5 shrink-0 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
+                    <ArrowRight className="size-3 shrink-0 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100 sm:size-3.5" aria-hidden />
                   </span>
                 </span>
               </Link>
@@ -277,41 +277,41 @@ export default async function HomePage() {
 
       {/* Three promo panels */}
       <Reveal>
-        <section aria-label={pick(locale, "বিশেষ অফার", "Highlights")} className="grid gap-3 md:grid-cols-3 md:gap-4">
+        <section aria-label={pick(locale, "বিশেষ অফার", "Highlights")} className="grid gap-2.5 md:grid-cols-3 md:gap-4">
           {rental ? (
-            <Link href={`/services/${rental.slug}`} className="promo p-5 md:p-6">
+            <Link href={`/services/${rental.slug}`} className="promo rounded-2xl p-4 md:rounded-3xl md:p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/services/rent-a-car.jpg" alt="" loading="lazy" decoding="async" />
               <span className="promo-shade" aria-hidden />
-              <Car className="pointer-events-none absolute -right-5 -bottom-5 size-32 text-cyan/15" aria-hidden />
+              <Car className="pointer-events-none absolute -right-5 -bottom-5 size-28 text-cyan/15 md:size-32" aria-hidden />
               <p className="pill glass text-white">{named(locale, rental)}</p>
-              <h2 className="display mt-3 text-xl leading-tight md:text-2xl">{pick(locale, "মেরিন ড্রাইভে চান্দের গাড়ি, কার বা বাইক", "Chander gari, car or bike for Marine Drive")}</h2>
-              <p className="mt-2 text-sm text-white/85">{pick(locale, "ছবি ও রুট-প্যাকেজ দেখে বুক করুন। ড্রাইভারসহ অপশন আছে।", "See photos and route packages, then book. Driver options included.")}</p>
-              <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-extrabold ring-1 ring-white/25 transition group-hover:bg-white group-hover:text-ink">{pick(locale, "গাড়ি দেখুন", "See vehicles")} <ArrowRight className="size-4 text-amber-300" aria-hidden /></span>
+              <h2 className="display mt-2 text-base leading-tight md:mt-3 md:text-2xl">{pick(locale, "মেরিন ড্রাইভে চান্দের গাড়ি, কার বা বাইক", "Chander gari, car or bike for Marine Drive")}</h2>
+              <p className="mt-1 line-clamp-2 text-xs text-white/85 md:mt-2 md:line-clamp-none md:text-sm">{pick(locale, "ছবি ও রুট-প্যাকেজ দেখে বুক করুন। ড্রাইভারসহ অপশন আছে।", "See photos and route packages, then book. Driver options included.")}</p>
+              <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1 text-xs font-extrabold ring-1 ring-white/25 transition group-hover:bg-white group-hover:text-ink md:mt-4 md:px-3.5 md:py-1.5 md:text-sm">{pick(locale, "গাড়ি দেখুন", "See vehicles")} <ArrowRight className="size-3.5 text-amber-300 md:size-4" aria-hidden /></span>
             </Link>
           ) : null}
           {stay ? (
-            <Link href={`/services/${stay.slug}`} className="promo p-5 md:p-6">
+            <Link href={`/services/${stay.slug}`} className="promo rounded-2xl p-4 md:rounded-3xl md:p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/services/resort-booking.jpg" alt="" loading="lazy" decoding="async" />
               <span className="promo-shade" aria-hidden />
-              <Building2 className="pointer-events-none absolute -right-5 -bottom-5 size-32 text-cyan/15" aria-hidden />
+              <Building2 className="pointer-events-none absolute -right-5 -bottom-5 size-28 text-cyan/15 md:size-32" aria-hidden />
               <p className="pill glass text-white">{named(locale, stay)}</p>
-              <h2 className="display mt-3 text-xl leading-tight md:text-2xl">{pick(locale, "সৈকতের পাশে রিসোর্ট, হোটেল ও কটেজ", "Resorts, hotels and cottages by the beach")}</h2>
-              <p className="mt-2 text-sm text-white/85">{pick(locale, "পার্টনার রিসোর্টের রুম ও রাতপ্রতি দাম এক জায়গায়। তারিখ দিন, বুক হয়ে যাবে।", "Partner resorts' rooms and nightly prices in one place. Pick dates and book.")}</p>
-              <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-extrabold ring-1 ring-white/25">{pick(locale, "রুম দেখুন", "See rooms")} <ArrowRight className="size-4 text-amber-300" aria-hidden /></span>
+              <h2 className="display mt-2 text-base leading-tight md:mt-3 md:text-2xl">{pick(locale, "সৈকতের পাশে রিসোর্ট, হোটেল ও কটেজ", "Resorts, hotels and cottages by the beach")}</h2>
+              <p className="mt-1 line-clamp-2 text-xs text-white/85 md:mt-2 md:line-clamp-none md:text-sm">{pick(locale, "পার্টনার রিসোর্টের রুম ও রাতপ্রতি দাম এক জায়গায়। তারিখ দিন, বুক হয়ে যাবে।", "Partner resorts' rooms and nightly prices in one place. Pick dates and book.")}</p>
+              <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1 text-xs font-extrabold ring-1 ring-white/25 md:mt-4 md:px-3.5 md:py-1.5 md:text-sm">{pick(locale, "রুম দেখুন", "See rooms")} <ArrowRight className="size-3.5 text-amber-300 md:size-4" aria-hidden /></span>
             </Link>
           ) : null}
           {shutki ? (
-            <Link href="/shop" className="promo p-5 md:p-6">
+            <Link href="/shop" className="promo rounded-2xl p-4 md:rounded-3xl md:p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/services/achar.jpg" alt="" loading="lazy" decoding="async" />
               <span className="promo-shade" aria-hidden />
-              <Fish className="pointer-events-none absolute -right-5 -bottom-5 size-32 text-cyan/15" aria-hidden />
+              <Fish className="pointer-events-none absolute -right-5 -bottom-5 size-28 text-cyan/15 md:size-32" aria-hidden />
               <p className="pill glass text-white">{pick(locale, "দোকান", "Shop")}</p>
-              <h2 className="display mt-3 text-xl leading-tight md:text-2xl">{pick(locale, "শুঁটকি, আচার ও আরও, সারা দেশে ডেলিভারি", "Dried fish, pickles and more, delivered nationwide")}</h2>
-              <p className="mt-2 text-sm text-white/85">{pick(locale, "সব পার্টনার দোকান এক জায়গায়; দোকান বেছে দেখুন কে কী বিক্রি করে, এক কার্টে নিন।", "Every partner store in one place; pick a store to see what it sells, one cart for all.")}</p>
-              <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-extrabold ring-1 ring-white/25">{pick(locale, "দোকানে যান", "Shop now")} <ArrowRight className="size-4 text-amber-300" aria-hidden /></span>
+              <h2 className="display mt-2 text-base leading-tight md:mt-3 md:text-2xl">{pick(locale, "শুঁটকি, আচার ও আরও, সারা দেশে ডেলিভারি", "Dried fish, pickles and more, delivered nationwide")}</h2>
+              <p className="mt-1 line-clamp-2 text-xs text-white/85 md:mt-2 md:line-clamp-none md:text-sm">{pick(locale, "সব পার্টনার দোকান এক জায়গায়; দোকান বেছে দেখুন কে কী বিক্রি করে, এক কার্টে নিন।", "Every partner store in one place; pick a store to see what it sells, one cart for all.")}</p>
+              <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1 text-xs font-extrabold ring-1 ring-white/25 md:mt-4 md:px-3.5 md:py-1.5 md:text-sm">{pick(locale, "দোকানে যান", "Shop now")} <ArrowRight className="size-3.5 text-amber-300 md:size-4" aria-hidden /></span>
             </Link>
           ) : null}
         </section>
@@ -319,28 +319,28 @@ export default async function HomePage() {
 
       {/* How it works */}
       <Reveal>
-        <section aria-labelledby="how-title" className="card relative overflow-hidden p-5 md:p-8">
+        <section aria-labelledby="how-title" className="card relative overflow-hidden p-4 md:p-8">
           <div className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-brand-soft blur-3xl" aria-hidden />
           <p className="eyebrow">{pick(locale, "৩ ধাপে", "3 steps")}</p>
-          <h2 id="how-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "কীভাবে কাজ করে", "How it works")}</h2>
-          <ol className="relative mt-6 grid gap-4 md:grid-cols-3 md:gap-5">
+          <h2 id="how-title" className="display mt-0.5 text-lg text-ink md:mt-1 md:text-3xl">{pick(locale, "কীভাবে কাজ করে", "How it works")}</h2>
+          <ol className="relative mt-3.5 grid gap-2.5 md:mt-6 md:grid-cols-3 md:gap-5">
             {[
               [pick(locale, "সেবা বেছে নিন", "Pick a service"), pick(locale, "সেবা আর অপশন বাছুন, আনুমানিক দাম সাথে সাথে দেখুন।", "Choose the service and options and see the estimate right away.")],
               [pick(locale, "ঠিকানা আর সময় দিন", "Add address & time"), pick(locale, `${shop.cityBn} এলাকা, বাড়ির ঠিকানা আর পছন্দের সময় দিন। মোবাইল নম্বর দিলেই হবে।`, `Your ${shop.city} area, address and a time slot. A mobile number is all you need.`)],
               [pick(locale, "কর্মী আসবেন", "The worker arrives"), pick(locale, "আমাদের যাচাই করা কর্মী সময়মতো আসবেন। কাজ শেষে ক্যাশ, বিকাশ বা নগদে দিন।", "Our verified worker comes on time. Pay cash, bKash or Nagad when it's done.")],
             ].map(([title, body], i) => (
-              <li key={title} className="relative flex gap-4 rounded-2xl bg-canvas/75 p-4 ring-1 ring-line/80 transition hover:bg-paper hover:shadow-sm">
+              <li key={title} className="relative flex gap-3 rounded-xl bg-canvas/75 p-3 ring-1 ring-line/80 transition hover:bg-paper hover:shadow-sm md:gap-4 md:rounded-2xl md:p-4">
                 <span className="step-dot" aria-hidden>{num(i + 1, locale)}</span>
                 <div>
-                  <p className="font-extrabold text-ink">{title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
+                  <p className="text-sm font-extrabold text-ink md:text-base">{title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground md:mt-1 md:text-sm">{body}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link href="/services" className="btn-primary h-11 px-5 text-sm">{pick(locale, "সেবা বেছে নিন", "Pick a service")} <ArrowRight className="size-4" aria-hidden /></Link>
-            <Link href="/how-it-works" className="btn-ghost h-11 bg-paper px-5 text-sm">{pick(locale, "বিস্তারিত দেখুন", "Read more")}</Link>
+          <div className="mt-4 flex flex-wrap gap-2 md:mt-6">
+            <Link href="/services" className="btn-primary h-9 px-4 text-xs md:h-11 md:px-5 md:text-sm">{pick(locale, "সেবা বেছে নিন", "Pick a service")} <ArrowRight className="size-3.5 md:size-4" aria-hidden /></Link>
+            <Link href="/how-it-works" className="btn-ghost h-9 bg-paper px-4 text-xs md:h-11 md:px-5 md:text-sm">{pick(locale, "বিস্তারিত দেখুন", "Read more")}</Link>
           </div>
         </section>
       </Reveal>
@@ -349,8 +349,8 @@ export default async function HomePage() {
       <Reveal>
         <section aria-labelledby="why-title">
           <p className="eyebrow">{pick(locale, "ভরসা", "Trust")}</p>
-          <h2 id="why-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "কেন HANDYO", "Why HANDYO")}</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <h2 id="why-title" className="display mt-0.5 text-lg text-ink md:mt-1 md:text-3xl">{pick(locale, "কেন HANDYO", "Why HANDYO")}</h2>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-3 md:mt-4 md:gap-3">
             {[
               [ShieldCheck, pick(locale, "যাচাই করা কর্মী", "Verified workers"), pick(locale, "প্রতিটা কর্মীর NID যাচাই করা, আমাদের নিজের টিম।", "Every worker is NID-checked and on our own team.")],
               [BadgeCheck, pick(locale, "নির্দিষ্ট দাম", "Fixed prices"), pick(locale, "দাম আগেই লেখা। লুকানো চার্জ নেই।", "Prices are listed up front. No hidden charges.")],
@@ -358,10 +358,10 @@ export default async function HomePage() {
             ].map(([Icon, title, body]) => {
               const I = Icon as typeof ShieldCheck
               return (
-                <div key={title as string} className="card card-lift p-5">
-                  <span className="icon-tile" aria-hidden><I className="size-5" /></span>
-                  <p className="mt-3 font-extrabold text-ink">{title as string}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{body as string}</p>
+                <div key={title as string} className="card card-lift p-3.5 md:p-5">
+                  <span className="icon-tile" aria-hidden><I className="size-4 md:size-5" /></span>
+                  <p className="mt-2 text-sm font-extrabold text-ink md:mt-3 md:text-base">{title as string}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground md:mt-1 md:text-sm">{body as string}</p>
                 </div>
               )
             })}
@@ -423,18 +423,18 @@ export default async function HomePage() {
       ) : null}
 
       {/* Partner CTA — always visible without scroll-reveal opacity trap */}
-      <section aria-labelledby="partner-title" className="navy-glow relative overflow-hidden rounded-[2rem] px-5 py-8 text-white shadow-[0_24px_60px_rgba(6,21,46,0.26)] md:px-10 md:py-10">
+      <section aria-labelledby="partner-title" className="navy-glow relative overflow-hidden rounded-2xl px-4 py-5 text-white shadow-[0_24px_60px_rgba(6,21,46,0.26)] md:rounded-[2rem] md:px-10 md:py-10">
         <div className="pointer-events-none absolute inset-0 opacity-[0.1] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
-        <div className="relative grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-center">
+        <div className="relative grid gap-4 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-6">
           <div>
             <p className="pill glass inline-flex items-center gap-1.5 text-white"><Handshake className="size-3.5 text-amber-300" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}</p>
-            <h2 id="partner-title" className="display mt-3 text-2xl leading-tight md:text-3xl">{pick(locale, "আপনার গাড়ি, রিসোর্ট, দোকান বা শিপ এজেন্সি HANDYO-তে আনুন", "Bring your vehicle, resort, store or ship agency to HANDYO")}</h2>
-            <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-white/80 md:text-base">{pick(locale, "আপনি দাম ও স্টক ঠিক করেন; অর্ডার, চ্যাট আর পেমেন্ট আমরা সামলাই। ফ্রি সাইন-আপ, অফিস যাচাই করে চালু করে।", "You set prices and stock; we handle orders, chat and payment. Free to sign up; the office verifies and switches you on.")}</p>
-            <Link href="/partner" className="btn-cyan mt-5 inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-extrabold">
-              <Handshake className="size-4" aria-hidden /> {pick(locale, "পার্টনার হিসেবে আবেদন করুন", "Become a partner")} <ArrowRight className="size-4" aria-hidden />
+            <h2 id="partner-title" className="display mt-2 text-lg leading-tight md:mt-3 md:text-3xl">{pick(locale, "আপনার গাড়ি, রিসোর্ট, দোকান বা শিপ এজেন্সি HANDYO-তে আনুন", "Bring your vehicle, resort, store or ship agency to HANDYO")}</h2>
+            <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-white/80 md:mt-2.5 md:text-base">{pick(locale, "আপনি দাম ও স্টক ঠিক করেন; অর্ডার, চ্যাট আর পেমেন্ট আমরা সামলাই। ফ্রি সাইন-আপ, অফিস যাচাই করে চালু করে।", "You set prices and stock; we handle orders, chat and payment. Free to sign up; the office verifies and switches you on.")}</p>
+            <Link href="/partner" className="btn-cyan mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold md:mt-5 md:h-11 md:gap-2 md:px-6 md:text-sm">
+              <Handshake className="size-3.5 md:size-4" aria-hidden /> {pick(locale, "পার্টনার হিসেবে আবেদন করুন", "Become a partner")} <ArrowRight className="size-3.5 md:size-4" aria-hidden />
             </Link>
           </div>
-          <div className="grid gap-2.5">
+          <div className="grid gap-2 md:gap-2.5">
             {[
               ["/partner?type=vehicle", Car, pick(locale, "গাড়ি ভাড়া দিন", "Rent out your vehicle"), pick(locale, "বাইক, কার, চান্দের গাড়ি, বাস", "Bike, car, chander gari, bus")],
               ["/partner?type=stay", Building2, pick(locale, "রিসোর্ট যুক্ত করুন", "List your resort"), pick(locale, "রুম ও রাতপ্রতি দাম আপনার হাতে", "Rooms and nightly prices, your call")],
@@ -442,13 +442,13 @@ export default async function HomePage() {
             ].map(([href, Icon, title, body]) => {
               const I = Icon as typeof Car
               return (
-                <Link key={href as string} href={href as string} className="glass group flex items-center gap-3 rounded-2xl p-3.5 transition hover:-translate-y-0.5 hover:bg-white hover:text-ink">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 group-hover:bg-brand-soft group-hover:text-brand" aria-hidden><I className="size-5" /></span>
+                <Link key={href as string} href={href as string} className="glass group flex items-center gap-2.5 rounded-xl p-2.5 transition hover:-translate-y-0.5 hover:bg-white hover:text-ink md:gap-3 md:rounded-2xl md:p-3.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15 group-hover:bg-brand-soft group-hover:text-brand md:size-10 md:rounded-xl" aria-hidden><I className="size-4 md:size-5" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-extrabold">{title as string}</span>
-                    <span className="block text-xs opacity-75">{body as string}</span>
+                    <span className="block text-xs font-extrabold md:text-sm">{title as string}</span>
+                    <span className="block text-[0.78rem] opacity-75 md:text-xs">{body as string}</span>
                   </span>
-                  <ArrowRight className="size-4 shrink-0 transition group-hover:translate-x-0.5" aria-hidden />
+                  <ArrowRight className="size-3.5 shrink-0 transition group-hover:translate-x-0.5 md:size-4" aria-hidden />
                 </Link>
               )
             })}
@@ -458,14 +458,14 @@ export default async function HomePage() {
 
       {/* Helpline */}
       <Reveal>
-        <section aria-label={pick(locale, "হেল্পলাইন", "Helpline")} className="card flex flex-col gap-4 bg-[linear-gradient(135deg,#eaf1ff,#f7f9fe)] p-5 ring-1 ring-brand/15 md:flex-row md:items-center md:justify-between md:p-8">
+        <section aria-label={pick(locale, "হেল্পলাইন", "Helpline")} className="card flex flex-col gap-3 bg-[linear-gradient(135deg,#eaf1ff,#f7f9fe)] p-4 ring-1 ring-brand/15 md:flex-row md:items-center md:justify-between md:gap-4 md:p-8">
           <div>
-            <p className="display text-xl text-ink md:text-2xl">{pick(locale, "কথা বলতে চান?", "Want to talk first?")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{bn ? settings.officeHours : settings.officeHoursEn} · {settings.helpline}</p>
+            <p className="display text-lg text-ink md:text-2xl">{pick(locale, "কথা বলতে চান?", "Want to talk first?")}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground md:mt-1 md:text-sm">{bn ? settings.officeHours : settings.officeHoursEn} · {settings.helpline}</p>
           </div>
           <div className="flex gap-2">
-            <a href={telHref(settings.helpline)} className="btn-primary flex-1 md:flex-none"><Phone className="size-4" aria-hidden /> {t.call}</a>
-            <a href={whatsappHref(settings.whatsapp, pick(locale, "আসসালামু আলাইকুম, HANDYO থেকে একটা সেবা নিতে চাই।", "Hi, I'd like to book a service with HANDYO."))} className="btn-ghost flex-1 bg-paper md:flex-none"><MessageCircle className="size-4" aria-hidden /> {t.whatsapp}</a>
+            <a href={telHref(settings.helpline)} className="btn-primary flex-1 md:flex-none"><Phone className="size-3.5 md:size-4" aria-hidden /> {t.call}</a>
+            <a href={whatsappHref(settings.whatsapp, pick(locale, "আসসালামু আলাইকুম, HANDYO থেকে একটা সেবা নিতে চাই।", "Hi, I'd like to book a service with HANDYO."))} className="btn-ghost flex-1 bg-paper md:flex-none"><MessageCircle className="size-3.5 md:size-4" aria-hidden /> {t.whatsapp}</a>
           </div>
         </section>
       </Reveal>
@@ -474,15 +474,15 @@ export default async function HomePage() {
       <Reveal>
         <section aria-labelledby="faq-title">
           <p className="eyebrow">{pick(locale, "প্রশ্নোত্তর", "FAQ")}</p>
-          <h2 id="faq-title" className="display mt-1 text-2xl text-ink md:text-3xl">{pick(locale, "সাধারণ প্রশ্ন", "Common questions")}</h2>
-          <div className="mt-4 space-y-2.5">
+          <h2 id="faq-title" className="display mt-0.5 text-lg text-ink md:mt-1 md:text-3xl">{pick(locale, "সাধারণ প্রশ্ন", "Common questions")}</h2>
+          <div className="mt-3 space-y-2 md:mt-4 md:space-y-2.5">
             {faqs.map((f) => (
-              <details key={f.id} className="card group px-5 py-4 transition open:ring-brand/30">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-extrabold text-ink">
+              <details key={f.id} className="card group px-3.5 py-3 transition open:ring-brand/30 md:px-5 md:py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2.5 text-sm font-extrabold text-ink md:gap-3 md:text-base">
                   {bn ? f.questionBn : f.question}
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand transition group-open:rotate-45" aria-hidden>+</span>
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-soft text-brand transition group-open:rotate-45 md:size-7" aria-hidden>+</span>
                 </summary>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{bn ? f.answerBn : f.answer}</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground md:mt-2.5 md:text-sm">{bn ? f.answerBn : f.answer}</p>
               </details>
             ))}
           </div>

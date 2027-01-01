@@ -6,15 +6,15 @@ import { flowFor, statusText, statusTone } from "@/lib/booking-flow"
 
 export function PageHeader({ title, sub, back, action }: { title: string; sub?: string; back?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-3.5 flex items-start gap-2.5 md:mb-5 md:gap-3">
+    <div className="mb-2.5 flex items-start gap-2 md:mb-5 md:gap-3">
       {back ? (
-        <Link href={back} aria-label="Back" className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-paper ring-1 ring-line transition hover:ring-brand/40 md:size-10">
-          <ChevronLeft className="size-5" />
+        <Link href={back} aria-label="Back" className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-paper ring-1 ring-line transition hover:ring-brand/40 md:size-10">
+          <ChevronLeft className="size-4 md:size-5" />
         </Link>
       ) : null}
       <div className="min-w-0 flex-1">
-        <h1 className="display text-xl font-extrabold leading-snug text-ink md:text-3xl">{title}</h1>
-        {sub ? <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm md:mt-1">{sub}</p> : null}
+        <h1 className="display text-lg font-extrabold leading-snug text-ink md:text-3xl">{title}</h1>
+        {sub ? <p className="mt-0.5 text-[0.82rem] leading-snug text-muted-foreground sm:text-sm md:mt-1">{sub}</p> : null}
       </div>
       {action}
     </div>
@@ -46,10 +46,10 @@ export function EmptyState({ title, body, href, action }: { title: string; body?
 
 export function Section({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`card p-4 md:p-5 ${className}`}>
+    <section className={`card p-3 md:p-5 ${className}`}>
       {title || action ? (
-        <div className="mb-3 flex items-center justify-between gap-3">
-          {title ? <h2 className="display text-lg font-extrabold text-ink">{title}</h2> : <span />}
+        <div className="mb-2.5 flex items-center justify-between gap-2 md:mb-3 md:gap-3">
+          {title ? <h2 className="display text-base font-extrabold text-ink md:text-lg">{title}</h2> : <span />}
           {action}
         </div>
       ) : null}
@@ -60,7 +60,7 @@ export function Section({ title, action, children, className = "" }: { title?: s
 
 export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2 text-[15px]">
+    <div className="flex items-start justify-between gap-3 py-1.5 text-[0.92rem] md:gap-4 md:py-2 md:text-[15px]">
       <span className="text-muted-foreground">{label}</span>
       <span className="text-right font-semibold text-ink">{children}</span>
     </div>
@@ -124,11 +124,11 @@ export function TrustStrip({ locale, items }: { locale: Locale; items?: Array<[s
   return (
     <ul className="grid grid-cols-2 gap-2">
       {rows.map(([Icon, title, body]) => (
-        <li key={title} className="flex items-start gap-2 rounded-2xl bg-paper p-3 ring-1 ring-line">
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden><Icon className="size-4" /></span>
+        <li key={title} className="flex items-start gap-2 rounded-xl bg-paper p-2.5 ring-1 ring-line md:rounded-2xl md:p-3">
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand md:size-8 md:rounded-xl" aria-hidden><Icon className="size-3.5 md:size-4" /></span>
           <span className="min-w-0">
-            <span className="block text-[13px] font-extrabold leading-tight text-ink">{title}</span>
-            <span className="block text-[11px] leading-snug text-muted-foreground">{body}</span>
+            <span className="block text-[0.84rem] font-extrabold leading-tight text-ink md:text-[13px]">{title}</span>
+            <span className="block text-[0.76rem] leading-snug text-muted-foreground md:text-[11px]">{body}</span>
           </span>
         </li>
       ))}

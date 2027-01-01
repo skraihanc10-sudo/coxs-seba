@@ -141,17 +141,17 @@ export function ShipRouteDateBox({
       ) : null}
 
       {/* Top Row: ROUTE */}
-      <div className="rounded-2xl border border-[#d9e5f0] bg-[#f8fbff] px-3.5 py-2.5 text-center">
-        <p className="text-[10px] font-bold tracking-[0.09em] text-[#5e7187] uppercase sm:text-[11px]">
+      <div className="rounded-xl border border-[#d9e5f0] bg-[#f8fbff] px-3 py-2 text-center sm:rounded-2xl sm:px-3.5 sm:py-2.5">
+        <p className="text-[9.5px] font-bold tracking-[0.09em] text-[#5e7187] uppercase sm:text-[11px]">
           {T("রুট · ROUTE", "ROUTE")}
         </p>
         {isRound ? (
-          <p className="mt-0.5 text-[15px] font-extrabold tracking-tight text-[#33465a] sm:text-[17px]">
+          <p className="mt-0.5 text-[13px] font-extrabold tracking-tight text-[#33465a] sm:text-[17px]">
             {T("কক্সবাজার ⇄ সেন্ট মার্টিন", "Cox’s Bazar ⇄ Saint Martin")}
           </p>
         ) : onRouteDirChange ? (
           <div className="mt-1 flex items-center justify-center gap-2">
-            <span className="text-[14px] font-extrabold tracking-tight text-[#33465a] sm:text-[16px]">
+            <span className="text-[12.5px] font-extrabold tracking-tight text-[#33465a] sm:text-[16px]">
               {oneWayDir === "smToCox"
                 ? T("সেন্ট মার্টিন → কক্সবাজার", "Saint Martin → Cox’s Bazar")
                 : T("কক্সবাজার → সেন্ট মার্টিন", "Cox’s Bazar → Saint Martin")}

@@ -59,25 +59,25 @@ export async function MarketTiles({ locale, categories }: { locale: Locale; shop
   )
 
   return (
-    <div data-tiles="1" className="relative overflow-hidden rounded-[2rem] bg-navy text-white shadow-[0_22px_55px_rgba(6,21,46,0.22)]">
+    <div data-tiles="1" className="relative overflow-hidden rounded-2xl bg-navy text-white shadow-[0_22px_55px_rgba(6,21,46,0.22)] md:rounded-[2rem]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {ship.image ? <img src={ship.image} alt="ST Nijhum Dwip Cruise" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : null}
       <span className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(6,21,46,0.35)_0%,rgba(6,21,46,0.58)_55%,rgba(6,21,46,0.88)_100%)]" aria-hidden />
 
-      <div className="relative grid gap-4 p-4 md:grid-cols-[1.05fr_0.95fr] md:items-end md:gap-6 md:p-7">
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="glass inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-extrabold text-white md:text-xs">
-              <CategoryIcon name={ship.icon} className="size-3.5 text-cyan" /> {fact}
+      <div className="relative grid gap-3 p-3.5 md:grid-cols-[1.05fr_0.95fr] md:items-end md:gap-6 md:p-7">
+        <div className="space-y-1.5 md:space-y-2.5">
+          <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
+            <span className="glass inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[10px] font-extrabold text-white md:h-7 md:gap-1.5 md:px-3 md:text-xs">
+              <CategoryIcon name={ship.icon} className="size-3 text-cyan md:size-3.5" /> {fact}
             </span>
           </div>
-          <h3 className="display text-2xl leading-tight text-white md:text-4xl">{title}</h3>
-          <p className="text-sm font-bold text-white/90 md:text-base">{priceLine}</p>
+          <h3 className="display text-lg leading-tight text-white md:text-4xl">{title}</h3>
+          <p className="text-xs font-bold text-white/90 md:text-base">{priceLine}</p>
           <Link
             href={`/services/${ship.slug}`}
-            className="glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold text-white transition hover:bg-white hover:text-ink"
+            className="glass inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-white hover:text-ink md:gap-1.5 md:px-4 md:py-2 md:text-xs"
           >
-            {pick(locale, "সব ক্লাস ও ভাড়া দেখুন", "View all classes & fares")} <ArrowRight className="size-3.5" aria-hidden />
+            {pick(locale, "সব ক্লাস ও ভাড়া দেখুন", "View all classes & fares")} <ArrowRight className="size-3 md:size-3.5" aria-hidden />
           </Link>
         </div>
 
