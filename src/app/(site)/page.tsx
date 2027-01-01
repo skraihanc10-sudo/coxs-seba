@@ -60,13 +60,12 @@ export default async function HomePage() {
     shutki ? liveProducts(shop.id, shutki.id) : [],
     achar ? liveProducts(shop.id, achar.id) : [],
   ])
-  // Dried fish and pickles are one shop; home and resort cleaning are one door.
+  // Dried fish and pickles are one shop on the tile grid; home and resort cleaning are one door.
   const CLEANING = ["home-cleaning", "resort-cleaning"]
-  const shopChip = shutki ? { key: "shop", href: "/shop", icon: "store", label: pick(locale, "দোকান", "Shop") } : null
+  // Show EVERY active service item in the compact hero quick-access chips (markets first, then every home service).
   const quick = [
-    ...markets.filter((c) => c.slug !== "shutki" && c.slug !== "achar").map((c) => ({ key: c.id, href: `/services/${c.slug}`, icon: c.icon, label: named(locale, c) })),
-    ...(shopChip ? [shopChip] : []),
-    ...homeServices.filter((c) => !CLEANING.includes(c.slug)).slice(0, 3).map((c) => ({ key: c.id, href: `/services/${c.slug}`, icon: c.icon, label: named(locale, c) })),
+    ...markets.map((c) => ({ key: c.id, href: `/services/${c.slug}`, icon: c.icon, label: named(locale, c) })),
+    ...homeServices.map((c) => ({ key: c.id, href: `/services/${c.slug}`, icon: c.icon, label: named(locale, c) })),
   ]
   const cleaning = homeServices.filter((c) => CLEANING.includes(c.slug))
   type HomeTile = { key: string; href: string; image: string; icon: string; name: string; price: string }
@@ -126,20 +125,20 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute inset-0 opacity-[0.09] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
         <div className="pointer-events-none absolute top-1/2 left-1/2 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan/10 blur-3xl" aria-hidden />
         <div className="relative">
-          <p className="pill glass inline-flex items-center gap-1 text-[9.5px] text-white md:gap-1.5 md:text-xs"><MapPin className="size-3 text-amber-300 md:size-3.5" aria-hidden /> {coverageText(shop, locale)}</p>
-          <h1 id="hero-title" className="display mt-1.5 max-w-2xl text-[1.22rem] leading-snug sm:text-[1.7rem] md:mt-4 md:text-[3.05rem] md:leading-tight">
+          <p className="glass inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[8.5px] font-bold text-white whitespace-nowrap md:gap-1.5 md:px-2.5 md:py-0.5 md:text-[11px]"><MapPin className="size-2.5 text-amber-300 md:size-3" aria-hidden /> {coverageText(shop, locale)}</p>
+          <h1 id="hero-title" className="display mt-1 max-w-2xl text-[1.1rem] leading-snug sm:text-[1.5rem] md:mt-3 md:text-[2.7rem] md:leading-tight">
             {bn ? settings.heroBn : settings.heroEn}
           </h1>
-          <p className="mt-2 hidden max-w-xl text-[12.5px] leading-relaxed text-white/82 sm:block md:mt-3.5 md:text-base">{bn ? settings.bannerBn : settings.bannerEn}</p>
-          <div className="mt-2 md:mt-6"><SearchBox locale={locale} variant="hero" buttonText={t.search} /></div>
-          <div className="mt-2 -mx-3 scroll-x px-3 md:mx-0 md:mt-5 md:flex-wrap md:px-0" aria-label={pick(locale, "জনপ্রিয় সেবা", "Popular services")}>
+          <p className="mt-1.5 hidden max-w-xl text-[12px] leading-relaxed text-white/82 sm:block md:mt-3 md:text-[15px]">{bn ? settings.bannerBn : settings.bannerEn}</p>
+          <div className="mt-1.5 md:mt-5"><SearchBox locale={locale} variant="hero" buttonText={t.search} /></div>
+          <div className="mt-2 flex flex-wrap gap-1 md:mt-4 md:gap-1.5" aria-label={pick(locale, "সব সেবা", "All services")}>
             {quick.map((c) => (
-              <Link key={c.key} href={c.href} className="glass inline-flex h-6.5 shrink-0 items-center gap-1 rounded-full px-2.5 text-[10.5px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-ink md:h-9 md:gap-1.5 md:px-3.5 md:text-[13px]">
-                {c.icon === "store" ? <Store className="size-3 md:size-3.5" aria-hidden /> : <CategoryIcon name={c.icon} className="size-3 md:size-3.5" />} {c.label}
+              <Link key={c.key} href={c.href} className="glass inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[9.5px] leading-tight font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-ink md:gap-1.5 md:px-2.5 md:py-1 md:text-[11.5px]">
+                {c.icon === "store" ? <Store className="size-2.5 shrink-0 md:size-3" aria-hidden /> : <CategoryIcon name={c.icon} className="size-2.5 shrink-0 md:size-3" />} {c.label}
               </Link>
             ))}
-            <Link href="/partner" className="btn-cyan inline-flex h-6.5 shrink-0 items-center gap-1 rounded-full px-2.5 text-[10.5px] font-extrabold md:h-9 md:gap-1.5 md:px-3.5 md:text-[13px]">
-              <Handshake className="size-3 md:size-3.5" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}
+            <Link href="/partner" className="btn-cyan inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[9.5px] leading-tight font-bold md:gap-1.5 md:px-2.5 md:py-1 md:text-[11.5px]">
+              <Handshake className="size-2.5 shrink-0 md:size-3" aria-hidden /> {pick(locale, "পার্টনার হোন", "Become a partner")}
             </Link>
           </div>
         </div>

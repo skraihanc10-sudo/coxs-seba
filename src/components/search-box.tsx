@@ -16,8 +16,8 @@ type Props = {
   buttonText: string
 }
 
-const POPULAR_BN = ["সেন্ট মার্টিন", "চান্দের গাড়ি", "রিসোর্ট", "শুঁটকি", "আচার", "এসি সার্ভিস", "লন্ড্রি", "ইলেকট্রিশিয়ান"]
-const POPULAR_EN = ["Saint Martin", "Chander gari", "Resort", "Dried fish", "Pickles", "AC repair", "Laundry", "Electrician"]
+const POPULAR_BN = ["সেন্ট মার্টিন", "চান্দের গাড়ি", "রিসোর্ট", "শুঁটকি", "আচার", "লন্ড্রি", "ওয়াইফাই", "ইলেকট্রিশিয়ান", "প্লাম্বার", "বাসা পরিষ্কার", "এসি ও ফ্রিজ", "শিফটিং", "কাজের লোক"]
+const POPULAR_EN = ["Saint Martin", "Chander gari", "Resort", "Dried fish", "Pickles", "Laundry", "WiFi", "Electrician", "Plumber", "Cleaning", "AC & fridge", "Moving", "Helpers"]
 
 /**
  * Search box with live suggestions + 1-tap popular quick searches when focused empty.
@@ -109,15 +109,15 @@ export function SearchBox({ locale, initial = "", variant = "plain", buttonText 
         role="search"
         className={
           hero
-            ? "flex items-center gap-1.5 rounded-2xl bg-white p-1.5 shadow-[0_20px_48px_rgba(3,12,30,0.34)] ring-4 ring-white/15 transition focus-within:ring-amber-300/45"
+            ? "flex items-center gap-1 rounded-xl bg-white p-1 shadow-[0_16px_40px_rgba(3,12,30,0.32)] ring-3 ring-white/15 transition focus-within:ring-amber-300/45 md:gap-1.5 md:rounded-2xl md:p-1.5 md:ring-4"
             : "flex items-center gap-1.5 rounded-2xl bg-paper p-1.5 shadow-xs ring-1 ring-line transition focus-within:ring-2 focus-within:ring-brand/40"
         }
         onSubmit={() => setOpen(false)}
       >
         {loading && trimmed.length >= 2 ? (
-          <Loader2 className="ml-2.5 size-4 shrink-0 animate-spin text-brand md:ml-3 md:size-5" aria-hidden />
+          <Loader2 className="ml-2 size-3.5 shrink-0 animate-spin text-brand md:ml-3 md:size-4" aria-hidden />
         ) : (
-          <Search className="ml-2.5 size-4 shrink-0 text-muted-foreground md:ml-3 md:size-5" aria-hidden />
+          <Search className="ml-2 size-3.5 shrink-0 text-muted-foreground md:ml-3 md:size-4" aria-hidden />
         )}
         <input
           ref={inputRef}
@@ -136,7 +136,7 @@ export function SearchBox({ locale, initial = "", variant = "plain", buttonText 
           aria-autocomplete="list"
           aria-label={bn ? "সেবা খুঁজুন" : "Search services"}
           placeholder={bn ? "কী লাগবে? যেমন: চান্দের গাড়ি, রিসোর্ট, শুঁটকি, এসি" : "What do you need? e.g. chander gari, resort, dried fish, AC"}
-          className={`h-8 min-w-0 flex-1 bg-transparent text-[0.92rem] outline-none md:h-11 md:text-[15px] ${hero ? "text-ink placeholder:text-muted-foreground" : ""}`}
+          className={`h-7 min-w-0 flex-1 bg-transparent text-[11px] outline-none md:h-10 md:text-[14px] ${hero ? "text-ink placeholder:text-muted-foreground" : ""}`}
         />
         {q ? (
           <button
@@ -147,12 +147,12 @@ export function SearchBox({ locale, initial = "", variant = "plain", buttonText 
               inputRef.current?.focus()
             }}
             aria-label={bn ? "মুছুন" : "Clear"}
-            className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-canvas hover:text-ink md:size-8"
+            className="grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-canvas hover:text-ink md:size-8"
           >
-            <X className="size-3.5 md:size-4" />
+            <X className="size-3 md:size-4" />
           </button>
         ) : null}
-        <button className={`${hero ? "btn-primary" : "btn-soft"} h-8 shrink-0 px-3 text-[11.5px] md:h-11 md:px-4 md:text-sm`}>{buttonText}</button>
+        <button className={`${hero ? "btn-primary" : "btn-soft"} h-7 shrink-0 rounded-lg px-2.5 text-[10.5px] md:h-10 md:rounded-xl md:px-4 md:text-[13px]`}>{buttonText}</button>
       </form>
 
       {showPopular ? (
